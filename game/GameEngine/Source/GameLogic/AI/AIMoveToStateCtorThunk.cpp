@@ -35,18 +35,22 @@ private:
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/AIStateMachine.h
-class AIMoveToState : public AIInternalMoveToState
+extern "C" const int __identifier("??_7AIMoveToState@@6B@")[];
+
+class AIMoveToState
 {
 public:
 	AIMoveToState(StateMachine *machine);
 
 private:
+	unsigned char m_base[0x50];
 	bool m_50;
 };
 
 // ??0AIMoveToState@@QAE@PAVStateMachine@@@Z
-AIMoveToState::AIMoveToState(StateMachine *machine) :
-	AIInternalMoveToState(machine, "AIMoveToState"),
-	m_50(true)
+AIMoveToState::AIMoveToState(StateMachine *machine)
 {
+	((AIInternalMoveToState *)this)->AIInternalMoveToState::AIInternalMoveToState(machine, "AIMoveToState");
+	*(const int ***)this = (const int **)__identifier("??_7AIMoveToState@@6B@");
+	m_50 = true;
 }

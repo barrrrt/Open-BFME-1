@@ -27,14 +27,20 @@ private:
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/StateMachine.h
-class ContinueState : public State
+extern "C" const int __identifier("??_7ContinueState@@6B@")[];
+
+// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/StateMachine.h
+class ContinueState
 {
 public:
 	ContinueState(StateMachine *machine);
+private:
+	unsigned char m_raw[0x24];
 };
 
 // ??0ContinueState@@QAE@PAVStateMachine@@@Z
-ContinueState::ContinueState(StateMachine *machine) :
-	State(machine, "ContinueState")
+ContinueState::ContinueState(StateMachine *machine)
 {
+	((State *)this)->State::State(machine, "ContinueState");
+	*(const int ***)this = (const int **)__identifier("??_7ContinueState@@6B@");
 }

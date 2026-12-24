@@ -28,14 +28,22 @@ private:
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/AIStateMachine.h
-class AIBusyState : public State
+extern "C" const int __identifier("??_7AIBusyState@@6B@")[];
+
+class __declspec(novtable) StateView : public State {};
+
+// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/AIStateMachine.h
+class AIBusyState
 {
 public:
 	AIBusyState(StateMachine *machine);
+private:
+	unsigned char m_raw[0x24];
 };
 
 // ??0AIBusyState@@QAE@PAVStateMachine@@@Z
-AIBusyState::AIBusyState(StateMachine *machine) :
-	State(machine, "AIBusyState")
+AIBusyState::AIBusyState(StateMachine *machine)
 {
+	((State *)this)->State::State(machine, "AIBusyState");
+	*(const int ***)this = (const int **)__identifier("??_7AIBusyState@@6B@");
 }

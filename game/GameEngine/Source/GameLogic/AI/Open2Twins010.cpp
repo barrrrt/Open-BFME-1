@@ -39,38 +39,45 @@ private:
 };
 
 
-class MoveAwayPanicState : public AIInternalMoveToState
+extern "C" const int __identifier("??_7MoveAwayPanicState@@6B@")[];
+extern "C" const int __identifier("??_7MoveAwayAndCowerState@@6B@")[];
+
+class MoveAwayPanicState
 {
 public:
 	MoveAwayPanicState(StateMachine *machine);
 
 private:
+	unsigned char m_base[0x50];
 	int m_50;
 	bool m_54;
 };
 
 // @??0MoveAwayPanicState@@QAE@PAVStateMachine@@@Z 0x0017F4A0
-MoveAwayPanicState::MoveAwayPanicState(StateMachine *machine) :
-	AIInternalMoveToState(machine, "AIMoveAwayPanicState")
+MoveAwayPanicState::MoveAwayPanicState(StateMachine *machine)
 {
+	((AIInternalMoveToState *)this)->AIInternalMoveToState::AIInternalMoveToState(machine, "AIMoveAwayPanicState");
+	*(const int ***)this = (const int **)__identifier("??_7MoveAwayPanicState@@6B@");
 	m_54 = false;
 	m_50 = 0;
 }
 
-class MoveAwayAndCowerState : public AIInternalMoveToState
+class MoveAwayAndCowerState
 {
 public:
 	MoveAwayAndCowerState(StateMachine *machine);
 
 private:
+	unsigned char m_base[0x50];
 	int m_50;
 	bool m_54;
 };
 
 // @??0MoveAwayAndCowerState@@QAE@PAVStateMachine@@@Z 0x00180450
-MoveAwayAndCowerState::MoveAwayAndCowerState(StateMachine *machine) :
-	AIInternalMoveToState(machine, "AIMoveAwayAndCowerState")
+MoveAwayAndCowerState::MoveAwayAndCowerState(StateMachine *machine)
 {
+	((AIInternalMoveToState *)this)->AIInternalMoveToState::AIInternalMoveToState(machine, "AIMoveAwayAndCowerState");
+	*(const int ***)this = (const int **)__identifier("??_7MoveAwayAndCowerState@@6B@");
 	m_54 = false;
 	m_50 = 0;
 }

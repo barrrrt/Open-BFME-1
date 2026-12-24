@@ -55,8 +55,6 @@ struct Rva009F39F0Result
 	void append(int first, int second);
 };
 
-typedef Rva009F39F0Payload BfmeResultPayload;
-
 struct BfmeResultA : private Rva009F39F0Result
 {
 	BfmeResultA()
@@ -72,13 +70,8 @@ struct BfmeResultA : private Rva009F39F0Result
 
 	__forceinline ~BfmeResultA()
 	{
-		--m_value->m_refCount;
-		if (m_value->m_refCount == 0)
-		{
-			BfmeResultPayload *payload = m_value;
-			payload->m_items.~vector();
-			::operator delete(payload);
-		}
+		if (--m_value->m_refCount == 0)
+			delete m_value;
 	}
 };
 

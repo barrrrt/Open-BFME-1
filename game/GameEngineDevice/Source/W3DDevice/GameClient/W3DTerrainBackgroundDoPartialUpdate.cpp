@@ -26,10 +26,11 @@ struct IRegion2D
 // Scoped DX8 lock: retail brackets the refill with this pair.
 void W3DRadarResetLock( void );
 char bfmeUnlock1179(void);
-struct BfmeDX8ScopedLock
+class Rva006C39D0Lock
 {
-	BfmeDX8ScopedLock() { W3DRadarResetLock(); }
-	~BfmeDX8ScopedLock() { bfmeUnlock1179(); }
+public:
+	Rva006C39D0Lock() { W3DRadarResetLock(); }
+	~Rva006C39D0Lock() { bfmeUnlock1179(); }
 };
 
 class TextureClass;
@@ -220,7 +221,7 @@ void W3DTerrainBackground::doPartialUpdate( const IRegion2D &partialRange, World
 	if (!anyCliff)
 		return;
 
-	BfmeDX8ScopedLock dx8Lock;
+	Rva006C39D0Lock dx8Lock;
 
 	Int requiredVertex = numCliff*4 + 6;
 	if (m_vertexCliffSize<requiredVertex || m_vertexCliff==NULL) {

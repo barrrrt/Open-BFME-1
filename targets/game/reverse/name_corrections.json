@@ -25830,5 +25830,35 @@
   "after_sha256": "279a95aab797f8b9e9819193622981a5f9b8547d5dce4adf73eaff0dce82713a",
   "evidence": "targets/game/reverse/identity_evidence/0015ab50-rotate-into-frame.md",
   "reason": "The attempt's static helper is the matched ledger row 0x0015A2D0, so the definition takes the recorded name. The descriptive name stays on the inline wrapper that both call sites use."
+ },
+ {
+  "old_path": "game/Libraries/Source/WWVegas/WW3D2/part_buf.cpp",
+  "new_path": "game/Libraries/Source/WWVegas/WW3D2/part_buf.cpp",
+  "old_name": "RefCountedHandle",
+  "new_name": "BfmeHandleCX",
+  "before_sha256": "1e67e04b5823c8c61249497f13d3c921b539f93f84a051f98602248245bacd15",
+  "after_sha256": "3c0c73c8665d92ca1b455206872a0085dbd2d79f13dce0cf9e1a8ae95a1e2100",
+  "evidence": "targets/game/reverse/identity_evidence/00989a20-part-buf-texture-handle.md",
+  "reason": "The four handle cleanups of 0x00989A20 call 0x00030652 and so the matched destructor of BfmeHandleCX; RefCountedHandle was a file-local name."
+ },
+ {
+  "old_path": "targets/game/reverse/functions.csv",
+  "new_path": "targets/game/reverse/functions.csv",
+  "old_name": "RefCountedHandle",
+  "new_name": "BfmeHandleCX",
+  "before_sha256": "ba391689c1afc95f58a9924d56323759d12341ecd7c25667b3a81c183cb6c3a6",
+  "after_sha256": "072a71f648e5629128bb41087d5859cb1e21b0ea8370c4748a4cdee06ad294dd",
+  "evidence": "targets/game/reverse/identity_evidence/00989a20-part-buf-texture-handle.md",
+  "reason": "ParticleBufferClass at 0x00989A20 destroys the return value of 0x00912850 via ILT 0x00030652 and the matched BfmeHandleCX destructor at 0x0005CC00. The former return type lost that destructor."
+ },
+ {
+  "old_path": "targets/game/reverse/functions.csv",
+  "new_path": "targets/game/reverse/functions.csv",
+  "old_name": "RefCountedHandle",
+  "new_name": "BfmeHandleCX",
+  "before_sha256": "c44bcfca7e6a00ceacf5b20cc59134f95e3298911ea2f730de6f07c84bbdeff8",
+  "after_sha256": "0c1b68df5d65dd8302722db4f6b70c68a14343f4c09bcff83fd523aa01c03c3e",
+  "evidence": "targets/game/reverse/identity_evidence/00989a20-part-buf-texture-handle.md",
+  "reason": "ParticleBufferClass at 0x00989A20 destroys the return value of 0x0098ECE0 via ILT 0x00030652 and the matched BfmeHandleCX destructor at 0x0005CC00. The former return type lost that destructor."
  }
 ]

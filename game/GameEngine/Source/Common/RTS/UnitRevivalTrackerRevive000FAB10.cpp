@@ -120,14 +120,6 @@ public:
 	Team *m_defaultTeam;
 };
 
-// The record's wide text is a UnicodeString reached through a wrapper, as in
-// the matched copy constructor 0x000F9C60; its assignment inlines.
-class Rva000F9C60WideText : private UnicodeString
-{
-public:
-	~Rva000F9C60WideText() {}
-};
-
 // The 28-byte record the tracker copies out of Object +0x374 and back. The
 // ledger holds its destructor (0x000CFA40, ILT 0x0002671F) under this name.
 #define Rva000F9C60Naming Gen_000F9C60
@@ -140,7 +132,7 @@ public:
 	Int m_08;
 	Int m_0C;
 	Bool m_10;
-	Rva000F9C60WideText m_14;
+	UnicodeString m_14;
 	AsciiString m_18;
 };
 

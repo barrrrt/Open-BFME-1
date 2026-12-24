@@ -19,15 +19,12 @@
 // that hands out a pointer and increments its refcount is a smart-pointer
 // return, and that is what the C++ below spells.
 //
-// THE ZEROED FRAME SLOT IS NOT THE RETURN TEMP.  `push ecx` is MSVC 7.1's
-// one-byte `sub esp,4` and `mov dword ptr [esp],0` stores into those four bytes,
-// which nothing ever reads -- the return value goes to [esp+8], the caller's
-// buffer, not here.  This was checked rather than assumed: written without the
-// extra local the same source compiles to 20 bytes (`8b 49 24 ...`, no push/pop
-// and no store), so the four bytes and their zeroing are load-bearing and come
-// from a local the compiler was forbidden to delete.  In C++ that is a volatile
-// one; whatever it was originally, its whole observable effect here is this
-// store.
+// THE ZEROED FRAME SLOT IS NOT THE RETURN TEMP. The return value goes to
+// [esp+8], the caller's buffer. For the two texture getters, declaring the
+// nontrivial destructor makes MSVC 7.1 emit the zeroed slot with no source
+// local. Keeping the volatile guard as well emits two stores and a 30-byte
+// function. The other pair has no such destructor evidence and retains the
+// volatile guard needed to reproduce its original 29 bytes.
 //
 // THE STORE ORDER IS EVIDENCE.  The retail body stores the return buffer BEFORE
 // testing, then bumps the count.  Writing the obvious `h.m_p = m_obj; if (m_obj)
@@ -40,8 +37,8 @@
 // gen_asm dumps, in adjacent pairs (0x00912830/0x00912850 and
 // 0x0098ECC0/0x0098ECE0); each is written as its own class below.
 //
-// IDENTITY IS NOT RECOVERED.  Nothing names the owner classes, the pointee, or
-// the handle, so the names are derived from each body's own address.
+// The owner names remain address-derived. Only the second getter of each
+// pair has a proven texture-handle consumer (see below).
 
 class RefCountedTarget
 {
@@ -58,10 +55,10 @@ public:
 	RefCountedTarget *m_target;
 };
 
-// The handle's constructor is inlined into all four getters and is referenced
+// This constructor is inlined into the two opaque getters and is referenced
 // nowhere else, so the retail linker dead-stripped its own copy: these exact
 // nineteen bytes occur nowhere in .text.  It is kept because it is what shapes
-// the four matched bodies, and marked accordingly.
+// the two opaque returns, and marked accordingly.
 // ??0RefCountedHandle@@QAE@PAVRefCountedTarget@@@Z absent-from-retail
 inline RefCountedHandle::RefCountedHandle( RefCountedTarget *target ) : m_target( target )
 {
@@ -74,6 +71,55 @@ inline RefCountedHandle::RefCountedHandle( RefCountedTarget *target ) : m_target
 #define BFME_HANDLE_GETTER( NAME )                                            	class NAME                                                                 	{                                                                          	public:                                                                    		char m_pad[ 0x24 ];                                                     		RefCountedTarget *m_target;                                             		RefCountedHandle getHandle() const;                                     	};                                                                         	RefCountedHandle NAME::getHandle() const                                   	{                                                                          		volatile int guard = 0;                                                 		return RefCountedHandle( m_target );                                    	}
 
 BFME_HANDLE_GETTER( Rva00912830Owner )
-BFME_HANDLE_GETTER( Rva00912850Owner )
 BFME_HANDLE_GETTER( Rva0098ECC0Owner )
-BFME_HANDLE_GETTER( Rva0098ECE0Owner )
+
+// ParticleBufferClass's copy constructor (0x00989A20) passes the results
+// from 0x00912850 and 0x0098ECE0 to Set_Texture. Its four unwind states at
+// 0x00C5FDFE, 0x00C5FE11, 0x00C5FE2F and 0x00C5FE55 destroy the temporaries
+// through 0x00030652 -> BfmeHandleCX::~BfmeHandleCX (0x0005CC00). The
+// TextureClass release at 0x009EB7A0 decrements the same 16-bit count at +4.
+// Keep the existing target layout view for the inlined increment.
+class BfmeHandleCX
+{
+public:
+	BfmeHandleCX( RefCountedTarget *target );
+	~BfmeHandleCX();
+private:
+	RefCountedTarget *m_target;
+};
+
+// The same 19-byte constructor sequence is absent from the retail image.
+// ??0BfmeHandleCX@@QAE@PAVRefCountedTarget@@@Z absent-from-retail
+inline BfmeHandleCX::BfmeHandleCX( RefCountedTarget *target ) : m_target( target )
+{
+	if ( m_target )
+	{
+		++m_target->m_refCount;
+	}
+}
+
+class Rva00912850Owner
+{
+public:
+	char m_pad[ 0x24 ];
+	RefCountedTarget *m_target;
+	BfmeHandleCX getHandle() const;
+};
+
+BfmeHandleCX Rva00912850Owner::getHandle() const
+{
+	return BfmeHandleCX( m_target );
+}
+
+class Rva0098ECE0Owner
+{
+public:
+	char m_pad[ 0x24 ];
+	RefCountedTarget *m_target;
+	BfmeHandleCX getHandle() const;
+};
+
+BfmeHandleCX Rva0098ECE0Owner::getHandle() const
+{
+	return BfmeHandleCX( m_target );
+}

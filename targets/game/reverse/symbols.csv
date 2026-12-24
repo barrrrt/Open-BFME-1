@@ -93043,3 +93043,10 @@ __imp___exit,0x013592C4,MSVCR71.dll _exit; called by GameEngine::init
 ?GetSnapshotName@InGameUI@@MAEPBDXZ,0x0044B3D0,InGameUI Snapshot vtable 0x010F5B24 slot 2 via ILT 0x00004106; returns InGameUI literal at VA 0x010F58D0; protected override; ilt_oracle CONFIRMED p 7.83e-04
 ?GetSnapshotName@MilesAudioManager@@MAEPBDXZ,0x00696360,MilesAudioManager Snapshot vtable 0x0111C0AC slot 2 ILT 0x000306D4; returns the MilesAudioManager literal at VA 0x0111BF98; ilt_oracle CONFIRMED exact p 3.26e-04
 ??_EMilesAudioManager@@UAEPAXI@Z,0x006AF7B0,MSVC weak external for the primary scalar deleting destructor emitted with the MilesAudioManager constructor; adjustor 0x006AD580 reaches it via ILT 0x0003BCAA; calls complete destructor 0x006ACF50 via 0x0002C95D; ilt_oracle CONFIRMED exact
+??1?$allocator@PAVObject@@@_STL@@QAE@XZ,0x000C9DA0,cleanup target of 0x00C09C79: state 3 in the unwind map of the matched parent 0x001D88C0 in retail and in our object
+??1BfmeResultA@@QAE@XZ,0x000C5FC0,cleanup target of 0x00C61F28: state 0 in the unwind map of the matched parent 0x009F6600 in retail and in our object
+??3BfmeThingUEW@@SAXPAXI@Z,0x00891690,cleanup target of 0x00C56F9C: state 4 in the unwind map of the matched parent 0x00894800 in retail and in our object
+??3Gen_00895670@@SAXPAXI@Z,0x00894D50,cleanup target of 0x00C57317: state 6 in the unwind map of the matched parent 0x00896AF0 in retail and in our object
+??3Gen_008A3070@@SAXPAXI@Z,0x008917F0,cleanup target of 0x00C56F60: state 0 in the unwind map of the matched parent 0x00894800 in retail and in our object
+??3Gen_uw_00893e70@@SAXPAXI@Z,0x00891750,cleanup target of 0x00C56F8D: state 3 in the unwind map of the matched parent 0x00894800 in retail and in our object
+??3Rva008947A0Owner@@SAXPAXI@Z,0x00891700,cleanup target of 0x00C56F7E: state 2 in the unwind map of the matched parent 0x00894800 in retail and in our object

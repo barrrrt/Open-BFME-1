@@ -135,7 +135,14 @@ public:
 	virtual void addref();
 };
 
-class BfmeBase99CB0
+// The holder cleanup passes 0x1c to the headered delete at 0x00897590.
+class Rva00897590HeaderedDelete
+{
+public:
+	static void operator delete(void *storage, unsigned int size);
+};
+
+class BfmeBase99CB0 : public Rva00897590HeaderedDelete
 {
 public:
 	__forceinline BfmeBase99CB0()

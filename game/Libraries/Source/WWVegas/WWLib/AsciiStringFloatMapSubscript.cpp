@@ -20,13 +20,10 @@
 extern void j_00037d6c();
 extern void j_0002f883();
 
-struct Rva000D97B0Pair
-{
-	Rva000D97B0Pair(const AsciiString &name, float mapped) : key(name), value(mapped) {}
-
-	AsciiString key;
-	float value;
-};
+// State 0 of the subscript at 0x000D97B0 destroys the insertion temporary.
+// The jump at 0x00BF9D03 uses the pair destructor ILT slot at 0x00044B39,
+// whose body at 0x000CEB20 tail-calls StringBase<char>::releaseBuffer.
+typedef _STL::pair<const AsciiString, float> Rva000D97B0Pair;
 
 struct Rva000D97B0Node
 {
@@ -46,7 +43,7 @@ public:
 		return (this->*call.method)(key);
 	}
 
-	// ?insert@Rva000D97B0Table@@AAEAAURva000D97B0Pair@@ABU2@@Z absent-from-retail
+	// ?insert@Rva000D97B0Table@@QAEAAU?$pair@$$CBVAsciiString@@M@_STL@@ABU23@@Z absent-from-retail
 	__forceinline Rva000D97B0Pair &insert(const Rva000D97B0Pair &pair)
 	{
 		typedef Rva000D97B0Pair &(Rva000D97B0Table::*Method)(const Rva000D97B0Pair &);
@@ -65,7 +62,7 @@ float &map<AsciiString, float>::operator[](const AsciiString &key)
 {
 	Rva000D97B0Table *table = reinterpret_cast<Rva000D97B0Table *>(this);
 	Rva000D97B0Node *node = table->find(key);
-	return node == 0 ? table->insert(Rva000D97B0Pair(key, 0.0f)).value : node->pair.value;
+	return node == 0 ? table->insert(Rva000D97B0Pair(key, 0.0f)).second : node->pair.second;
 }
 
 }

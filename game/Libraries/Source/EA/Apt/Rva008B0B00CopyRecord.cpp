@@ -95,8 +95,8 @@ public:
 	char m_pad04[0x1c];
 };
 
-// Retail's unwind funclet 0x00C587DB frees the new value with this headered
-// sized delete (push 0x40, call 0x008AB870).
+// Both allocation cleanups (0x00C587DB and 0x00C5881B) push 0x40 and call
+// 0x008AB870. Inherit the sized delete so the compiler calls that owner directly.
 class Rva008AB870HeaderedDelete
 {
 public:
@@ -104,14 +104,10 @@ public:
 };
 
 // The Apt value that carries a text record.
-class Rva008B0170 : public Rva00899F00Base
+class Rva008B0170 : public Rva00899F00Base, public Rva008AB870HeaderedDelete
 {
 public:
 	Rva008B0170(const Rva008AD2C0 &source);
-	static __forceinline void operator delete(void *p, unsigned int bytes)
-	{
-		Rva008AB870HeaderedDelete::operator delete(p, bytes);
-	}
 	Rva008AD2C0 m_record;
 };
 

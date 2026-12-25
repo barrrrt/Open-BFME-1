@@ -2,10 +2,11 @@
 //
 // Open-BFME5: the two-string constructor at retail 0x00491580, 119 bytes.
 //
-// Both table stores are the compiler's own vfptr initialisation -- the
-// linked-object base's (0x010F9AD8) and then this class's -- which is what puts
-// each member receiver ahead of its pushed argument. The direct base's own
-// table (0x010F9AF0) is a dead store between them.
+// The linked-object base's table store (0x010F9AD8) is written explicitly in
+// Rva00490350BaseView's constructor, while this class's vfptr store is the
+// compiler's own initialisation -- which is what puts each member receiver ahead
+// of its pushed argument. The direct base's table store is suppressed via
+// __declspec(novtable).
 
 class Rva00490350Base;
 
@@ -78,7 +79,8 @@ extern GameLogic *TheGameLogic;
 extern Display *TheDisplay;
 
 extern "C" const void *__identifier("??_7Rva00490350Base@@6B@")[];
-// Rva00490470's vtable is referenced via `novtable` directly.
+// Rva00490470's vfptr store is suppressed via `__declspec(novtable)` (it does
+// not reference a vtable).
 
 class __declspec(novtable) Rva00490350BaseView
 {
@@ -94,10 +96,7 @@ public:
 		m_bfmeArmed = true;
 	}
 
-	virtual ~Rva00490350BaseView(void)
-	{
-		*(const void ***)this = __identifier("??_7Rva00490350Base@@6B@");
-	}
+	virtual ~Rva00490350BaseView(void);
 
 	Rva00490350Base *m_bfmeNext;				// +0x04
 	int m_bfmeCount;					// +0x08

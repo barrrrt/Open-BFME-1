@@ -11,8 +11,8 @@
 // Xfer call and releases the info without a reload or a second null test.
 // MSVC 7.1 does that only when the resolver 0x006A20D0 and the reference
 // copy-assign 0x00696810 have visible bodies in the TU (retail shares the
-// resolver's TU), so both are defined here, noinline; the resolver body is
-// the 0x006A20D0 bank, not a matched body.  The version record sits in its
+// resolver's TU), so both are defined here, noinline; the resolver is matched
+// here too.  The version record sits in its
 // own block because retail reuses its slot for the info reference.
 // Retail also keeps a zero in EBX for the pointer compares and the event in
 // EBP. That needs one more test of the event ahead of its accept call, a test
@@ -23,6 +23,7 @@
 #include "ascii_string.h"
 #include <deque>
 #include <list>
+#include <vector>
 
 enum ObjectID;
 typedef unsigned int AudioHandle;
@@ -103,108 +104,75 @@ public:
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(
 	long volatile *value);
-// This barrier makes MSVC issue an IAT call for each increment site.
-extern "C" void __cdecl _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
 
-class Rva006A20D0Counted
+enum RequestType
+{
+	AR_Play
+};
+
+class AudioEventSlot006A20D0
 {
 public:
-	virtual ~Rva006A20D0Counted();
+	AudioHandle getPlayingHandle(void) const { return m_playingHandle; }
 
-	void Add_Ref(void)
-	{
-		InterlockedIncrement(&m_refCount);
-		_ReadWriteBarrier();
-	}
+private:
+	char m_pad000[0xc];
+	AudioHandle m_playingHandle;
+	char m_pad010[0x78 - 0x10];
+};
+
+class RefCountedPlayingAudio
+{
+public:
+	virtual ~RefCountedPlayingAudio();
+
+	void Add_Ref(void) { InterlockedIncrement(&m_refCount); }
 
 	void Release_Ref(void)
 	{
-		if (InterlockedDecrement(&m_refCount) <= 0)
+		long n = InterlockedDecrement(&m_refCount);
+		if (n <= 0)
 			delete this;
 	}
 
 	long m_refCount;
 };
 
-class Rva006A20D0PlayingAudio : public Rva006A20D0Counted
+class PlayingAudio : public RefCountedPlayingAudio
 {
 public:
-	void *m_milesHandle;
-	int m_type;
-	int m_status;
-	AudioEventRTS *m_audioEventRTS;
+	char m_pad008[0x14 - 8];
+	AudioEventSlot006A20D0 *getEvent(void) const { return m_audioEventRTS; }
+	AudioEventSlot006A20D0 *m_audioEventRTS;
 };
 
-class Rva006A20D0PlayingRef
+class PlayingAudioRef
 {
 public:
-	Rva006A20D0PlayingRef(void) : m_pointer(0) {}
-
-	Rva006A20D0PlayingRef(const Rva006A20D0PlayingRef &other) :
-		m_pointer(other.m_pointer)
+	PlayingAudioRef(void) : m_pointer(0) {}
+	void clear(void)
 	{
-		if (m_pointer != 0)
-			m_pointer->Add_Ref();
+		if (m_pointer)
+		{
+			m_pointer->Release_Ref();
+			m_pointer = 0;
+		}
 	}
-
-	~Rva006A20D0PlayingRef(void)
+	~PlayingAudioRef(void)
 	{
-		if (m_pointer != 0)
+		if (m_pointer)
 			m_pointer->Release_Ref();
 	}
 
-	Rva006A20D0PlayingRef &operator=(const Rva006A20D0PlayingRef &other)
-	{
-		if (this != &other)
-		{
-			if (other.m_pointer != 0)
-				InterlockedIncrement(&other.m_pointer->m_refCount);
-		_ReadWriteBarrier();
-			if (m_pointer != 0)
-				if (InterlockedDecrement(&m_pointer->m_refCount) <= 0)
-					delete m_pointer;
-			m_pointer = other.m_pointer;
-		}
-		return *this;
-	}
-
-	Rva006A20D0PlayingRef &operator=(Rva006A20D0Counted *pointer)
-	{
-		if (pointer != 0)
-			InterlockedIncrement(&pointer->m_refCount);
-		_ReadWriteBarrier();
-		if (m_pointer != 0)
-			if (InterlockedDecrement(&m_pointer->m_refCount) <= 0)
-				delete m_pointer;
-		m_pointer = pointer;
-		return *this;
-	}
-
-	operator Rva006A20D0PlayingAudio *(void) const
-	{
-		return (Rva006A20D0PlayingAudio *)m_pointer;
-	}
-
-	Rva006A20D0PlayingAudio *operator->(void) const
-	{
-		return (Rva006A20D0PlayingAudio *)m_pointer;
-	}
-
-	Rva006A20D0Counted *m_pointer;
-};
-
-class Rva00087750Ref
-{
-public:
-	Rva00087750Ref(void) : m_pointer(0) {}
-
-	__declspec(noinline) Rva00087750Ref &operator=(const Rva00087750Ref &other)
+	// The deque copy bodies at retail 0x0069F1C0/0x0069CC60 retain the
+	// incoming reference before releasing the old one (with self-assign guard).
+	// Keep this shared element contract consistent with the verified erase TU.
+	PlayingAudioRef &operator=(const PlayingAudioRef &other)
 	{
 		if (this != &other)
 		{
 			if (other.m_pointer)
-				InterlockedIncrement(&other.m_pointer->m_refCount);
+				other.m_pointer->Add_Ref();
 			if (m_pointer)
 				m_pointer->Release_Ref();
 			m_pointer = other.m_pointer;
@@ -212,83 +180,52 @@ public:
 		return *this;
 	}
 
-	Rva00087750Ref &operator=(Rva006A20D0Counted *pointer)
+	// Out-of-line copy of the same assignment, retail 0x00696810.
+	__declspec(noinline) PlayingAudioRef &rva00696810(const PlayingAudioRef &other)
 	{
-		if (pointer != 0)
-			InterlockedIncrement(&pointer->m_refCount);
-		_ReadWriteBarrier();
-		if (m_pointer != 0)
-			if (InterlockedDecrement(&m_pointer->m_refCount) <= 0)
-				delete m_pointer;
-		m_pointer = pointer;
+		if (this != &other)
+		{
+			if (other.m_pointer)
+				other.m_pointer->Add_Ref();
+			if (m_pointer)
+				m_pointer->Release_Ref();
+			m_pointer = other.m_pointer;
+		}
 		return *this;
 	}
 
-	Rva00087750Ref &assignInline(const Rva006A20D0PlayingRef &other)
-	{
-		if (other.m_pointer != 0)
-			InterlockedIncrement(&other.m_pointer->m_refCount);
-		_ReadWriteBarrier();
-		if (m_pointer != 0)
-			if (InterlockedDecrement(&m_pointer->m_refCount) <= 0)
-				delete m_pointer;
-		m_pointer = other.m_pointer;
-		return *this;
-	}
+	operator PlayingAudio *(void) const { return m_pointer; }
+	PlayingAudio *operator->(void) const { return m_pointer; }
 
-	Rva006A20D0Counted *m_pointer;
+private:
+	PlayingAudio *m_pointer;
 };
 
-typedef _STL::list<Rva006A20D0PlayingRef> Rva006A20D0PlayingList;
-typedef _STL::deque<Rva006A20D0PlayingRef> Rva006A20D0PlayingDeque;
-
-struct Rva006A20D0EventRecord
-{
-	void *m_vftable;
-	unsigned char m_pad004[8];
-	AudioHandle m_playingHandle;
-	unsigned char m_tail010[0x68];
-};
-
-class Rva006A20D0EventVector
+// The AudioRequest destructor at 0x006912A0 carries this ledger name.
+class BfmeHostESG
 {
 public:
-	Rva006A20D0EventRecord *begin(void)
-	{
-		return m_start;
-	}
-
-	Rva006A20D0EventRecord *end(void)
-	{
-		return m_finish;
-	}
-
-	Rva006A20D0EventRecord *m_start;
-	Rva006A20D0EventRecord *m_finish;
-	Rva006A20D0EventRecord *m_endOfStorage;
+	~BfmeHostESG();
 };
 
-struct Rva006A20D0Pending
+struct AudioRequest : public BfmeHostESG
 {
-	void *m_unused;
-	AudioEventRTS *m_event;
+	RequestType m_request;
+	AudioEventSlot006A20D0 *m_event;
+	AudioHandle m_handleToInteractOn;
 };
 
-typedef _STL::list<Rva006A20D0Pending *> Rva006A20D0PendingList;
+// Handle-keyed request table at +0x50; its find is 0x006A1650.
+struct Rva006A0810Node
+{
+	Rva006A0810Node *m_next;
+	AudioRequest *m_request;
+};
 
 struct SelfPair006A1650
 {
-	void *m_value;
+	Rva006A0810Node *m_value;
 	void *m_owner;
-};
-
-// Retail's unwind map puts `playing` at -0x4c in a 0x40-byte frame.
-// The maker writes only the pair's first two pointers. The adjacent bytes
-// preserve the eight-byte pair and reproduce the retail frame size.
-struct Rva006A1650PairStorage
-{
-	SelfPair006A1650 m_pair;
-	unsigned char m_pad[8];
 };
 
 class Rva006A1650Maker
@@ -297,175 +234,151 @@ public:
 	SelfPair006A1650 *make(SelfPair006A1650 *result, void *argument);
 };
 
+typedef _STL::vector<AudioEventSlot006A20D0> EventVector;
+typedef _STL::list<AudioRequest *> AudioRequestList;
+typedef _STL::list<PlayingAudioRef> PlayingAudioList;
+typedef _STL::deque<PlayingAudioRef> PlayingAudioDeque;
+
 class MilesAudioManager
 {
 public:
-#define AUDIO_SLOT(n) virtual void audioSlot##n();
-	AUDIO_SLOT(00) AUDIO_SLOT(01) AUDIO_SLOT(02) AUDIO_SLOT(03)
-	AUDIO_SLOT(04) AUDIO_SLOT(05) AUDIO_SLOT(06) AUDIO_SLOT(07)
-	AUDIO_SLOT(08) AUDIO_SLOT(09) AUDIO_SLOT(10) AUDIO_SLOT(11)
-	AUDIO_SLOT(12) AUDIO_SLOT(13) AUDIO_SLOT(14) AUDIO_SLOT(15)
-	AUDIO_SLOT(16) AUDIO_SLOT(17) AUDIO_SLOT(18) AUDIO_SLOT(19)
-	AUDIO_SLOT(20) AUDIO_SLOT(21) AUDIO_SLOT(22) AUDIO_SLOT(23)
-	AUDIO_SLOT(24) AUDIO_SLOT(25) AUDIO_SLOT(26) AUDIO_SLOT(27)
-	AUDIO_SLOT(28) AUDIO_SLOT(29) AUDIO_SLOT(30) AUDIO_SLOT(31)
-	AUDIO_SLOT(32) AUDIO_SLOT(33) AUDIO_SLOT(34) AUDIO_SLOT(35)
-	AUDIO_SLOT(36) AUDIO_SLOT(37) AUDIO_SLOT(38) AUDIO_SLOT(39)
-	AUDIO_SLOT(40) AUDIO_SLOT(41) AUDIO_SLOT(42) AUDIO_SLOT(43)
-	AUDIO_SLOT(44) AUDIO_SLOT(45) AUDIO_SLOT(46) AUDIO_SLOT(47)
-	AUDIO_SLOT(48) AUDIO_SLOT(49) AUDIO_SLOT(50) AUDIO_SLOT(51)
-	AUDIO_SLOT(52) AUDIO_SLOT(53) AUDIO_SLOT(54) AUDIO_SLOT(55)
-	AUDIO_SLOT(56) AUDIO_SLOT(57) AUDIO_SLOT(58) AUDIO_SLOT(59)
-	AUDIO_SLOT(60) AUDIO_SLOT(61) AUDIO_SLOT(62) AUDIO_SLOT(63)
-	AUDIO_SLOT(64) AUDIO_SLOT(65) AUDIO_SLOT(66) AUDIO_SLOT(67)
-	AUDIO_SLOT(68) AUDIO_SLOT(69) AUDIO_SLOT(70) AUDIO_SLOT(71)
-	AUDIO_SLOT(72) AUDIO_SLOT(73) AUDIO_SLOT(74) AUDIO_SLOT(75)
-	AUDIO_SLOT(76) AUDIO_SLOT(77) AUDIO_SLOT(78) AUDIO_SLOT(79)
-	AUDIO_SLOT(80) AUDIO_SLOT(81)
-#undef AUDIO_SLOT
+	virtual void slot00();
 	virtual void xferAudioHandle(Xfer &xfer, AudioHandle *handle);
-
-	bool rva006A20D0(AudioHandle handle, void *eventOutArg, void *infoOutArg);
+	bool rva006A20D0(unsigned int handle, void *eventOut, void *playingOut);
 
 private:
 	char m_pad004[0x4c - 4];
-	Rva006A20D0PendingList m_pending;
-	char m_pad050[0x94 - 0x50];
-	Rva006A20D0EventVector m_events[3];
+	AudioRequestList m_audioRequests;
+	Rva006A1650Maker m_requestTable050;
+	char m_pad051[0x94 - 0x51];
+	EventVector m_events[3];
 	char m_pad0b8[0x95c - 0xb8];
 	void *m_mutex;
 	char m_pad960[0x9c8 - 0x960];
-	Rva006A20D0PlayingList m_playingSounds;
-	Rva006A20D0PlayingList m_playing3DSounds;
-	Rva006A20D0PlayingList m_playingStreams;
-	unsigned char m_audioQueuesStorage[3][2][0x28];
+	PlayingAudioList m_playingSounds;
+	PlayingAudioList m_playing3DSounds;
+	PlayingAudioList m_playingStreams;
+	PlayingAudioDeque m_deques9d4[3][2];
 };
 
-// ?rva006A20D0@MilesAudioManager@@QAE_NIPAX0@Z present-unmatched
-// Helper copy: the retail definition lives in MilesAudioManagerRva006A20D0.cpp.
-// Inline keeps this one a select-any COMDAT, so the two do not collide.
-inline __declspec(noinline) bool MilesAudioManager::rva006A20D0(AudioHandle handle, void *eventOutArg, void *infoOutArg)
+// Retail 0x006A20D0 (ILT 0x00008549): resolve an audio handle to the event that
+// carries it and to the playing audio, if any.  Handles below 5 are the
+// reserved AHSV_* values.  The lookup order is the 2D, 3D and stream lists,
+// then per slot the event vector at +0x94 and the two deques at +0x9d4, then
+// the pending requests, then the handle-keyed request table at +0x50.
+__declspec(noinline) bool MilesAudioManager::rva006A20D0(unsigned int handle, void *eventOut, void *playingOut)
 {
-	AudioEventRTS **eventOut = (AudioEventRTS **)eventOutArg;
-	Rva00087750Ref *infoOut = (Rva00087750Ref *)infoOutArg;
-	void *nullPointer = 0;
-	if (eventOut != nullPointer)
-		*eventOut = (AudioEventRTS *)nullPointer;
-	if (infoOut != nullPointer)
-		*infoOut = (Rva006A20D0Counted *)nullPointer;
+	AudioEventSlot006A20D0 **event = (AudioEventSlot006A20D0 **)eventOut;
+	PlayingAudioRef *ref = (PlayingAudioRef *)playingOut;
+	if (event)
+		*event = 0;
+	if (ref)
+		ref->clear();
 	if (handle < 5)
 		return false;
 
-	Rva006A20D0PlayingRef playing;
-	Rva006A20D0PlayingList::iterator it;
-
-	for (it = m_playingSounds.begin(); it != m_playingSounds.end(); ++it)
+	PlayingAudioRef playing;
+	for (PlayingAudioList::iterator it = m_playingSounds.begin(); it != m_playingSounds.end(); ++it)
 	{
 		playing = *it;
-		if (playing != nullPointer &&
-			playing->m_audioEventRTS->m_playingHandle == handle)
+		if (playing && playing->getEvent()->getPlayingHandle() == handle)
 		{
-			if (eventOut != nullPointer)
-				*eventOut = playing->m_audioEventRTS;
-			if (infoOut != nullPointer)
-				infoOut->operator=(*(const Rva00087750Ref *)
-					(const void *)&playing);
+			if (event)
+				*event = playing->getEvent();
+			if (ref)
+				ref->rva00696810(playing);
 			return true;
 		}
 	}
 
-	for (it = m_playing3DSounds.begin(); it != m_playing3DSounds.end(); ++it)
+	for (PlayingAudioList::iterator it = m_playing3DSounds.begin(); it != m_playing3DSounds.end(); ++it)
 	{
 		playing = *it;
-		if (playing != nullPointer &&
-			playing->m_audioEventRTS->m_playingHandle == handle)
+		if (playing && playing->getEvent()->getPlayingHandle() == handle)
 		{
-			if (eventOut != nullPointer)
-				*eventOut = playing->m_audioEventRTS;
-			if (infoOut != nullPointer)
-				infoOut->assignInline(playing);
+			if (event)
+				*event = playing->getEvent();
+			if (ref)
+				*ref = playing;
 			return true;
 		}
 	}
 
-	for (it = m_playingStreams.begin(); it != m_playingStreams.end(); ++it)
+	for (PlayingAudioList::iterator it = m_playingStreams.begin(); it != m_playingStreams.end(); ++it)
 	{
 		playing = *it;
-		if (playing != nullPointer &&
-			playing->m_audioEventRTS->m_playingHandle == handle)
+		if (playing && playing->getEvent()->getPlayingHandle() == handle)
 		{
-			if (eventOut != nullPointer)
-				*eventOut = playing->m_audioEventRTS;
-			if (infoOut != nullPointer)
-				infoOut->assignInline(playing);
+			if (event)
+				*event = playing->getEvent();
+			if (ref)
+				*ref = playing;
 			return true;
 		}
 	}
 
-	Rva006A20D0PlayingDeque *queueGroup =
-		(Rva006A20D0PlayingDeque *)((char *)this + 0x9d4);
-	Rva006A20D0EventRecord **eventFinish = &m_events[0].m_finish;
-	for (unsigned int group = 0; group < 3;
-		++group, eventFinish += 3, queueGroup += 2)
 	{
-		Rva006A20D0EventRecord *eventIt;
-		for (eventIt = eventFinish[-1]; eventIt != *eventFinish; ++eventIt)
+		for (int i = 0; i < 3; ++i)
 		{
-			if (eventIt->m_playingHandle == handle)
+			EventVector &events = m_events[i];
+			for (EventVector::iterator eit = events.begin(); eit != events.end(); ++eit)
 			{
-				if (eventOut != nullPointer)
-					*eventOut = (AudioEventRTS *)eventIt;
-				return true;
-			}
-		}
-
-		Rva006A20D0PlayingDeque *queue = queueGroup;
-		for (unsigned int queueIndex = 0; queueIndex < 2;
-			++queueIndex, ++queue)
-		{
-			Rva006A20D0PlayingDeque::iterator queueIt;
-			for (queueIt = queue->begin();
-				queueIt != queue->end(); ++queueIt)
-			{
-				playing = *queueIt;
-				if (playing != nullPointer &&
-					playing->m_audioEventRTS->m_playingHandle == handle)
+				if (eit->getPlayingHandle() == handle)
 				{
-					if (eventOut != nullPointer)
-						*eventOut = playing->m_audioEventRTS;
-					if (infoOut != nullPointer)
-						infoOut->assignInline(playing);
+					if (event)
+						*event = &*eit;
 					return true;
+				}
+			}
+
+			for (int j = 0; j < 2; ++j)
+			{
+				PlayingAudioDeque &queue = m_deques9d4[i][j];
+				const PlayingAudioDeque::iterator qend = queue.end();
+				for (PlayingAudioDeque::iterator qit = queue.begin(); qit != qend; ++qit)
+				{
+					playing = *qit;
+					if (playing && playing->getEvent()->getPlayingHandle() == handle)
+					{
+						if (event)
+							*event = playing->getEvent();
+						if (ref)
+							*ref = playing;
+						return true;
+					}
 				}
 			}
 		}
 	}
 
-	Rva006A20D0PendingList::iterator pending = m_pending.begin();
-	for (; pending != m_pending.end(); ++pending)
+	for (AudioRequestList::iterator ait = m_audioRequests.begin(); ait != m_audioRequests.end(); ++ait)
 	{
-		Rva006A20D0Pending *entry = *pending;
-		if (entry != nullPointer && entry->m_event != nullPointer &&
-			entry->m_event->m_playingHandle == handle)
+		AudioRequest *req = *ait;
+		if (req && req->m_event && req->m_event->getPlayingHandle() == handle)
 		{
-			if (eventOut != nullPointer)
-				*eventOut = entry->m_event;
+			if (event)
+				*event = req->m_event;
 			return true;
 		}
 	}
 
-	Rva006A1650PairStorage pairStorage;
-	SelfPair006A1650 &pair = pairStorage.m_pair;
-	Rva006A1650Maker *maker =
-		(Rva006A1650Maker *)((char *)this + 0xb10);
-	maker->make(&pair, (void *)handle);
-	if (pair.m_value == 0)
-		return false;
+	{
+		SelfPair006A1650 found;
+		m_requestTable050.make(&found, (void *)handle);
+		if (found.m_value)
+		{
+			AudioRequest *req = found.m_value->m_request;
+			if (event)
+				*event = req->m_event;
+			return true;
+		}
+	}
 
-	if (eventOut != nullPointer)
-		*eventOut = *(AudioEventRTS **)((char *)pair.m_value + 4);
-	return true;
+	return false;
 }
+
+extern "C" void __cdecl _ReadWriteBarrier(void);
+#pragma intrinsic(_ReadWriteBarrier)
 
 class BfmeSeedTarget;
 

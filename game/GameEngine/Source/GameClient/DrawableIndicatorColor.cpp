@@ -19,14 +19,14 @@ public:
 struct KindOfMask
 {
 	unsigned int words[6];
+};
 
-	KindOfMask(int, int idx1, int idx2)
-	{
-		for (int i = 0; i < 6; ++i)
-			words[i] = 0;
-		words[idx1 >> 5] |= (1u << (idx1 & 31));
-		words[idx2 >> 5] |= (1u << (idx2 & 31));
-	}
+// The matched constructor of the same 24-byte mask (0x000C4B50, BfmeConv1166.cpp).
+class BfmeJ1166
+{
+public:
+	BfmeJ1166(int, unsigned int, unsigned int);
+	unsigned int m_bitWords[6];
 };
 
 #define THING_TU_MEMBERS \
@@ -90,7 +90,7 @@ void Rva00418200Owner::method(unsigned int argument)
 		if (!thing)
 			return;
 
-		if (!thing->isAnyKindOf(KindOfMask(0, 119, 179)))
+		if (!thing->isAnyKindOf((const KindOfMask &)BfmeJ1166(0, 119, 179)))
 			return;
 	}
 

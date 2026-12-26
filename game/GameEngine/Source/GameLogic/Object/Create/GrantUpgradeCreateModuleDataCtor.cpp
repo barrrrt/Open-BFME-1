@@ -64,6 +64,8 @@ class GrantUpgradeCreateModuleData : public CreateModuleData
 {
 public:
 	GrantUpgradeCreateModuleData();
+	// Matched in GrantUpgradeCreateModuleDataDestructor.cpp.
+	virtual ~GrantUpgradeCreateModuleData();
 
 private:
 	AsciiString m_upgradeName;							// +0x08

@@ -26020,5 +26020,15 @@
   "after_sha256": "e81390342817e1451536cc701781efdda6367606761929eadec277f61a2dc71c",
   "evidence": "targets/game/reverse/identity_evidence/energy-command-player-members.md",
   "reason": "The class whose table is VA 0x011296B0 is not Energy: that one-slot table reaches the matched deleting destructor ??_GRva00808CB0LanGameEntry, and ilt_oracle confirms Energy's constructor, destructor and Snapshot slots at 0x000CBA50, 0x000CBA90 and table VA 0x01083CFC instead. The class takes the placeholder its own deleting destructor already carries."
+ },
+ {
+  "old_path": "game/GameEngine/Source/GameClient/GUI/AptPalantirConstructor.cpp",
+  "new_path": "game/GameEngine/Source/GameClient/GUI/AptPalantirConstructor.cpp",
+  "old_name": "AptPalantir",
+  "new_name": "Rva0079D1D0AptPalantir",
+  "before_sha256": "11b1c74089dc27d9911812c89f239d14cc814ed3baa17cf2857cde007fe12a6c",
+  "after_sha256": "2ffd2451131417a5aa9feebe82e9982f0cf76887e0d714a760011cb33c5107d9",
+  "evidence": "targets/game/reverse/identity_evidence/aptpalantir-tables-01127A34.md",
+  "reason": "The constructor unit's class spelling gave retail 0x01127A34 a second, unowned table name. The tables are recorded under the destructor unit's spelling Rva0079D1D0AptPalantir, which the constructor unit now shares; row names keep AptPalantir through object-symbol. ilt_oracle contradicts the AptPalantir decorated names on these bodies, so the source spelling is not a lost identity."
  }
 ]

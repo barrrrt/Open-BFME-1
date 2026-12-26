@@ -152,11 +152,16 @@ struct Coord2D
 	float y;
 };
 
-class AptPalantir : public Rva00597FC0Client
+// Retail records this class's two tables (VA 0x01127A48 and 0x01127A34) under
+// the destructor unit's spelling, Rva0079D1D0AptPalantir. The constructor uses
+// the same spelling so both units name one pair of tables; the ledger row keeps
+// ??0AptPalantir@@QAE@XZ through object-symbol=, as the destructor row does.
+class AptPalantir;
+class Rva0079D1D0AptPalantir : public Rva00597FC0Client
 {
 public:
-	virtual ~AptPalantir();
-	AptPalantir();
+	virtual ~Rva0079D1D0AptPalantir();
+	Rva0079D1D0AptPalantir();
 
 private:
 	void *m_510;
@@ -177,7 +182,7 @@ static char *bfmeString( const AsciiString &value )
 	return data ? data + 8 : (char *)"";
 }
 
-AptPalantir::AptPalantir()
+Rva0079D1D0AptPalantir::Rva0079D1D0AptPalantir()
 	: Rva00597FC0Client()
 	, m_510( 0 )
 	, m_514( 0 )

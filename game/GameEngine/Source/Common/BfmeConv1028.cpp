@@ -7,13 +7,22 @@
 #pragma comment(linker, "/alternatename:?bfmeFill1028@BfmeSub1028@@QAEXPAH0@Z=?j_00021562@@YAXXZ")
 #pragma comment(linker, "/alternatename:?bfmeReport1028@@YAXHHPADH@Z=?j_00027aac@@YAXXZ")
 #pragma comment(linker, "/alternatename:?bfmeSet1028@BfmeSet1028@@QAEXH@Z=?Set_Font@Render2DSentenceClass@@QAEXPAVFontCharsClass@@@Z")
-// retail 0x0111A174 is PingThreadClass's vtable: slot 0 ??_G 0x0065EA50,
-// slot 1 ThreadClass::Execute 0x009DB650, slot 2 PingThreadClass::
-// Thread_Function 0x00660C00 (ILT 0x00043FE5); PingThread.obj defines it.
-#pragma comment(linker, "/alternatename:_bfmeVft1028A=??_7PingThreadClass@@6B@")
 // Open-BFME5 conversions.
 
-extern "C" void *bfmeVft1028A[];
+// Retail 0x0111A174 is PingThreadClass's vftable: three slots, ended by a zero
+// dword. No object emits ??_7PingThreadClass: nothing in the tree constructs the
+// class, so the table is defined here once for this unit and
+// Pinger_startThreads.cpp. Slot 0 is the deleting destructor 0x0065EA50, slot 1
+// ThreadClass::Execute 0x009DB650 and slot 2 PingThreadClass::Thread_Function
+// 0x00660C00; slots 0 and 2 name the link thunk they hold, by its ledger row.
+extern void j_0001b310();
+extern "C" void __identifier("?Execute@ThreadClass@@UAEXXZ")();
+extern void j_00043fe5();
+extern "C" void *const bfmeVft1028A[] = {
+	reinterpret_cast<void *>(&j_0001b310),
+	reinterpret_cast<void *>(&__identifier("?Execute@ThreadClass@@UAEXXZ")),
+	reinterpret_cast<void *>(&j_00043fe5),
+};
 
 class BfmeA1028
 {
@@ -30,7 +39,7 @@ BfmeA1028 *BfmeA1028::bfmeGo1028A(int a)
 {
 	bfmeBase1028(0);
 	m_bfmeVal = a;
-	m_bfmeVfptr = bfmeVft1028A;
+	m_bfmeVfptr = (void *)bfmeVft1028A;
 	return this;
 }
 

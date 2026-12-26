@@ -60,8 +60,10 @@ public:
     bool field13C;
     bool supportTextureFormat(WW3DFormat);
 };
-extern W3DRadarFormatCaps *TheW3DRadarFormatCaps;
-// Actual protected data owner; same header-free reference route as IsWindowed.
+// DX8Wrapper::CurrentCaps (0x01340578) is read again after each format
+// query. Keep the existing BFME view for the +0x13c byte and method ABI.
+class DX8Caps;
+extern "C" DX8Caps *__identifier("?CurrentCaps@DX8Wrapper@@1PAVDX8Caps@@A");
 extern "C" bool __identifier("?IsInitted@DX8Wrapper@@1_NA");
 
 BFMEWaterTrackTextureHandle Load_Texture(ChunkLoadClass &cload)
@@ -82,7 +84,7 @@ BFMEWaterTrackTextureHandle Load_Texture(ChunkLoadClass &cload)
         }
         cload.Close_Chunk();
         char *extension = strrchr(name,'.');
-        if (extension && !_stricmp(extension,".tga")) {
+        if (extension && !_strcmpi(extension,".tga")) {
             char alternative[256];
             strcpy(alternative,name);
             strcpy(alternative+(extension-name),".dds");
@@ -105,11 +107,12 @@ BFMEWaterTrackTextureHandle Load_Texture(ChunkLoadClass &cload)
             }
             int format=0;
             if ((texinfo.Attributes&W3DTEXTURE_TYPE_MASK)==W3DTEXTURE_TYPE_BUMPMAP) {
-                if (__identifier("?IsInitted@DX8Wrapper@@1_NA") && TheW3DRadarFormatCaps->field13C) {
+                DX8Caps *const &caps = __identifier("?CurrentCaps@DX8Wrapper@@1PAVDX8Caps@@A");
+                if (__identifier("?IsInitted@DX8Wrapper@@1_NA") && reinterpret_cast<W3DRadarFormatCaps *>(caps)->field13C) {
                     mipcount=1;
-                    if (TheW3DRadarFormatCaps->supportTextureFormat((WW3DFormat)60)) format=60;
-                    else if (TheW3DRadarFormatCaps->supportTextureFormat((WW3DFormat)62)) format=62;
-                    else if (TheW3DRadarFormatCaps->supportTextureFormat((WW3DFormat)61)) format=61;
+                    if (reinterpret_cast<W3DRadarFormatCaps *>(caps)->supportTextureFormat((WW3DFormat)60)) format=60;
+                    else if (reinterpret_cast<W3DRadarFormatCaps *>(caps)->supportTextureFormat((WW3DFormat)62)) format=62;
+                    else if (reinterpret_cast<W3DRadarFormatCaps *>(caps)->supportTextureFormat((WW3DFormat)61)) format=61;
                 }
             }
             BFMEWaterTrackTextureHandle texture=BFMEGetWaterTrackTexture(name,mipcount,format);

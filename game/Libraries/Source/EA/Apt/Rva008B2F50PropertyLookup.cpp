@@ -144,10 +144,9 @@ public:
 };
 class BfmeE1242;
 class BfmeN1242 { public: void rva008B8E10(int, BfmeE1242 *); };
-class Rva008B9C90HeaderedDeleting : public Rva00899560Value {
+class Rva008B9C90HeaderedDeleting : public Rva00899560Value, public Rva008A9120HeaderedDelete {
 public:
     static void *operator new(unsigned n) { return Rva008A90F0(n); }
-    static void operator delete(void *p, unsigned n) { Rva008A9120HeaderedDelete::operator delete(p, n); }
     Rva008B9C90HeaderedDeleting();
     char m_unmodelled08[0x24];
 };

@@ -258,6 +258,14 @@ public:
 		owner::operator delete(p, bytes);                                                                    \
 	}
 
+// The same pair where the class inherits its free from the matched owner, so the
+// unwind funclet calls that owner's operator delete by its own name.
+#define APT_INHERITED_FREE(alloc)                                                                            \
+	static void *operator new(unsigned bytes)                                                                \
+	{                                                                                                        \
+		return alloc(bytes);                                                                                 \
+	}
+
 struct Rva008B5880Arg;
 class Rva008B5880 // Sound
 {
@@ -266,18 +274,18 @@ public:
 	Rva008B5880(Rva008B5880Arg *);
 	char m_storage[0x2c];
 };
-class Rva008B9C90HeaderedDeleting // Array
+class Rva008B9C90HeaderedDeleting : public Rva008A9120HeaderedDelete // Array
 {
 public:
-	APT_HEADERED(Rva008A90F0, Rva008A9120HeaderedDelete)
+	APT_INHERITED_FREE(Rva008A90F0)
 	Rva008B9C90HeaderedDeleting();
 	char m_storage[0x2c];
 };
 class Rva8CB6D0Callback;
-class Rva8CB6D0Derived // String object
+class Rva8CB6D0Derived : public Rva008A3160HeaderedDelete // String object
 {
 public:
-	APT_HEADERED(Rva008A3130, Rva008A3160HeaderedDelete)
+	APT_INHERITED_FREE(Rva008A3130)
 	Rva8CB6D0Derived(Rva8CB6D0Callback *);
 	char m_storage[0x24];
 };

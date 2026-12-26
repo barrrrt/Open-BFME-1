@@ -33,6 +33,9 @@
 //						all parts of the engine that need images.
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
+// Image::getName returns the same StringBase copy as in Anim2DTemplate.cpp.
+#include "../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
+#define ASCIISTRING_H
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
 
 #define DEFINE_IMAGE_STATUS_NAMES

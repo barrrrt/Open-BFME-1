@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHs-c-
+// cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHs-c- /D_STLP_USE_STATIC_LIB
 // stlport
 // readable body of ?isScaffoldInMotion@BridgeBehavior@@UAE_NXZ: game/GameEngine/Source/GameLogic/Object/Behavior/BridgeBehavior.cpp
 // readable body of ?onDamage@BridgeBehavior@@UAEXPAVDamageInfo@@@Z: game/GameEngine/Source/GameLogic/Object/Behavior/BridgeBehavior.cpp
@@ -188,7 +188,6 @@ public:
 	static BridgeScaffoldBehaviorInterface *getBridgeScaffoldBehaviorInterfaceFromObject(Object *object);
 };
 
-void __stlp_deallocate_small(void *node, UnsignedInt bytes);
 namespace _STL { void *nodeAllocate(UnsignedInt bytes); }
 
 template <class T>
@@ -207,7 +206,7 @@ public:
 
 	void deallocate(T *node, UnsignedInt count) const
 	{
-		__stlp_deallocate_small(node, count * sizeof(T));
+		_STL::__node_alloc<true, 0>::deallocate(node, count * sizeof(T));
 	}
 };
 

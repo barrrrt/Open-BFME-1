@@ -39,10 +39,10 @@ extern WindowManager *g_rva012F19E8WindowManager;
 class BfmeOnlineProfileScreen;
 extern BfmeOnlineProfileScreen *TheBfmeOnlineProfileSlot;
 
-extern const char *g_bfmeOnlineProfileImageA;
-extern const char *g_bfmeOnlineProfileImageB;
-extern const char *g_bfmeOnlineProfileImageC;
-extern const char *g_bfmeOnlineProfileImageD;
+const char *g_bfmeOnlineProfileImageA = "OnlineProfile/componentImages/ImageA";
+const char *g_bfmeOnlineProfileImageB = "OnlineProfile/componentImages/ImageB";
+const char *g_bfmeOnlineProfileImageC = "OnlineProfile/componentImages/ImageC";
+const char *g_bfmeOnlineProfileImageD = "OnlineProfile/componentImages/ImageD";
 extern const char *g_bfmeOnlineProfileImageLevelIconA;
 extern const char *g_bfmeOnlineProfileImageLevelIconB;
 extern const char *g_bfmeOnlineProfileImageLevelIconC;

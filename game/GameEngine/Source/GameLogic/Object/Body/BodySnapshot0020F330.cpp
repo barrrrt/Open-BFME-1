@@ -14,6 +14,17 @@ class FlagPairTarget { public:
  V(11);V(12);V(13);V(14);V(15);V(16);V(17);V(18);V(19);V(20);V(21);V(22);V(23);V(24);V(25);V(26);
  virtual void real(float*);V(28);virtual void uint32(unsigned*);V(30);virtual void uint16(unsigned short*);V(32);V(33);V(34);virtual void boolean(bool*);
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
 class Xfer; class MidVirtualSlot90Receiver;
 void Rva0010C0A0(MidVirtualSlot90Receiver*,void*);void Rva0010C0C0(MidVirtualSlot90Receiver*,void*);void Rva0010C160(MidVirtualSlot90Receiver*,void*);void Rva0010C2E0(MidVirtualSlot90Receiver*,void*);Xfer & Rva0010C3C0(MidVirtualSlot90Receiver*,void*);
 class BfmeSeedTarget;
@@ -41,7 +52,7 @@ void Gen0020F330::handle(FlagPairTarget *target) {
   if(target->isSaving()) {
    for(BodyParticleSystem *n=head;n;n=n->next) Rva0010C2E0((MidVirtualSlot90Receiver*)target,&n->id);
   } else {
-   if(head) throw XferException(5,0);
+   if(head) THROW_XFER_EXCEPTION((5,0));
    for(unsigned short i=0;i<count;++i) {
     Rva0010C2E0((MidVirtualSlot90Receiver*)target,&id);
     BodyParticleSystem *n=new BodyParticleSystem;

@@ -107,6 +107,17 @@ public:
 	char *text;
 	int tag;
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
 extern int __cdecl bfmeLookupA(void *name);
 
 // Retail calls BitFlags<N>::xfer through the ILT thunk at RVA 0x42ac3, so the
@@ -181,7 +192,7 @@ void Rva001C4CC0::xfer(Rva001C4CC0XferView *xfer)
 			int flag = bfmeLookupA(lookupName);
 			if (flag < 0)
 			{
-				throw XferException(0, 0);
+				THROW_XFER_EXCEPTION((0, 0));
 			}
 			bits |= 1 << (flag & 31);
 		}

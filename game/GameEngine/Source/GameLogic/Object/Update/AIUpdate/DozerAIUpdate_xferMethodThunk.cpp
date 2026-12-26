@@ -178,6 +178,17 @@ public:
 	char *text;
 	int tag;
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
  class MidVirtualSlot90Receiver; Xfer &Rva0010C3C0(MidVirtualSlot90Receiver *receiver, void *value);
 
 // ?xfer@DozerAIUpdate@@MAEXPAVXfer@@@Z
@@ -197,7 +208,7 @@ void DozerAIUpdate::xfer(Xfer *xfer)
 	xfer->xferInt(&numTasks);
 	if (numTasks != 3)
 	{
-		throw XferException(5, 0);
+		THROW_XFER_EXCEPTION((5, 0));
 	}
 
 	UnsignedInt *taskOrderFrame = &m_task[0].m_taskOrderFrame;
@@ -215,7 +226,7 @@ void DozerAIUpdate::xfer(Xfer *xfer)
 	xfer->xferInt(&dockPoints);
 	if (dockPoints != 3)
 	{
-		throw XferException(5, 0);
+		THROW_XFER_EXCEPTION((5, 0));
 	}
 
 	for (int i = 0; i < 3; ++i)

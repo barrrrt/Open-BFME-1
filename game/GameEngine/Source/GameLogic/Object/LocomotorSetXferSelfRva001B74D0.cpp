@@ -63,6 +63,17 @@ public:
 	int tag;
 };
 
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
+
 class Rva001B6070Owner
 {
 public:
@@ -115,7 +126,7 @@ void Rva001B74D0Owner::xferSelfAndCurLocoPtr(Xfer *xfer, void **output)
 				}
 			}
 			{
-				throw XferException(5, 0);
+				THROW_XFER_EXCEPTION((5, 0));
 			}
 		}
 	}

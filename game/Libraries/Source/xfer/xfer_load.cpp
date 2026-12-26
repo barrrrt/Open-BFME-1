@@ -13,6 +13,17 @@ public:
 	int tag;
 };
 
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
+
 class BfmeByteStream
 {
 public:
@@ -70,7 +81,7 @@ int Xfer::beginBlock(const char *name)
 	int marker;
 	if (m_stream->read(&marker, 4) != 4)
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 
 	if (marker == 0x44534352)
@@ -78,14 +89,14 @@ int Xfer::beginBlock(const char *name)
 		reinterpret_cast<Gen009D8C30 *>(this)->bfmeSkipPrefixed();
 		if (m_stream->read(&marker, 4) != 4)
 		{
-			throw XferException(1, 0);
+			THROW_XFER_EXCEPTION((1, 0));
 		}
 	}
 
 	if (marker != 0x424c4f4b)
 	{
 		int position = m_stream->skip(0, 1) - 4;
-		throw XferException(0, "Block '%s' expected but BLOK ID was not found at %i", name, position);
+		THROW_XFER_EXCEPTION((0, "Block '%s' expected but BLOK ID was not found at %i", name, position));
 	}
 
 	if (m_isLoading)
@@ -93,7 +104,7 @@ int Xfer::beginBlock(const char *name)
 
 	if (m_stream->read(&marker, 4) != 4)
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 
 	m_currentBlock = m_stream->current();
@@ -111,13 +122,13 @@ void Xfer::endBlock()
 		int marker;
 		if (m_stream->read(&marker, 4) != 4)
 		{
-			throw XferException(1, 0);
+			THROW_XFER_EXCEPTION((1, 0));
 		}
 
 		if (marker != 0x45424c4b)
 		{
 			int position = m_stream->skip(0, 1) - 4;
-			throw XferException(0, "Block end expected but EBLK ID was not found at %i", position);
+			THROW_XFER_EXCEPTION((0, "Block end expected but EBLK ID was not found at %i", position));
 		}
 	}
 
@@ -133,13 +144,13 @@ void Xfer::skipBlock(const char *name)
 	int marker;
 	if (m_stream->read(&marker, 4) != 4)
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 
 	if (marker != 0x424c4f4b)
 	{
 		int position = m_stream->skip(0, 1) - 4;
-		throw XferException(0, "Block '%s' expected but BLOK ID was not found at %i", name, position);
+		THROW_XFER_EXCEPTION((0, "Block '%s' expected but BLOK ID was not found at %i", name, position));
 	}
 
 	if (m_isLoading)
@@ -147,12 +158,12 @@ void Xfer::skipBlock(const char *name)
 
 	if (m_stream->read(&marker, 4) != 4)
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 
 	if (m_stream->skip(marker) != marker)
 	{
-		throw XferException(0, "Could not skip over block '%s' to %i", name, marker);
+		THROW_XFER_EXCEPTION((0, "Could not skip over block '%s' to %i", name, marker));
 	}
 }
 
@@ -179,7 +190,7 @@ void XferLoad::SkipBadBlock(void *snapshot, int size)
 {
 	if (m_stream->skip(size, 0) != size)
 	{
-		throw XferException(0, "Could not skip over BAD block to %i", size);
+		THROW_XFER_EXCEPTION((0, "Could not skip over BAD block to %i", size));
 	}
 
 	if (m_callback)
@@ -204,7 +215,7 @@ void XferLoad::XferImpl(unsigned int type, void *data, unsigned int size)
 		{
 			if (m_stream->read(&marker, 4) != 4)
 			{
-				throw XferException(1, 0);
+				THROW_XFER_EXCEPTION((1, 0));
 			}
 			if (marker != 0x44534352)
 				break;
@@ -218,12 +229,12 @@ void XferLoad::XferImpl(unsigned int type, void *data, unsigned int size)
 			const unsigned char *typeBytes = reinterpret_cast<const unsigned char *>(&type);
 			char expected[5] = {char(typeBytes[3]), char(typeBytes[2]),
 				char(typeBytes[1]), char(typeBytes[0]), 0};
-			throw XferException(0, "Expected '%s' but found '%s'", expected, found);
+			THROW_XFER_EXCEPTION((0, "Expected '%s' but found '%s'", expected, found));
 		}
 	}
 	if (size && m_stream->read(data, size) != int(size))
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 }
 
@@ -234,7 +245,7 @@ void Gen009D8C30::bfmeSkipPrefixed()
 	unsigned char length;
 	if (m_stream->read(&length, 1) != 1)
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 
 	if (length == 0)

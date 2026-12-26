@@ -33,6 +33,17 @@ public:
 	int tag;
 };
 
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
+
 // Retail route 1727E -> 22CDB0 -> 2ECC1 -> 225960 (Rva00225960Owner list drain);
 // call the first ledger-owned thunk, nullary thiscall ECX kept via one-register fastcall.
 extern void j_0001727e();
@@ -66,14 +77,14 @@ void ContainListRestore0022BFF0::restore()
 	((void (__fastcall *)(ContainListRestore0022BFF0 *))j_0001727e)(this);
 
 	if (!m_atE4.empty()) {
-		throw XferException(5, 0);
+		THROW_XFER_EXCEPTION((5, 0));
 	}
 
 	for (_STL::list<ObjectID>::iterator it = m_atFC.begin();
 		it != m_atFC.end(); ++it) {
 		Object *object = TheGameLogic->findObjectByID(*it);
 		if (!object) {
-			throw XferException(5, 0);
+			THROW_XFER_EXCEPTION((5, 0));
 		}
 
 		m_atE4.push_back(object);

@@ -29,6 +29,17 @@ class Serialize0020C190 { public:
  _STL::list<int> list44; int field48; bool flag4C,flag4D,flag4E; char pad4F; int field50; unsigned field54,field58;
  void xfer(Xfer*);
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
 void Serialize0020C190::xfer(Xfer* xfer) {
  ((Gen_001F61B0*)this)->bfmeAccept((BfmeSeedTarget*)xfer);
  TransferVersion0020C190 version(1,3);
@@ -47,7 +58,7 @@ void Serialize0020C190::xfer(Xfer* xfer) {
   field34=0;
   if(!name.isEmpty()) {
    field34=(Template0020C190*)((BfmeFind975D*)TheThingFactory)->bfmeFind975D((int)&name);
-   if(!field34) throw XferException(5,0);
+   if(!field34) THROW_XFER_EXCEPTION((5,0));
   }
  }
  *xfer==field38; *xfer==field3C; *xfer==field40;

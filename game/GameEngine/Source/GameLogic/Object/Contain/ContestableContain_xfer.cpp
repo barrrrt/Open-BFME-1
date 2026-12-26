@@ -33,6 +33,17 @@ public:
 	~XferException();
 	char *text; int tag;
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
 struct Rva0021C080Object { unsigned char pad[0x74]; ObjectID m_id; };
 struct Rva0021C080Entry { Rva0021C080Object *field0; unsigned char count; unsigned char pad[3]; };
 typedef std::pair<ObjectID,ObjectID> Rva0021C080Pair;
@@ -75,7 +86,7 @@ void Rva0021C080Contestable::xfer(Xfer *xfer) {
 			Rva0010C3C0((MidVirtualSlot90Receiver*)xfer,&id);
 		}
 	} else {
-		if(!self->field9bc.empty()) throw XferException(5,0);
+		if(!self->field9bc.empty()) THROW_XFER_EXCEPTION((5,0));
 		int count;
 		*xfer==count;
 		for(i=0;i<count;++i) {

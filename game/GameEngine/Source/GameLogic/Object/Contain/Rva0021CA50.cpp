@@ -24,6 +24,17 @@ public:
     char *text;
     int tag;
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
 class Object
 {
 public:
@@ -95,12 +106,12 @@ void Rva0021CA50::method()
     (((Rva00225960Owner *)this)->*base.member)();
     Object *owner = m_owner;
     if (!m_contestList.empty())
-        throw XferException(5, 0);
+        THROW_XFER_EXCEPTION((5, 0));
     for (_STL::list<int>::iterator it = m_contestListShadow.begin(); it != m_contestListShadow.end(); ++it)
     {
         Object *object = TheGameLogic->findObjectByID(*it);
         if (!object)
-            throw XferException(5, 0);
+            THROW_XFER_EXCEPTION((5, 0));
         m_contestList.push_back(object);
         if (object->m_flags94 & 0x10000000)
             addOrRemoveObjFromWorld(object, false, false);
@@ -111,13 +122,13 @@ void Rva0021CA50::method()
     {
         Object *object = TheGameLogic->findObjectByID(it->a[0]);
         if (!object)
-            throw XferException(5, 0);
+            THROW_XFER_EXCEPTION((5, 0));
         Object *target = 0;
         if (it->a[1])
         {
             target = TheGameLogic->findObjectByID(it->a[1]);
             if (!target)
-                throw XferException(5, 0);
+                THROW_XFER_EXCEPTION((5, 0));
         }
         ContestableMapEntry entry;
         entry.m_object = target;

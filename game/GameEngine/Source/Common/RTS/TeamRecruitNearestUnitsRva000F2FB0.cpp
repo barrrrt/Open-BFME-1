@@ -66,6 +66,19 @@ private:
 	const T *m_overridable;
 };
 
+// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
+// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
+static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
+{
+	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
+	const char *thatData = static_cast<const StringBase<char> &>(b).str();
+	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
+	const char *thisData = static_cast<const StringBase<char> &>(a).str();
+	int n = thisLen < thatLen ? thisLen : thatLen;
+	int c = memcmp(thisData, thatData, n);
+	return c != 0 ? c : thisLen - thatLen;
+}
+
 static Bool isInBuildVariations(const ThingTemplate *ttWithVariations,
 	const ThingTemplate *b)
 {
@@ -76,7 +89,7 @@ static Bool isInBuildVariations(const ThingTemplate *ttWithVariations,
 	for (std::vector<AsciiString>::const_iterator it = bv.begin();
 		it != bv.end(); ++it)
 	{
-		if (b->getName().compare(*it) == 0)
+		if (compareAscii_LocalView(b->getName(), *it) == 0)
 			return true;
 	}
 	return false;

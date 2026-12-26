@@ -71,6 +71,19 @@ private:
 	FlagInteractionList m_uiInteractions;
 };
 
+// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
+// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
+static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
+{
+	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
+	const char *thatData = static_cast<const StringBase<char> &>(b).str();
+	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
+	const char *thisData = static_cast<const StringBase<char> &>(a).str();
+	int n = thisLen < thatLen ? thisLen : thatLen;
+	int c = memcmp(thisData, thatData, n);
+	return c != 0 ? c : thisLen - thatLen;
+}
+
 bool ScriptEngine::evaluateFlag(Condition *condition)
 {
 	bool *flag = bfmeFlagForWrite(
@@ -84,7 +97,7 @@ bool ScriptEngine::evaluateFlag(Condition *condition)
 	for (FlagInteractionNode *node = header->m_next;
 		node != header; node = node->m_next)
 	{
-		if (node->m_name.compare(
+		if (compareAscii_LocalView(node->m_name,
 			condition->getParameter(0)->getString()) == 0)
 		{
 			return true;

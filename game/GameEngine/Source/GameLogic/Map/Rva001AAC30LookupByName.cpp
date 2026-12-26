@@ -20,22 +20,18 @@ class AsciiString
 public:
 	AsciiString(const AsciiString &other) : m_data(other.m_data) {}
 
-	int compare(const AsciiString &str) const
-	{
-		const int len = str.m_data.m_data ? str.m_data.m_data->length : 0;
-		const char *data = str.m_data.m_data ? &str.m_data.m_data->data[0] : "";
-		const int myLen = m_data.m_data ? m_data.m_data->length : 0;
-		const char *myData = m_data.m_data ? &m_data.m_data->data[0] : "";
-		int result = memcmp(myData, data, myLen < len ? myLen : len);
-		return result != 0 ? result : myLen - len;
-	}
-
 	StringBase<char> m_data;
 };
 
-static bool operator==(const AsciiString &left, const AsciiString &right)
+// Internal-linkage helper avoids exporting a colliding AsciiString::compare COMDAT.
+static __forceinline bool operator==(const AsciiString &left, const AsciiString &right)
 {
-	return left.compare(right) == 0;
+	const int len = right.m_data.getLength();
+	const char *data = right.m_data.str();
+	const int myLen = left.m_data.getLength();
+	const char *myData = left.m_data.str();
+	int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return (result != 0 ? result : myLen - len) == 0;
 }
 
 // Same global table the already-landed pointer-keyed lookup walks

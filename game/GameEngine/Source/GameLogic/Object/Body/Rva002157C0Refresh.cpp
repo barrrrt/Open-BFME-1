@@ -68,6 +68,19 @@ public:
 	int fieldE4;
 };
 
+// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
+// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
+static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
+{
+	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
+	const char *thatData = static_cast<const StringBase<char> &>(b).str();
+	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
+	const char *thisData = static_cast<const StringBase<char> &>(a).str();
+	int n = thisLen < thatLen ? thisLen : thatLen;
+	int c = memcmp(thisData, thatData, n);
+	return c != 0 ? c : thisLen - thatLen;
+}
+
 void Rva002157C0Owner::refresh()
 {
 	Thing *obj = m_object;
@@ -79,7 +92,7 @@ void Rva002157C0Owner::refresh()
 		for ( ; entry; entry = entry->next )
 		{
 			name = entry->field84;
-			if ( name.compare( md->field5c ) == 0 )
+			if ( compareAscii_LocalView( name, md->field5c ) == 0 )
 			{
 				obj->rva00132200( (const Matrix3D *)&entry->m_gap00[ 8 ] );
 				int value = entry->field74;

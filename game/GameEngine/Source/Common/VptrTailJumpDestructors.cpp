@@ -64,12 +64,6 @@ public:
 	virtual ~Rva00026175TailBase();
 };
 
-class Rva00026FC6TailBase
-{
-public:
-	virtual ~Rva00026FC6TailBase();
-};
-
 class Rva00028763TailBase
 {
 public:
@@ -95,12 +89,6 @@ class StateMachine
 {
 protected:
 	virtual ~StateMachine();
-};
-
-class Rva00033875TailBase
-{
-public:
-	virtual ~Rva00033875TailBase();
 };
 
 class Rva00035D46TailBase
@@ -336,8 +324,6 @@ BFME_VPTR_TAIL_JUMP_DTOR( Rva00602F10TailDtor, Rva0002B8C8TailBase )
 BFME_VPTR_TAIL_JUMP_DTOR( Rva00603120TailDtor, Rva0002B8C8TailBase )
 BFME_VPTR_TAIL_JUMP_DTOR( Rva00604550TailDtor, Rva0002B8C8TailBase )
 BFME_VPTR_TAIL_JUMP_DTOR( Rva0063FC80TailDtor, SubsystemInterface )
-BFME_VPTR_TAIL_JUMP_DTOR( Rva006BA460TailDtor, Rva00026FC6TailBase )
-BFME_VPTR_TAIL_JUMP_DTOR( Rva006BA490TailDtor, Rva00033875TailBase )
 BFME_VPTR_TAIL_JUMP_DTOR( Rva006C0590TailDtor, Rva000491E3TailBase )
 BFME_VPTR_TAIL_JUMP_DTOR( W3DFunctionLexicon, Rva00028763TailBase )
 BFME_VPTR_TAIL_JUMP_DTOR( Rva006E1730TailDtor, Rva00009E35TailBase )

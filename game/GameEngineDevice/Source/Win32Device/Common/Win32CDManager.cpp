@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad
+// cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /Iinputs/reference/shims/subsystem_nine_slots /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad
 #pragma comment(linker, "/alternatename:?releaseBuffer@BFMERetailAsciiString@@AAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
 #pragma comment(linker, "/alternatename:?releaseBuffer@BFMERetailAsciiString@@QAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
 // stlport
@@ -53,6 +53,7 @@
 #include "windows.h"
 #include <string.h>
 
+#include "subsystem_nine_slots.h"	// Ahead of the headers that would supply the six-slot base
 #include "Common/GameMemory.h"
 #include "Common/FileSystem.h"
 
@@ -179,7 +180,6 @@ CDManagerInterface* CreateCDManager( void )
 // Win32CDDrive::Win32CDDrive
 //============================================================================
 
-// ??0Win32CDDrive@@QAE@XZ present-unmatched
 Win32CDDrive::Win32CDDrive()
 {
 
@@ -189,7 +189,6 @@ Win32CDDrive::Win32CDDrive()
 // Win32CDDrive::~Win32CDDrive
 //============================================================================
 
-// ??1Win32CDDrive@@UAE@XZ present-unmatched
 Win32CDDrive::~Win32CDDrive()
 {
 
@@ -239,7 +238,6 @@ void Win32CDDrive::refreshInfo( void )
 // Win32CDManager::Win32CDManager
 //============================================================================
 
-// ??0Win32CDManager@@QAE@XZ present-unmatched
 Win32CDManager::Win32CDManager()
 {
 
@@ -249,7 +247,6 @@ Win32CDManager::Win32CDManager()
 // Win32CDManager::~Win32CDManager
 //============================================================================
 
-// ??1Win32CDManager@@UAE@XZ present-unmatched
 Win32CDManager::~Win32CDManager()
 {
 
@@ -259,7 +256,6 @@ Win32CDManager::~Win32CDManager()
 // Win32CDManager::init
 //============================================================================
 
-// ?init@Win32CDManager@@UAEXXZ present-unmatched
 void Win32CDManager::init( void )
 {
 // byte-exact reconstruction: game/GameEngine/Source/Common/System/CDManager.cpp

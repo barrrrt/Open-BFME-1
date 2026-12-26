@@ -4,11 +4,7 @@
 
 // BFME's SubsystemInterface has nine slots. Retail's FXListStore table
 // (VA 0x010F35A4) overrides 0, 1, 4 and 5 and inherits the other five.
-// Slots 6 to 8 have no proven name; each is bound to the body retail stores
-// there: ILT 0x00033497, 0x009A16C0 and 0x009A16D0.
-#pragma comment(linker, "/alternatename:?rva00067940@SubsystemInterface@@UAE_NH@Z=?j_00033497@@YAXXZ")
-#pragma comment(linker, "/alternatename:?unidentifiedSlot07@SubsystemInterface@@UAEXXZ=?method@Rva009A16C0@@UAEXXZ")
-#pragma comment(linker, "/alternatename:?unidentifiedSlot08@SubsystemInterface@@UAEXH@Z=?method@Rva009A16D0@@UAEXI@Z")
+// Slots 6 to 8 have no proven name (ILT 0x00033497, 0x009A16C0 and 0x009A16D0).
 class SubsystemInterface
 {
 public:

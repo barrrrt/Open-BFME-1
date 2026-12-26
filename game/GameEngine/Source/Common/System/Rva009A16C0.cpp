@@ -1,19 +1,15 @@
 // cl: /DNDEBUG /MD
-// Empty BFME subsystem table slots 7 and 8. The existing subsystem header
-// does not declare these methods; these are opaque ABI views, not additions
-// to its layout or new source identities. The second slot ignores one stack
-// word, whose original type is unknown.
+// Slots 7 and 8 of BFME's nine-slot SubsystemInterface table (VA 0x01141640),
+// which every subsystem inherits. Zero Hour has neither, so the names only give
+// the slot. Slot 8 ignores one stack word, whose original type is unknown.
 // Evidence: identity_evidence/009a16c0-009a16d0-empty-slots.md.
-class Rva009A16C0
+class SubsystemInterface
 {
 public:
- virtual void method();
+	virtual void unidentifiedSlot07();
+	virtual void unidentifiedSlot08(int);
 };
-void Rva009A16C0::method() {}
 
-class Rva009A16D0
-{
-public:
- virtual void method(unsigned int);
-};
-void Rva009A16D0::method(unsigned int) {}
+void SubsystemInterface::unidentifiedSlot07() {}
+
+void SubsystemInterface::unidentifiedSlot08(int) {}

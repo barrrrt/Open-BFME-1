@@ -22,8 +22,8 @@ extern "C" void __cdecl __identifier("?j_000436b2@@YAXXZ")();
 extern "C" void __cdecl __identifier("?j_00018d81@@YAXXZ")();
 extern "C" void __cdecl __identifier("?j_00045ac0@@YAXXZ")();
 extern "C" void __cdecl __identifier("?j_00033497@@YAXXZ")();
-extern "C" void __cdecl __identifier("?method@Rva009A16C0@@UAEXXZ")();
-extern "C" void __cdecl __identifier("?method@Rva009A16D0@@UAEXI@Z")();
+extern "C" void __cdecl __identifier("?unidentifiedSlot07@SubsystemInterface@@UAEXXZ")();
+extern "C" void __cdecl __identifier("?unidentifiedSlot08@SubsystemInterface@@UAEXH@Z")();
 extern "C" void __cdecl __identifier("?j_0003f512@@YAXXZ")();
 extern "C" void __cdecl __identifier("?j_000173e6@@YAXXZ")();
 extern "C" void __cdecl __identifier("?j_000190f6@@YAXXZ")();
@@ -61,8 +61,8 @@ extern "C" void *__identifier("?g_bfme928Vft@@3PADA")[] =
 	(void *)&__identifier("?j_00018d81@@YAXXZ"),
 	(void *)&__identifier("?j_00045ac0@@YAXXZ"),
 	(void *)&__identifier("?j_00033497@@YAXXZ"),
-	(void *)&__identifier("?method@Rva009A16C0@@UAEXXZ"),
-	(void *)&__identifier("?method@Rva009A16D0@@UAEXI@Z"),
+	(void *)&__identifier("?unidentifiedSlot07@SubsystemInterface@@UAEXXZ"),
+	(void *)&__identifier("?unidentifiedSlot08@SubsystemInterface@@UAEXH@Z"),
 	(void *)&__identifier("?j_0003f512@@YAXXZ"),
 	(void *)&__identifier("?j_000173e6@@YAXXZ"),
 	(void *)&__identifier("?j_000190f6@@YAXXZ"),

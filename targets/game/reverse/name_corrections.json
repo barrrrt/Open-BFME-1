@@ -25870,5 +25870,25 @@
   "after_sha256": "2882cc25987000b996c51c8b0db4955ec587bf4bb5e74546cdc149fe3eeade5b",
   "evidence": "targets/game/reverse/identity_evidence/00946740-second-pass-list.md",
   "reason": "The virtual DX8RigidFVFCategoryContainer override at 0x009468A0 writes +F8/FC and flag +EE. The direct member at 0x00946740 writes +D0/D4 and flag +ED. Retain the rigid name on the vtable owner and use the address for the distinct direct member."
+ },
+ {
+  "old_path": "game/GameEngine/Source/Common/BfmeDriveScanAK.cpp",
+  "new_path": "game/GameEngineDevice/Source/Win32Device/Common/Win32CDManager.cpp",
+  "old_name": "AsciiStringAK",
+  "new_name": "BFME_AUDIO_SLOT",
+  "before_sha256": "24108fd3a8edd62ecdf5575db5474dfd5ceabbec6002e75026f6b14cbbda2bce",
+  "after_sha256": "748acc0ef2fb294719caab9e61b9d84431c5d011b01f276c1d968f8ca267d0cc",
+  "evidence": "targets/game/reverse/identity_evidence/subsystem-nine-slot-tables.md",
+  "reason": "False pairing. AsciiStringAK was a local stand-in for AsciiString in the placeholder of Win32CDManager::init (0x006BA720); the real body uses AsciiString. BFME_AUDIO_SLOT is an unrelated macro the target file already had."
+ },
+ {
+  "old_path": "game/GameEngine/Source/Common/StdcallFalseThunk.cpp",
+  "new_path": "game/GameEngine/Source/Common/System/SubsystemInterfacePostProcessLoad.cpp",
+  "old_name": "stdcall_false",
+  "new_name": "rva00067940",
+  "before_sha256": "245f599cf8a3901edb9cfbed064fddedcda2d1090783ee93f6688284dfd6d0d0",
+  "after_sha256": "58c502cff370bdf3b5cde1822dc49e02ed5296a2b65263ba258c5f76102b75d6",
+  "evidence": "targets/game/reverse/identity_evidence/subsystem-nine-slot-tables.md",
+  "reason": "0x00067940 is not a free stdcall function: retail holds its thunk 0x00033497 in slot 6 of every nine-slot SubsystemInterface table. The virtual member has no proven name so it keeps the address name its symbols.csv pin and FXListStoreLifecycle.cpp already use."
  }
 ]

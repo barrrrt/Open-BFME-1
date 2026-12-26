@@ -93051,3 +93051,4 @@ __imp___exit,0x013592C4,MSVCR71.dll _exit; called by GameEngine::init
 ??3Gen_008A3070@@SAXPAXI@Z,0x008917F0,cleanup target of 0x00C56F60: state 0 in the unwind map of the matched parent 0x00894800 in retail and in our object
 ??3Gen_uw_00893e70@@SAXPAXI@Z,0x00891750,cleanup target of 0x00C56F8D: state 3 in the unwind map of the matched parent 0x00894800 in retail and in our object
 ??3Rva008947A0Owner@@SAXPAXI@Z,0x00891700,cleanup target of 0x00C56F7E: state 2 in the unwind map of the matched parent 0x00894800 in retail and in our object
+??1CDDrive@@UAE@XZ,0x00026FC6,ILT to 0x00101EB0 called by ??1Win32CDDrive 0x006BA460 and CDDrive table 0x01086258 slot 0 body 0x00102060; ilt_oracle CONFIRMED exact

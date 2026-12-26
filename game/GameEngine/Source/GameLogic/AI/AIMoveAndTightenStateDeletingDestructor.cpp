@@ -12,7 +12,8 @@
 // base/derived alias: the derived AIMoveAwayFromRepulsorsState constructor at
 // 0x0017F450 installs its distinct vtable 0x0109A368.
 
-class State
+// novtable: this one-slot view must not emit a rival copy of State's vftable.
+class __declspec(novtable) State
 {
 public:
 	virtual ~State();

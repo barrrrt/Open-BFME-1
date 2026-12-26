@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /MD /EHsc /Iinputs/reference/shims/cdmanager /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib
+// cl: /DNDEBUG /MD /EHsc /Iinputs/reference/shims/subsystem_nine_slots /Iinputs/reference/shims/cdmanager /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib
 // stlport
 // readable body of ?init@CDManager@@: game/GameEngineDevice/Source/Win32Device/Common/Win32CDManager.cpp
 /*
@@ -47,6 +47,11 @@
 //----------------------------------------------------------------------------
 //         Includes                                                      
 //----------------------------------------------------------------------------
+#define __PLACEMENT_VEC_NEW_INLINE  // always.h/GameMemory.h define array placement-new themselves
+// Not named clear: the compiler emits a copy of the string shim's inline even when it
+// inlines every call, and ?clear@AsciiString@@QAEXXZ is retail's body at 0x00887940.
+#define clear clear_LocalView
+#include "subsystem_nine_slots.h"	// Ahead of the headers that would supply the six-slot base
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
 
 #include "Common/CDManager.h"
@@ -125,7 +130,6 @@ CDDrive::~CDDrive()
 // CDDrive::getPath
 //============================================================================
 
-// ?getPath@CDDrive@@ present-unmatched
 AsciiString CDDrive::getPath( void )
 {
 	return m_drivePath;
@@ -216,7 +220,6 @@ void CDManager::reset( void )
 // CDManager::driveCount
 //============================================================================
 
-// ?driveCount@CDManager@@ present-unmatched
 Int CDManager::driveCount( void )
 {
 	return m_drives.nodeCount();

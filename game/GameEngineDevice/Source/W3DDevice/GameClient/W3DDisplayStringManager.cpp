@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /DWIN32 /MD /EHsc /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad
+// cl: /DNDEBUG /DWIN32 /MD /EHsc /Iinputs/reference/shims/subsystem_nine_slots /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad
 // stlport
 #define Matrix4x4 Matrix4  // BFME renamed it
 /*
@@ -32,6 +32,7 @@
 
 #include <stdlib.h>
 
+#include "subsystem_nine_slots.h"	// Ahead of the headers that would supply the six-slot base
 #include "Common/Debug.h"
 #include "GameClient/GameClient.h"
 #include "GameClient/GameText.h"
@@ -66,7 +67,7 @@ private: \
 	virtual MemoryPool *getObjectMemoryPool() { return ARGCLASS::getClassMemoryPool(); } \
 public:
 
-#include "W3DDevice/GameClient/W3DDisplayStringManager.h"
+#include "w3d_display_string_manager_nine_slots.h"
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // PUBLIC FUNCTIONS 
@@ -181,6 +182,24 @@ struct BFMEUpdateManagerFields
 	BFMEUpdateDisplayString *m_stringList;
 	BFMEUpdateDisplayString *m_currentCheckpoint;
 };
+
+// GameClient.h pads the class for Zero Hour's six-slot base; with the nine-slot
+// base its getFrame is three slots too far. Retail calls slot 26 (vtbl+0x68).
+class GameClientFrameView
+{
+public:
+#define CLIENT_SLOT(n) virtual void clientSlot##n();
+	CLIENT_SLOT(00) CLIENT_SLOT(04) CLIENT_SLOT(08) CLIENT_SLOT(0C)
+	CLIENT_SLOT(10) CLIENT_SLOT(14) CLIENT_SLOT(18) CLIENT_SLOT(1C)
+	CLIENT_SLOT(20) CLIENT_SLOT(24) CLIENT_SLOT(28) CLIENT_SLOT(2C)
+	CLIENT_SLOT(30) CLIENT_SLOT(34) CLIENT_SLOT(38) CLIENT_SLOT(3C)
+	CLIENT_SLOT(40) CLIENT_SLOT(44) CLIENT_SLOT(48) CLIENT_SLOT(4C)
+	CLIENT_SLOT(50) CLIENT_SLOT(54) CLIENT_SLOT(58) CLIENT_SLOT(5C)
+	CLIENT_SLOT(60) CLIENT_SLOT(64)
+	virtual UnsignedInt getFrame();
+#undef CLIENT_SLOT
+};
+
 void W3DDisplayStringManager::update( void )
 {
 	BFMEUpdateManagerFields *fields = reinterpret_cast<BFMEUpdateManagerFields *>(this);
@@ -188,7 +207,7 @@ void W3DDisplayStringManager::update( void )
 	if (fields->m_currentCheckpoint)
 		string = fields->m_currentCheckpoint;
 
-	UnsignedInt currFrame = TheGameClient->getFrame();
+	UnsignedInt currFrame = reinterpret_cast<GameClientFrameView *>(TheGameClient)->getFrame();
 	const UnsignedInt w3dCleanupTime = 60;  /** any string not rendered after
 																					this many frames will have its
 																					render resources freed */

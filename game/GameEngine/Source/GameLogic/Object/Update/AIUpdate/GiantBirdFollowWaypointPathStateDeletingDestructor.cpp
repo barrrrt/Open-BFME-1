@@ -9,7 +9,8 @@
 // the shape VC7.1 gives an implicit virtual destructor; both ILTs are
 // ilt_oracle CONFIRMED exact.
 
-class State
+// novtable: this one-slot view must not emit a rival copy of State's vftable.
+class __declspec(novtable) State
 {
 public:
 	virtual ~State();

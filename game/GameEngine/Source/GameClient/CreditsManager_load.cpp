@@ -59,16 +59,16 @@ extern FontLibrary *TheFontLibrary;
 class CreditsManager
 {
 public:
-	bool load();
+	virtual bool load();
 
-	unsigned char m_pad00[0x14];
+	unsigned char m_pad04[0x10];
 	Int m_scrollRate;
 	Int m_scrollRatePerFrames;
 	unsigned char m_pad1C[0x1C];
 	Int m_normalFontHeight;
 };
 
-// ?load@CreditsManager@@QAE_NXZ
+// ?load@CreditsManager@@UAE_NXZ
 bool CreditsManager::load()
 {
 	INI ini;

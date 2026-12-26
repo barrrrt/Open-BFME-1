@@ -32,7 +32,8 @@ struct Rva0005DC70Flags
 	bool noCase;
 };
 
-inline int Rva0005DC70CompareWideLengths(const unsigned short *s1, int len1,
+// This inline copy is not the retail body, so it stays off the retail name.
+inline int Rva0005DC70CompareWideLengths_LocalView(const unsigned short *s1, int len1,
 	const unsigned short *s2, int len2, Rva0005DC70Flags flags)
 {
 	int minLen = len1;
@@ -73,7 +74,7 @@ public:
 		flags.noCase = false;
 		const int myLen = m_data.m_data ? m_data.m_data->length : 0;
 		const unsigned short *data = m_data.str();
-		return Rva0005DC70CompareWideLengths(data, myLen, str, len, flags);
+		return Rva0005DC70CompareWideLengths_LocalView(data, myLen, str, len, flags);
 	}
 
 private:

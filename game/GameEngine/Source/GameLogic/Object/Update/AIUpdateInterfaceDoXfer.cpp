@@ -330,6 +330,13 @@ public:
 	char *text;
 	int tagValue;
 };
+// `throw XferException(5,0)` would emit a second name for retail's ThrowInfo at
+// 0x011DFE5C, which the ledger owns as ?g_guardTargetTypeThrowInfo@@3HA; the site
+// spells the throw the way DrawableXfer.cpp and GameLogicDoXfer.cpp do.
+extern int g_guardTargetTypeThrowInfo;
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+struct XferErrorStorage { char *text; int tag; };
+#define invalidData() {XferErrorStorage error;((XferException *)&error)->XferException::XferException(5,0);_CxxThrowException(&error,&g_guardTargetTypeThrowInfo);}
 
 
 // ---- inlined inputs/reference/open-bfme-2/Code/GameEngine/Include/GameLogic/Module/UpdateModule.h
@@ -1065,7 +1072,7 @@ void AIUpdateInterface::DoXfer(Xfer &xferRef)
  *xfer == attackName;
  if (xfer->IsLoading()) m_attackInfoName = attackName;
  *xfer == m_waypointCount;
- if (m_waypointCount < 0 || m_waypointCount > 16) throw XferException(5, 0);
+ if (m_waypointCount < 0 || m_waypointCount > 16) invalidData();
  for (int i=0; i<m_waypointCount; ++i) *xfer == m_waypointQueue[i];
  *xfer == m_waypointIndex;
  *xfer == m_executingWaypointQueue;

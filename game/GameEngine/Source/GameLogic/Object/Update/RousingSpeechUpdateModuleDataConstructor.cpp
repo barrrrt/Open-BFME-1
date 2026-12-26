@@ -1,8 +1,9 @@
-// cl: /DNDEBUG /MD /EHsc
+// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB /D_STLP_NO_EXCEPTIONS
+// stlport
 // Open-BFME5: RousingSpeechUpdateModuleData constructor.
-// The +270/+274/+278 fragments preserve the ModifierName vector's emitted
-// initialization. The tracked +278 fragment is zeroed at retail 0x002654B4;
-// state 1 is established at 0x002654C0 before the +280 filter constructor.
+// +0x270 is a vector<AsciiString>: the constructor's unwind funclet 0x00C0FB18
+// destroys it through ILT 0x00026AB2 -> 0x000658A0, the matched vector<AsciiString>
+// destructor. State 1 is established at 0x002654C0 before the +280 filter constructor.
 // Original fragment types remain opaque.
 
 // BFME base view: named SpecialAbilityUpdate factory 0x00114140 allocates
@@ -20,15 +21,12 @@ private:
     unsigned char m_pad[0x250];
 };
 
-class RS_SubObj
-{
-public:
-    RS_SubObj() : m_value(0) {}
-    ~RS_SubObj();
+#include <vector>
+#include "../../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
-private:
-    unsigned int m_value;
-};
+// Matched elsewhere at 0x000658A0; keep it out of this unit.
+extern template _STL::vector<AsciiString>::~vector();
+extern template _STL::_Vector_base<AsciiString, _STL::allocator<AsciiString> >::~_Vector_base();
 
 class RS_Member
 {
@@ -62,9 +60,7 @@ private:
     unsigned int m_followerFX;
     unsigned char m_createWave;
     unsigned int m_waveWidth;
-    unsigned int m_h;
-    unsigned int m_i;
-    RS_SubObj m_tracked;
+    _STL::vector<AsciiString> m_modifierNames; // +0x270
     unsigned char m_levelUp;
     RS_Member m_objectFilter;
 };
@@ -73,6 +69,6 @@ private:
 RousingSpeechUpdateModuleData::RousingSpeechUpdateModuleData()
     : m_bonusRadius(0), m_speechDuration(0), m_updateInterval(0),
       m_leaderFX(0), m_followerFX(0), m_createWave(0), m_waveWidth(0),
-      m_h(0), m_i(0), m_levelUp(0)
+      m_levelUp(0)
 {
 }

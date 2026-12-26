@@ -28,6 +28,9 @@ enum ObjectID
 	INVALID_OBJECT_ID = 0
 };
 
+// This unit's string view emits an inline copy that differs from the retail
+// body; rename it so only retail-equal copies carry the name in the link.
+#define isNotEmpty isNotEmpty_LocalView
 #include "../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
 template<> inline bool StringBase<char>::isEmpty() const

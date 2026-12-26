@@ -10,6 +10,9 @@
 
 #include "../../../../Include/Common/ScalarTypes.h"
 
+// This unit's string view emits an inline copy that differs from the retail
+// body; rename it so only retail-equal copies carry the name in the link.
+#define isNotEmpty isNotEmpty_LocalView
 template <typename T>
 class StringBase
 {

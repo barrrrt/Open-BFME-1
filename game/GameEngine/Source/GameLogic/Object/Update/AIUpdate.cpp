@@ -85,7 +85,11 @@
 #include "GameLogic/Object.h"
 #include "GameLogic/PartitionManager.h"
 #include "GameLogic/PolygonTrigger.h"
+// ScriptEngine.h defines AttackPriorityInfo::getName inline; the copy emitted here is not
+// retail's body (0x001C2E20), so it keeps its own name.
+#define getName getName_LocalView
 #include "GameLogic/ScriptEngine.h"
+#undef getName
 #include "GameLogic/TurretAI.h"
 #include "GameLogic/Weapon.h"
 #include "Common/Radar.h"									// For TheRadar
@@ -5481,7 +5485,7 @@ void AIUpdateInterface::xfer( Xfer *xfer )
 	} 
 
 	AsciiString attackName;
-	if (m_attackInfo) attackName = m_attackInfo->getName();
+	if (m_attackInfo) attackName = m_attackInfo->getName_LocalView();
 	xfer->xferAsciiString(&attackName);
 	if (xfer->getXferMode() == XFER_LOAD)
 	{

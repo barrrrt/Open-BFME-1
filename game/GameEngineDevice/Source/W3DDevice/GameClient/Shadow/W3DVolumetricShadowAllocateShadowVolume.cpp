@@ -3,14 +3,10 @@
 #include "../../../../../GameEngine/Include/Common/ScalarTypes.h"
 
 
-// Retail 0x007BAAA0 is matched as ??_GGeometry@@QAEPAXI@Z.
-extern "C" void __identifier("??_GGeometry@@QAEPAXI@Z")(void);
-
-// Local view renamed so its inline default ctor does not duplicate ??0Geometry@@QAE@XZ.
-class Geometry_LocalView
+class Geometry
 {
 public:
-	Geometry_LocalView()
+	Geometry()
 		: m_vertices(0),
 		  m_indices(0),
 		  m_numPolygons(0),
@@ -22,6 +18,8 @@ public:
 	{
 	}
 
+	Int Create(Int numVertices, Int numPolygons);
+	void scalarDeletingDestructor(unsigned int flags);
 	Int GetFlags() { return m_flags; }
 
 	void *m_vertices;
@@ -34,20 +32,6 @@ public:
 	char m_padding[0x28];
 	Int m_visibleState;
 };
-
-class Geometry
-{
-public:
-	Int Create(Int numVertices, Int numPolygons);
-};
-
-static __forceinline void destroyGeometry_LocalView(Geometry_LocalView *g, unsigned int flags)
-{
-	typedef void *(Geometry::*DelFn)(unsigned int);
-	union { void (*raw)(void); DelFn fn; } u;
-	u.raw = __identifier("??_GGeometry@@QAEPAXI@Z");
-	(reinterpret_cast<Geometry *>(g)->*u.fn)(flags);
-}
 
 class Rva007B12F0Base
 {
@@ -70,7 +54,7 @@ struct BfmeVolumetricShadowRenderTask
 class W3DVolumetricShadow : public Rva007B12F0Base
 {
 	char m_padding58[0x28];
-	Geometry_LocalView *m_shadowVolume[1][160];
+	Geometry *m_shadowVolume[1][160];
 	void *m_shadowVolumeVB[1][160];
 	void *m_shadowVolumeIB[1][160];
 	BfmeVolumetricShadowRenderTask m_shadowVolumeRenderTask[160];
@@ -88,14 +72,14 @@ protected:
 Bool W3DVolumetricShadow::allocateShadowVolume(Int volumeIndex, Int meshIndex, Int flags)
 {
 	Int numVertices, numPolygons;
-	Geometry_LocalView *shadowVolume;
+	Geometry *shadowVolume;
 
 	if (volumeIndex < 0 || volumeIndex >= 1)
 		return 0;
 
 	if ((shadowVolume = m_shadowVolume[volumeIndex][meshIndex]) == 0)
 	{
-		Geometry_LocalView *newShadowVolume = new Geometry_LocalView;
+		Geometry *newShadowVolume = new Geometry;
 		shadowVolume = newShadowVolume;
 		m_shadowVolumeCount[meshIndex]++;
 	}
@@ -112,9 +96,9 @@ Bool W3DVolumetricShadow::allocateShadowVolume(Int volumeIndex, Int meshIndex, I
 	shadowVolume->m_flags |= flags;
 	if (shadowVolume->GetFlags() & 1)
 	{
-		if (!reinterpret_cast<Geometry *>(shadowVolume)->Create(numVertices, numPolygons))
+		if (!shadowVolume->Create(numVertices, numPolygons))
 		{
-			destroyGeometry_LocalView(shadowVolume, 1);
+			shadowVolume->scalarDeletingDestructor(1);
 			return 0;
 		}
 	}

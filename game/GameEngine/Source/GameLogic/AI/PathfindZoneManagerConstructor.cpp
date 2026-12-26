@@ -20,10 +20,6 @@ struct BfmeTreeNode
 	BfmeTreeNode *right;
 };
 
-// Retail ILT 0x000429E7 and 0x0003B04D are matched as ?j_000429e7@@YAXXZ and ?j_0003b04d@@YAXXZ.
-extern "C" void __identifier("?j_000429e7@@YAXXZ")(void);
-extern "C" void __identifier("?j_0003b04d@@YAXXZ")(void);
-
 class Rva00405E70Tree
 {
 public:
@@ -37,19 +33,15 @@ public:
 		m_header->left = m_header;
 		m_header->right = m_header;
 	}
-	__forceinline ~Rva00405E70Tree()
-	{
-		typedef void (Rva00405E70Tree::*Fn)(void);
-		union { void (*raw)(void); Fn fn; } u;
-		u.raw = __identifier("?j_000429e7@@YAXXZ");
-		(this->*u.fn)();
-	}
+	~Rva00405E70Tree();
 
 private:
 	BfmeTreeNode *m_header;
 	unsigned int m_nodeCount;
 	unsigned int m_compare;
 };
+
+#pragma comment(linker, "/alternatename:??1Rva00405E70Tree@@QAE@XZ=?j_000429e7@@YAXXZ")
 
 class Rva00406510Vector
 {
@@ -60,19 +52,15 @@ public:
 		m_finish = 0;
 		m_end = 0;
 	}
-	__forceinline ~Rva00406510Vector()
-	{
-		typedef void (Rva00406510Vector::*Fn)(void);
-		union { void (*raw)(void); Fn fn; } u;
-		u.raw = __identifier("?j_0003b04d@@YAXXZ");
-		(this->*u.fn)();
-	}
+	~Rva00406510Vector();
 
 private:
 	void * volatile m_start;
 	void * volatile m_finish;
 	void *m_end;
 };
+
+#pragma comment(linker, "/alternatename:??1Rva00406510Vector@@QAE@XZ=?j_0003b04d@@YAXXZ")
 
 class PathfindZoneManager
 {

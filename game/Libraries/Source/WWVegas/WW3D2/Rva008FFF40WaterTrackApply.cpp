@@ -44,7 +44,7 @@ typedef _STL::string Rva00900FF0InnerVector;
 extern void j_0000b109();
 class Rva00900FF0VecOfVec;
 static __forceinline void destroyVec008FFF40(Rva00900FF0VecOfVec &value);
-class Rva00900FF0VecOfVec
+class Rva00900FF0VecOfVec : public _STL::_Vector_base<Rva00900FF0InnerVector, _STL::allocator<Rva00900FF0InnerVector> >
 {
 public:
  Rva00900FF0VecOfVec(const Rva00900FF0VecOfVec &source);
@@ -55,9 +55,6 @@ public:
  Rva00900FF0InnerVector *begin() { return _M_start; }
  Rva00900FF0InnerVector *end() { return _M_finish; }
  Rva00900FF0InnerVector &back() { return *(end()-1); }
- Rva00900FF0InnerVector *_M_start;
- Rva00900FF0InnerVector *_M_finish;
- Rva00900FF0InnerVector *_M_endOfStorage;
 };
 static __forceinline void destroyVec008FFF40(Rva00900FF0VecOfVec &value)
 {
@@ -232,13 +229,6 @@ public:
 	TextureClass *m_bfmeThing;			// +0x00
 };
 
-// Retail 0x007A0340 is matched as Gen_007A0340::bfmeGet (ILT 0x000366DD).
-class Gen_007A0340
-{
-public:
-	BfmeHandleCX bfmeGet(int index) const;
-};
-
 class MaterialInfoClass
 {
 public:
@@ -248,6 +238,8 @@ public:
 	virtual void _bfme_mi_v3();
 	virtual void _bfme_mi_v4();
 	virtual void *_bfme_mi_slot14();
+
+	BfmeHandleCX Get_Texture(int index) const;
 
 	int m_ref_count;
 	char m_pad_08[0x30 - 8];
@@ -282,7 +274,7 @@ static __declspec(noinline) bool Rva008FEF60Method(RenderObjClass *self, Texture
 
 	Rva0092C3E0Trampoline *sink = (Rva0092C3E0Trampoline *)self->Mesh_Self();
 
-	BfmeHandleCX handle = reinterpret_cast<const Gen_007A0340 *>(material)->bfmeGet(index);
+	BfmeHandleCX handle = material->Get_Texture(index);
 	if (handle.m_bfmeThing == *src)
 	{
 		if (--material->m_ref_count == 0)
@@ -325,7 +317,7 @@ void Rva008FF6A0(RenderObjClass *object, const Rva00900FF0InnerVector &first,
 	{
 		if (material->m_bfme30 > index)
 		{
-			BfmeHandleCX handle = reinterpret_cast<const Gen_007A0340 *>(material)->bfmeGet(index);
+			BfmeHandleCX handle = material->Get_Texture(index);
 			bool same = _strcmpi(handle.Get_Texture_Name(), first.c_str()) == 0;
 			if (same)
 				Rva008FF060Method(object, (char *)second.c_str(), index);

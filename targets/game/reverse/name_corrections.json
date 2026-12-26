@@ -25820,5 +25820,15 @@
   "after_sha256": "02c96a9f4cb6c0fe7d287866f7d882feb02a40c5423e76cfb70c841d08dbadd1",
   "evidence": "targets/game/reverse/identity_evidence/00197400-dict-element-destroy-range.md",
   "reason": "Retail's thunk table contradicts RopeInfo at 0x00191910 and 0x00197400. The body destroys a Dict at +0x0C of a 16-byte element, a member Zero Hour's RopeInfo does not have. The element's class is unknown, so its name keeps the address."
+ },
+ {
+  "old_path": "targets/game/reverse/attempts/0x0015ab50.cpp",
+  "new_path": "game/GameEngine/Source/GameLogic/AI/AIGroupPrepFollow.cpp",
+  "old_name": "rotateIntoFrame",
+  "new_name": "Rva0015A2D0Rotate",
+  "before_sha256": "e27f3e8c613d7eb4e46347c45a93174cce213477240e2642936690c7c39d28cb",
+  "after_sha256": "279a95aab797f8b9e9819193622981a5f9b8547d5dce4adf73eaff0dce82713a",
+  "evidence": "targets/game/reverse/identity_evidence/0015ab50-rotate-into-frame.md",
+  "reason": "The attempt's static helper is the matched ledger row 0x0015A2D0, so the definition takes the recorded name. The descriptive name stays on the inline wrapper that both call sites use."
  }
 ]

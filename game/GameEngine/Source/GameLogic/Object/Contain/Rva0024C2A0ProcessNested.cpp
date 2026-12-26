@@ -1,7 +1,7 @@
 // ?processNested@Rva0024C2A0Owner@@QAEXPAVObject@@PAX@Z
 // Retail RVA 0x0024C2A0. The full 294-byte boundary comes from Ghidra and the
 // contained-object/result layout is shared with the adjacent exact passes.
-// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB
+// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB /D_STLP_NO_EXCEPTIONS
 // stlport
 #include <list>
 

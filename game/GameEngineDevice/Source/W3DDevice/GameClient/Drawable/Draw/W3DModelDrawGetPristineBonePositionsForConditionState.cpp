@@ -153,35 +153,6 @@ struct ModelConditionInfo
 		const _STL::vector<AsciiString> &extraPublicBones,
 		const ModelConditionInfo *boneState,
 		const Rva00774AA0DrawableBones &drawableBones) const;
-
-	const Matrix3D *findPristineBone(NameKeyType boneName, Int *boneIndex) const
-	{
-		if (!(m_validStuff & PRISTINE_BONES_VALID))
-		{
-			if (boneIndex)
-				*boneIndex = 0;
-			return NULL;
-		}
-		if (boneName == NAMEKEY_INVALID)
-		{
-			if (boneIndex)
-				*boneIndex = 0;
-			return NULL;
-		}
-		PristineBoneInfoMap::const_iterator it = m_pristineBones.find(boneName);
-		if (it != m_pristineBones.end())
-		{
-			if (boneIndex)
-				*boneIndex = it->second.boneIndex;
-			return &it->second.mtx;
-		}
-		else
-		{
-			if (boneIndex)
-				*boneIndex = 0;
-			return NULL;
-		}
-	}
 };
 
 class W3DModelDrawModuleData
@@ -298,7 +269,15 @@ Int W3DModelDraw::getPristineBonePositionsForConditionState(
 			*c = tolower(*c);
 		}
 
-		const Matrix3D *mtx = boneState->findPristineBone(NAMEKEY(buffer), NULL);
+		const NameKeyType boneName = NAMEKEY(buffer);
+		const Matrix3D *mtx;
+		if (!(boneState->m_validStuff & PRISTINE_BONES_VALID) || boneName == NAMEKEY_INVALID)
+			mtx = NULL;
+		else
+		{
+			PristineBoneInfoMap::const_iterator it = boneState->m_pristineBones.find(boneName);
+			mtx = it != boneState->m_pristineBones.end() ? &it->second.mtx : NULL;
+		}
 		if (mtx)
 		{
 			transforms[posCount] = *mtx;

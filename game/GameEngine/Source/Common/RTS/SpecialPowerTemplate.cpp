@@ -40,7 +40,15 @@ private:
 // getName's retail-equal inline copy is owned by SpecialPower.cpp. Defining
 // it strongly here collides with the existing inline copies in consumers.
 
-UnsignedInt SpecialPowerTemplate::getViewObjectDuration() const
+// SpecialPowerModule_createViewObject.cpp emits the header's inline copy, so
+// this one is inline too and the link keeps one of them.
+inline __declspec(noinline) UnsignedInt SpecialPowerTemplate::getViewObjectDuration() const
 {
     return ((const SpecialPowerTemplate *)friend_getFinalOverride())->m_viewObjectDuration;
+}
+
+// ?forceSpecialPowerTemplateGetViewObjectDuration@@YAIPBVSpecialPowerTemplate@@@Z absent-from-retail
+UnsignedInt forceSpecialPowerTemplateGetViewObjectDuration(const SpecialPowerTemplate *power)
+{
+    return power->getViewObjectDuration();
 }

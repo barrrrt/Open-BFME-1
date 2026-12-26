@@ -15,11 +15,16 @@ private:
 	unsigned char m_base[0x250];
 };
 
+// The destructor is implicit: retail ~WeaponSetSpecialAbilityUpdateModuleData
+// at 0x0026DDC0 (own ILT 0x000466DC) is a bare tail jump to
+// SpecialAbilityUpdateModuleData::~SpecialAbilityUpdateModuleData (ILT
+// 0x0001980D) with no vptr reset, the shape VC7.1 gives an implicit virtual
+// destructor; both ILTs are ilt_oracle CONFIRMED exact. The constructor below
+// emits the vtable and with it the scalar-deleting destructor (0x0026DD90).
 class WeaponSetSpecialAbilityUpdateModuleData : public SpecialAbilityUpdateModuleData
 {
 public:
 	WeaponSetSpecialAbilityUpdateModuleData();
-	virtual ~WeaponSetSpecialAbilityUpdateModuleData();
 
 private:
 	unsigned int m_field254;

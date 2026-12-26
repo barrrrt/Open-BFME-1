@@ -44,7 +44,9 @@ namespace BfmePoolGlue { extern "C" void __cdecl free(void *); }
 // ??1NetCommandWrapperList, ??_GNetCommandWrapperListNode and ??_GNetCommandWrapperList
 // with @@UAE/@@UAEPAXI (exact slots) and CONTRADICTS their @@MAE spellings, so the
 // glue's `protected: virtual ~ARGCLASS();` is an artifact of the donor macro, not of
-// this class.  The override below is TU-local and moves only the destructor's digit.
+// this class. The list and node have only a deleting destructor slot: the node's
+// table at 0x0111A844 is followed by the list at 0x0111A848 and NetPacket at
+// 0x0111A84C. The donor's virtual getObjectMemoryPool has no slot in either.
 #define MEMORY_POOL_GLUE_WITHOUT_GCMP(ARGCLASS) \
 public: \
 	virtual ~ARGCLASS(); \
@@ -58,8 +60,6 @@ public: \
 protected: \
 	inline void *operator new(size_t s) { return ::operator new(s); } \
 	inline void operator delete(void *p) { ::operator delete(p); } \
-private: \
-	virtual MemoryPool *getObjectMemoryPool() { return ARGCLASS::getClassMemoryPool(); } \
 public:
 
 #include "GameNetwork/NetCommandWrapperList.h"

@@ -155535,7 +155535,7 @@ uw_00c17260,,0x00C17260,8,game/gen_small/uw_gen_004.cpp,matched,gen-funclet;obje
 uw_00c17268,,0x00C17268,8,game/gen_small/uw_gen_005.cpp,matched,gen-funclet;object-symbol=$L8491
 uw_00c17280,,0x00C17280,8,game/gen_small/uw_gen_007.cpp,matched,gen-funclet;object-symbol=$L8436
 uw_00c172a0,,0x00C172A0,8,game/gen_small/uw_gen_007.cpp,matched,gen-funclet;object-symbol=$L8454
-uw_00c172c0,,0x00C172C0,8,game/GameEngine/Source/GameLogic/ScriptEngine/ScriptConditions_evaluateHasUnits_Thunk.cpp,matched,gen-funclet;parent=?evaluateHasUnits@ScriptConditions@@IAE_NPAVParameter@@@Z;object-symbol=$L636;moved with its parent from ScriptConditions.cpp; retail unwind map binds this address to $L636
+uw_00c172c0,,0x00C172C0,8,game/GameEngine/Source/GameLogic/ScriptEngine/ScriptConditions_evaluateHasUnits_Thunk.cpp,matched,gen-funclet;parent=?evaluateHasUnits@ScriptConditions@@IAE_NPAVParameter@@@Z;object-symbol=$L1116;moved with its parent from ScriptConditions.cpp; retail unwind map binds this address to $L636;eh-state-pin $L636->$L1116: retail unwind map (?evaluateHasUnits@ScriptConditions@@IAE_NPAVParameter@@@Z states [0]) binds this address to $L1116;repin-model=gpt-6
 uw_00c172e0,,0x00C172E0,8,game/gen_small/uw_gen_002.cpp,matched,gen-funclet;object-symbol=$L430
 uw_00c172f3,,0x00C172F3,8,game/gen_small/uw_gen_005.cpp,matched,gen-funclet;object-symbol=$L6483
 uw_00c17310,,0x00C17310,8,game/gen_small/uw_gen_002.cpp,matched,gen-funclet;object-symbol=$L403

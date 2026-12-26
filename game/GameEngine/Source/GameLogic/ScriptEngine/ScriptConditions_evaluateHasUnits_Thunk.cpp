@@ -5,53 +5,7 @@
 
 #include "../../../Include/Common/ScalarTypes.h"
 
-
-class AsciiString;
-
-// BFME's AsciiString is the one-word StringBase view.  Keeping the copy and
-// destruction in the base is important: evaluateHasUnits owns a local copy
-// and passes further copies by value to ScriptEngine::getTeamNamed.
-template <typename T> struct BfmeStringData
-{
-	Int m_refCount;
-	unsigned short m_length;
-	unsigned short m_capacity;
-	T m_text[1];
-};
-
-template <typename T> class StringBase
-{
-friend class AsciiString;
-
-private:
-	StringBase() : m_data(0) {}
-	StringBase(const T *text);
-	StringBase(const StringBase &other);
-	void releaseBuffer();
-	~StringBase() { releaseBuffer(); }
-public:
-	Int compare(const char *text) const;
-	Int compare(const StringBase &other) const;
-
-protected:
-	BfmeStringData<T> *m_data;
-};
-
-class AsciiString : private StringBase<char>
-{
-public:
-	AsciiString() : StringBase<char>() {}
-	AsciiString(const char *text) : StringBase<char>(text) {}
-	AsciiString(const AsciiString &other) : StringBase<char>(other) {}
-	~AsciiString() {}
-
-	Int compare(const char *text) const
-	{
-		return ((const StringBase<char> *)this)->compare(text);
-	}
-
-	Int compare(const AsciiString &other) const;
-};
+#include "../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
 // Script parameters keep their string at +0x10, as shown by the initial copy
 // constructor's source load in the retail body.
@@ -168,14 +122,6 @@ static TeamPrototype *bfmeFindTeamPrototype(TeamFactory *factory,
 	return (reinterpret_cast<TeamFactory *>(factory)->*fn.member)(name);
 }
 
-// The fallback object is AsciiString::TheEmptyString at retail 0x01336E50.
-// Its one-word storage is layout-compatible with AsciiString's base view.
-struct BfmeEmptyString
-{
-	void *m_data;
-};
-
-extern BfmeEmptyString Rva01336E50Str;
 extern ScriptEngine *TheScriptEngine;
 extern TeamFactory *TheTeamFactory;
 
@@ -219,8 +165,7 @@ Bool ScriptConditions::evaluateHasUnits(Parameter *pTeamParm)
 		AsciiString("<This Team>"), false);
 	if (thisTeam)
 	{
-		const AsciiString *thisTeamName =
-			(const AsciiString *)&Rva01336E50Str;
+		const AsciiString *thisTeamName = &AsciiString::TheEmptyString;
 		if (thisTeam->m_proto)
 			thisTeamName = &thisTeam->m_proto->m_name;
 		if (thisTeamName->compare(desiredTeamName) == 0)

@@ -34,10 +34,13 @@
 
 extern bool HighlightRendering;
 
-// BFME appends to a second pass list at container +0xD0 here (0x00946740), not
-// the rigid container's delayed list at +0xF8 (0x009468A0). That body's ledger
-// row is address-derived, so the call names it through a member pointer.
-extern void d_00946740(void);
+// The direct call at 0x0092E849 adds to the separate +0xD0 list.
+// The virtual delayed pass at 0x009468A0 uses the rigid +0xF8 list.
+class Rva00946740
+{
+public:
+    void method(MaterialPassClass *pass, MeshClass *mesh);
+};
 
 // RenderInfoClass::Additional_Pass_Count under its ledger symbol.
 class Gen_00923710
@@ -179,12 +182,7 @@ void MeshClass::Render(RenderInfoClass & rinfo)
 			reinterpret_cast<Rva00923770 *>(&rinfo)->get(j));
 		if (matpass != NULL &&
 			((!Is_Alpha()) || matpass->Is_Enabled_On_Translucent_Meshes())) {
-			union {
-				void (*raw)(void);
-				void (DX8FVFCategoryContainer::*member)(MaterialPassClass *, MeshClass *);
-			} add_pass;
-			add_pass.raw = d_00946740;
-			(fvf_container->*add_pass.member)(matpass, this);
+			reinterpret_cast<Rva00946740 *>(fvf_container)->method(matpass, this);
 			rendered_something = true;
 		}
 	}

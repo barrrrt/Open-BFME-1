@@ -25860,5 +25860,15 @@
   "after_sha256": "0c1b68df5d65dd8302722db4f6b70c68a14343f4c09bcff83fd523aa01c03c3e",
   "evidence": "targets/game/reverse/identity_evidence/00989a20-part-buf-texture-handle.md",
   "reason": "ParticleBufferClass at 0x00989A20 destroys the return value of 0x0098ECE0 via ILT 0x00030652 and the matched BfmeHandleCX destructor at 0x0005CC00. The former return type lost that destructor."
+ },
+ {
+  "old_path": "game/Libraries/Source/WWVegas/WW3D2/DX8RigidDelayedMaterialPass.cpp",
+  "new_path": "game/Libraries/Source/WWVegas/WW3D2/DX8RigidDelayedMaterialPass.cpp",
+  "old_name": "DX8RigidFVFCategoryContainer",
+  "new_name": "Rva00946740",
+  "before_sha256": "9266e3658663e28da8c8bceb3a64585a83b24a52bed218c5a8771f822398ae70",
+  "after_sha256": "2882cc25987000b996c51c8b0db4955ec587bf4bb5e74546cdc149fe3eeade5b",
+  "evidence": "targets/game/reverse/identity_evidence/00946740-second-pass-list.md",
+  "reason": "The virtual DX8RigidFVFCategoryContainer override at 0x009468A0 writes +F8/FC and flag +EE. The direct member at 0x00946740 writes +D0/D4 and flag +ED. Retain the rigid name on the vtable owner and use the address for the distinct direct member."
  }
 ]

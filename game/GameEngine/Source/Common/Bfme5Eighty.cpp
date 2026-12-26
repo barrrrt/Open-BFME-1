@@ -1,5 +1,4 @@
-// Three more: a scan that needs every slot filled, a two-stage cap and a
-// constructor that clears two arrays at once.
+// Two more: a scan that needs every slot filled and a two-stage cap.
 
 class BfmeThingGB
 {
@@ -65,51 +64,4 @@ int Gen_0029A650::bfmeCap(void) const
 	if (m_bfmeFlag && m_bfmeCount > 0)
 		return 1;
 	return 0x3FFFFFFF;
-}
-
-// Retail's constructor at 0x001EACF0 installs the vtable at VA 0x010A1678,
-// which is WeaponSet's four-slot table.  No class here declares those
-// entries, so a C++ virtual would emit a wrong COMDAT; the extern carries the
-// retail symbol itself and the store relocates against the defining copy.
-extern "C" const void *__identifier("??_7WeaponSet@@6B@")[];
-
-class Gen_001EACF0
-{
-public:
-	Gen_001EACF0(void);
-private:
-	void *m_bfmeVtable;							// +0x00
-	int m_bfmeA;								// +0x04
-	int m_bfmeSlots[4];							// +0x08
-	int m_bfmeB;								// +0x18
-	int m_bfmeC;								// +0x1c
-	int m_bfmeD;								// +0x20
-	int m_bfmeE;								// +0x24
-	int m_bfmeF;								// +0x28
-	unsigned char m_bfmeG;						// +0x2c
-	unsigned char m_bfmeH;						// +0x2d
-	unsigned char m_bfmeFlags[4];				// +0x2e
-	unsigned char m_bfmeGap[2];					// +0x32
-	int m_bfmeI;								// +0x34
-};
-
-Gen_001EACF0::Gen_001EACF0(void)
-{
-	m_bfmeVtable = (void *)__identifier("??_7WeaponSet@@6B@");
-	m_bfmeB = 0;
-	m_bfmeC = 0;
-	m_bfmeA = 0;
-	m_bfmeD = 0;
-	m_bfmeE = 0;
-	m_bfmeF = 0;
-	m_bfmeG = 0;
-	m_bfmeH = 0;
-
-	for (int index = 0; index < 4; ++index)
-	{
-		m_bfmeSlots[index] = 0;
-		m_bfmeFlags[index] = 0;
-	}
-
-	m_bfmeI = 0;
 }

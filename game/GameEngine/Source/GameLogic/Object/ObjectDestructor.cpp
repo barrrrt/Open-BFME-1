@@ -122,7 +122,7 @@ struct Rva001D4010Geometry : Snapshot
 	virtual const char *GetSnapshotName(); virtual void LoadPostProcess(); virtual void DoXfer(Xfer &);
 };
 
-class WeaponSet { public: ~WeaponSet(); char bytes[0x18]; };	// ??1WeaponSet@@QAE@XZ 0x001EAD40
+class WeaponSet { public: virtual ~WeaponSet(); char bytes[0x14]; };	// 0x001EAD40
 class Rva001DB3E0List { public: ~Rva001DB3E0List(); void *m_current; void *m_head; };
 
 struct Rva001D4010ListValue { unsigned m_value; AsciiString m_text; };

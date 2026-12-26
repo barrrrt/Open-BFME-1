@@ -45,27 +45,7 @@ private:
 	unsigned char m_body[0x5C];
 };
 
-// The base class is retail's Snapshot.  Its vtable is pinned at 0x00C73744
-// (deleting destructor, crc, xfer, loadPostProcess; symbols.csv, 63
-// byte-verified references) and its virtual destructor is the matched 7-byte
-// body at 0x0005C520.  Naming the class is what removes the old
-// `_bfmeVftSnapshot` stand-in: the compiler's own base-vtable store in
-// ~W3DShrubBuffer then targets `??_7Snapshot@@6B@` by itself, and the scalar
-// deleting destructor calls `??1Snapshot@@UAE@XZ`.  The inline destructor keeps
-// that call inlined, exactly as retail has it.  This TU therefore emits its own
-// COMDAT copies of `??1Snapshot@@UAE@XZ`, `??_GSnapshot@@UAEPAXI@Z` and
-// `??_7Snapshot@@6B@`, byte-identical to
-// game/GameEngine/Source/Common/SubsystemSnapshotStateOwnerConstructor.cpp,
-// which stays their ledger source.
-class Snapshot
-{
-public:
-	virtual ~Snapshot(void) {}
-
-	virtual void crc(void) = 0;
-	virtual void xfer(void) = 0;
-	virtual void loadPostProcess(void) = 0;
-};
+#include "../../../../GameEngine/Source/Common/System/snapshot.h"
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include/W3DDevice/GameClient/W3DTreeBuffer.h
 class W3DShrubBuffer : public Snapshot
@@ -75,16 +55,28 @@ public:
 	void clearAllTrees(void);
 	void freeTreeBuffers(void);
 
+protected:
+	virtual void LoadPostProcess(void);
+	virtual const char *GetSnapshotName(void);
+	virtual void DoXfer(Xfer &xfer);
+
 private:
 	unsigned char m_pad0004[0x1450 - 4];
 	Rva007206E0TextureRef m_texture1450;
 	Rva007206E0TextureRef m_texture1454;
 	Gen_uwm_0094cdf0 m_resetList1458;
 	Gen_uwm_0094cdf0 m_resetList1480;
-	unsigned char m_pad14A8[0x1E1CD4 - 0x14A8];
+	unsigned char m_pad14A8[0x1E1CCC - 0x14A8];
+	bool m_flag1E1CCC;
+	bool m_flag1E1CCD;
+	unsigned char m_pad1E1CCE[3];
+	bool m_flag1E1CD1;
+	unsigned char m_pad1E1CD2[2];
 	TTreeType m_treeTypes[64];
 	unsigned char m_pad1E33D4[0x1E3914 - 0x1E33D4];
 	Rva007206E0TextureRef m_treeTexture;
+	unsigned char m_pad1E3918[4];
+	bool m_flag1E391C;
 };
 
 // The 64-element m_treeTypes array is destroyed through the CRT array-dtor
@@ -103,4 +95,18 @@ W3DShrubBuffer::~W3DShrubBuffer(void)
 {
 	clearAllTrees();
 	((void (__fastcall *)(W3DShrubBuffer *))j_0000a2c2)(this);
+}
+
+// Slots 1 and 2 of the table at VA 0x01120F94; identity_evidence/010a1678-four-snapshot-tables.md.
+void W3DShrubBuffer::LoadPostProcess()
+{
+	m_flag1E1CD1 = true;
+	m_flag1E391C = true;
+	m_flag1E1CCC = true;
+	m_flag1E1CCD = true;
+}
+
+const char *W3DShrubBuffer::GetSnapshotName()
+{
+	return "W3DShrubBuffer";
 }

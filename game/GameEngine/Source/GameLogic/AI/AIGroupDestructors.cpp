@@ -13,11 +13,7 @@
 
 #include "../../../Include/Common/ScalarTypes.h"
 
-class BfmeBaseVUQ
-{
-public:
-    virtual ~BfmeBaseVUQ() {}
-};
+#include "../../Common/System/snapshot.h"
 
 class Object
 {
@@ -41,10 +37,13 @@ public:
 
 void __cdecl operator delete(void *block);
 
-class AIGroup : public BfmeBaseVUQ
+class AIGroup : public Snapshot
 {
 public:
 	virtual ~AIGroup();
+	virtual void LoadPostProcess();
+	virtual const char *GetSnapshotName();
+	virtual void DoXfer(Xfer &xfer);
 	friend class PathDeleteArgument;
 
 private:
@@ -111,4 +110,14 @@ AIGroup::~AIGroup()
         self->m_pathState2C = (void *)zero;
         self->m_pathState30 = (void *)zero;
     }
+}
+
+// Slots 1 and 2 of the table at VA 0x01095F24; identity_evidence/010a1678-four-snapshot-tables.md.
+void AIGroup::LoadPostProcess()
+{
+}
+
+const char *AIGroup::GetSnapshotName()
+{
+	return "AIGroup";
 }

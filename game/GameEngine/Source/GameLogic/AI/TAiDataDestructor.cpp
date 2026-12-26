@@ -5,16 +5,7 @@
 
 #include "../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
-class Xfer;
-
-class Snapshot
-{
-public:
-    virtual ~Snapshot() {}
-    virtual void crc(Xfer *) = 0;
-    virtual void xfer(Xfer *) = 0;
-    virtual void loadPostProcess() = 0;
-};
+#include "../../Common/System/snapshot.h"
 
 class AISideInfo
 {
@@ -44,9 +35,9 @@ class TAiData : public Snapshot
 {
 public:
     virtual ~TAiData();
-    virtual void crc(Xfer *);
-    virtual void xfer(Xfer *);
-    virtual void loadPostProcess();
+    virtual void LoadPostProcess();
+    virtual const char *GetSnapshotName();
+    virtual void DoXfer(Xfer &xfer);
 
 private:
     char m_padding[0xD4];
@@ -88,4 +79,14 @@ TAiData::~TAiData()
         build = build->m_next;
         delete current;
     }
+}
+
+// Slots 1 and 2 of the table at VA 0x01095754; identity_evidence/010a1678-four-snapshot-tables.md.
+void TAiData::LoadPostProcess()
+{
+}
+
+const char *TAiData::GetSnapshotName()
+{
+	return "TAiData";
 }

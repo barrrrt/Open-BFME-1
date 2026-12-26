@@ -24,9 +24,6 @@
 //    is loaded before the destination pointer, which is argument order.
 //  * 0x000BEED0 and 0x000DFB80 take three dwords off the stack and return the
 //    first one.  No `this` is involved: they are free functions.
-//  * 0x0071CF10 writes four bytes at displacements above 0x1E0000.  Nothing
-//    else in the bytes explains an object that large; the padding below only
-//    reproduces the displacements and claims nothing about what fills it.
 //
 // IDENTITY IS NOT RECOVERED.  Every name is derived from an address.  The
 // vftable and global addresses are relocation sites, so their four bytes come
@@ -150,28 +147,6 @@ Rva00490280::Rva00490280()
 {
 	m_next = reinterpret_cast<Rva00490280 *>(g_bfmeHeadCA);
 	g_bfmeHeadCA = reinterpret_cast<Gen_004902A0 *>(static_cast<Rva00490280 *>(this));
-}
-
-// ---------------------------------------------------------------- 0x0071CF10
-
-class Rva0071CF10
-{
-public:
-	void reset();
-	char m_lead[ 0x1e1ccc ];
-	bool m_a;
-	bool m_b;
-	char m_pad[ 3 ];
-	bool m_c;
-	char m_mid[ 0x1e391c - 0x1e1cd2 ];
-	bool m_d;
-};
-void Rva0071CF10::reset()
-{
-	m_c = true;
-	m_d = true;
-	m_a = true;
-	m_b = true;
 }
 
 // ------------------------------------------------- 0x0085CE00 and 0x0085D360

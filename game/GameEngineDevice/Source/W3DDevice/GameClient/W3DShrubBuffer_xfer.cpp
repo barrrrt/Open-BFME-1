@@ -1,4 +1,4 @@
-// ?xfer00721380@W3DShrubBuffer@@MAEXPAVXfer@@@Z
+// ?DoXfer@W3DShrubBuffer@@MAEXAAVXfer@@@Z
 // stlport
 // cl: /Igame/Libraries/Source/WWVegas/WWSaveLoad /Igame/Libraries/Source/WWVegas/WWDebug /Igame/Libraries/Source/WWVegas/WW3D2 /Igame /Igame/GameEngine/Include/Precompiled /Igame/Libraries/Source/WWVegas/WWMath /Igame/Libraries/Source/WWVegas/WWLib /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/debug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/shims/sweep /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc
 
@@ -132,6 +132,15 @@ public:
 	int tag;
 };
 
+// The ledger owns the ThrowInfo at VA 0x011DFE5C as g_guardTargetTypeThrowInfo, so the
+// throws build the exception in place instead of using MSVC's own __TI1 record.
+extern int g_guardTargetTypeThrowInfo;
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+struct XferExceptionStorage
+{
+	int words[2];
+};
+
 struct Rva00720D10Data
 {
 	unsigned char m_pad00[8];
@@ -190,7 +199,7 @@ public:
 		const Rva00720D10Data *data, Int shadowKind, const AsciiString &textureName, const AsciiString &nameD);
 
 protected:
-	virtual void xfer00721380(Xfer *xfer);
+	virtual void DoXfer(Xfer &stream);
 
 private:
 	unsigned char m_pad004[0xb8 - 4];
@@ -210,9 +219,10 @@ private:
 	* Version Info:
 	* 1: Initial version */
 // ------------------------------------------------------------------------------------------------
-// ?xfer00721380@W3DShrubBuffer@@MAEXPAVXfer@@@Z
-void W3DShrubBuffer::xfer00721380(Xfer *xfer)
+// ?DoXfer@W3DShrubBuffer@@MAEXAAVXfer@@@Z
+void W3DShrubBuffer::DoXfer(Xfer &stream)
 {
+	Xfer *xfer = &stream;
 	if (xfer->IsLightCRC())
 		return;
 	if (xfer->IsCRC())
@@ -252,7 +262,9 @@ void W3DShrubBuffer::xfer00721380(Xfer *xfer)
 						m_treeTypes[i].m_data = reinterpret_cast<const Rva00721380ModuleDataView *>(moduleData)->slot09();
 				}
 				if (!m_treeTypes[i].m_data) {
-					throw XferException(4, 0);
+					XferExceptionStorage error;
+					((XferException *)&error)->XferException::XferException(4, 0);
+					_CxxThrowException(&error, &g_guardTargetTypeThrowInfo);
 				}
 				if (m_treeTypes[i].m_mesh) {
 					m_treeTypes[i].m_mesh->Release_Ref();

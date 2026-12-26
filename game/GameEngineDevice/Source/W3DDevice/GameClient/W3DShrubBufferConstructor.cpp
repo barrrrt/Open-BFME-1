@@ -43,14 +43,16 @@ public:
 	TextureClass *m_p;
 };
 
+class Xfer;
+
 class __declspec(novtable) Snapshot
 {
 public:
 	Snapshot(void) {}
 	virtual ~Snapshot(void);
-	virtual void slot04(void) = 0;
-	virtual void slot08(void) = 0;
-	virtual void slot0c(void) = 0;
+	virtual void LoadPostProcess() = 0;
+	virtual const char *GetSnapshotName() = 0;
+	virtual void DoXfer(Xfer &) = 0;
 
 private:
 };
@@ -58,14 +60,16 @@ private:
 class W3DShrubBuffer : public Snapshot
 {
 public:
-	virtual void slot04(void);
-	virtual void slot08(void);
-	virtual void slot0c(void);
 	virtual ~W3DShrubBuffer(void);
 
 	W3DShrubBuffer(Bool useSmallBuffers);
 	void clearAllTrees(void);
 	void allocateTreeBuffers(void);
+
+protected:
+	virtual void LoadPostProcess(void);
+	virtual const char *GetSnapshotName(void);
+	virtual void DoXfer(Xfer &xfer);
 
 private:
 	void *m_vertexTree[20];

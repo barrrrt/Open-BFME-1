@@ -25,9 +25,9 @@ public:
 	virtual ~Snapshot();
 
 protected:
-	virtual void crc( Xfer *xfer ) = 0;
-	virtual void xfer( Xfer *xfer ) = 0;
-	virtual void loadPostProcess() = 0;
+	virtual void LoadPostProcess() = 0;
+	virtual const char *GetSnapshotName() = 0;
+	virtual void DoXfer(Xfer &) = 0;
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/AI.h
@@ -36,9 +36,9 @@ class TAiData : public Snapshot
 public:
 	TAiData();
 	virtual ~TAiData();
-	virtual void crc( Xfer *xfer );
-	virtual void xfer( Xfer *xfer );
-	virtual void loadPostProcess();
+	virtual void LoadPostProcess();
+	virtual const char *GetSnapshotName();
+	virtual void DoXfer(Xfer &xfer);
 
 private:
 	Real m_structureSeconds;

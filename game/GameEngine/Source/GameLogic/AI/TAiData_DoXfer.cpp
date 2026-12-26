@@ -1,19 +1,12 @@
 // cl: /DNDEBUG /MD /EHsc
-// Open-BFME5: address-derived recovery, retail 0x0014A6C0, 311 bytes.
+// TAiData::DoXfer, retail 0x0014A6C0, 311 bytes: slot 3 of the table at VA
+// 0x01095754; identity_evidence/010a1678-four-snapshot-tables.md.
 //
-// No callers are converted yet, so the real class name and field types are
-// unknown. The body is mechanical: given a query interface pointer taken
-// from the stack, it asks the interface (via a bool getter at vtbl+0xC)
-// whether data is present. If not, it fills a 2-byte local with {1,1} and
-// hands it to a fallback getter at vtbl+0x28. Otherwise it walks 22 fields
-// of `this` at fixed 4-byte-stride offsets (0x04..0x60, with two 4-byte
-// gaps at 0x48 and 0x58) copying through three getters at vtbl+0x6C
-// (most fields), vtbl+0x78 (offsets 0x0C/0x10) and vtbl+0x74 (offsets
-// 0x14/0x3C/0x40/0x44), then a final getter at vtbl+0x8C for the field at
-// 0x64. Landed under an address-derived name; identity of the class and
-// the query interface is an open question.
+// Saving and loading transfer only a version. Under CRC mode the body transfers
+// the fields at +0x04 to +0x64, skipping +0x48 and +0x58. The slots of Xfer are
+// named here by what the body uses them for.
 
-class BfmeQuery0014A6C0
+class Xfer
 {
 public:
 	virtual void v00();
@@ -54,15 +47,15 @@ public:
 	virtual void getLast(void *out);			// +0x8C
 };
 
-class Rva0014A6C0Filler
+class TAiData
 {
 public:
-	void populateFromQuery(BfmeQuery0014A6C0 *query);
+	virtual void DoXfer(Xfer &stream);
 };
 
-// ?populateFromQuery@Rva0014A6C0Filler@@QAEXPAVBfmeQuery0014A6C0@@@Z
-void Rva0014A6C0Filler::populateFromQuery(BfmeQuery0014A6C0 *query)
+void TAiData::DoXfer(Xfer &stream)
 {
+	Xfer *query = &stream;
 	char *base = reinterpret_cast<char *>(this);
 
 	if (query->hasData())

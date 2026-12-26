@@ -1,10 +1,9 @@
 // cl: /DNDEBUG /MD /O2 /EHs-c-
 
-// Address-derived owner: retail RVA 0x001515C0.
+// AIGroup::DoXfer, retail 0x001515C0: slot 3 of the table at VA 0x01095F24;
+// identity_evidence/010a1678-four-snapshot-tables.md.
 // The body transfers a version, filters on CRC mode, walks the list at +0x04,
 // recalculates each object's ID, and transfers fields at +0x08 through +0x28.
-// No caller or vtable names the owning class, so the source keeps the safe
-// address-derived name Rva001515C0.
 
 typedef unsigned char Bool;
 #include "../../../Include/Common/ScalarTypes/UnsignedInt.h"
@@ -74,9 +73,8 @@ extern Xfer & __cdecl Rva0010C3C0(MidVirtualSlot90Receiver *xfer, void *value);
 class AIGroup
 {
 public:
-	void xfer(Xfer *xfer);
+	virtual void DoXfer(Xfer &xfer);
 
-	void *m_vptr;
 	_STL::list<Object *> m_objects;
 	UnsignedInt m_memberListSize;
 	Bool m_speed;
@@ -90,8 +88,9 @@ public:
 	void *m_value28;
 };
 
-void AIGroup::xfer(Xfer *xfer)
+void AIGroup::DoXfer(Xfer &stream)
 {
+	Xfer *xfer = &stream;
 	AIGroup *self = this;
 	XferVersion version(1);
 	xfer->xferVersion(&version);

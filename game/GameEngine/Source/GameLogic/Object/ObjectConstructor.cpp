@@ -148,10 +148,10 @@ public:
 	virtual void c0() {};
 };
 class __declspec(novtable) Rva00C9EDD0 : public Rva001BDE60 {};
-class Gen_001EACF0 {
+class WeaponSet {
 public:
-	Gen_001EACF0();
-	virtual ~Gen_001EACF0();
+	WeaponSet();
+	virtual ~WeaponSet();
 	char m_04[0x34];
 };
 struct TriggerInfo {
@@ -240,7 +240,7 @@ public:
 			m_next(0) {}
 		~DLINK_TeamMemberList() {}
 	} m_dlink_TeamMemberList;
-	Gen_001EACF0 m_weaponSet;
+	WeaponSet m_weaponSet;
 	unsigned m_29c, m_2a0;
 	int m_2a4;
 	unsigned m_2a8, m_2ac, m_2b0, m_2b4, m_2b8, m_2bc;

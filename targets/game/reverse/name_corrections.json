@@ -25980,5 +25980,15 @@
   "after_sha256": "6bf025af9f8ae7fdbe410b84c2c2d97a7885de5197c58d0326282b27ddda8970",
   "evidence": "targets/game/reverse/identity_evidence/0111af50-lanapi-table.md",
   "reason": "0x00685620 is slot 48 of LANAPI table 0x0111AF50. It returns m_currentGame, but the thunk table contradicts the Zero Hour GetMyGame spellings, so the member keeps the address."
+ },
+ {
+  "old_path": "game/GameEngine/Source/GameLogic/Object/WeaponSetDestructor.cpp",
+  "new_path": "game/GameEngine/Source/Common/Bfme5Eighty.cpp",
+  "old_name": "WeaponSetBase",
+  "new_name": "Gen_002B4800",
+  "before_sha256": "eb1158854f809252c038bc434c1921f295f3ecb657a619afbfd409c51659a2ef",
+  "after_sha256": "e0074568e16c609fe4e4cdc2e421877037610fe7dcad7c9e665d35704639bc17",
+  "evidence": "targets/game/reverse/identity_evidence/010a1678-four-snapshot-tables.md",
+  "reason": "Not a rename. The gate pairs the two files because WeaponSet's constructor moved from Bfme5Eighty.cpp to WeaponSetDestructor.cpp. WeaponSetBase was a stand-in for Snapshot, WeaponSet's real base, and Snapshot now replaces it; Gen_002B4800 is an unrelated class that Bfme5Eighty.cpp declared before."
  }
 ]

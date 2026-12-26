@@ -1484,7 +1484,6 @@ functions	0x0014AA80	??$__find@U?$_List_iterator@PAVParticleSystem@@U?$_Nonconst
 functions	0x0014AAE0	??_GDistLODPrototypeClass@@UAEPAXI@Z
 functions	0x0014ABA0	??_GHLodPrototypeClass@@UAEPAXI@Z
 functions	0x0014ABD0	??_GParticleEmitterPrototypeClass@@UAEPAXI@Z
-functions	0x0014AD70	?loadPostProcess@TAiData@@UAEXXZ
 functions	0x0014AF50	?findAllyNear@AI@@QAEPAVObject@@PAV2@MH@Z
 functions	0x0014B5D0	??$find@U?$_List_iterator@PAVParticleSystem@@U?$_Nonconst_traits@PAVParticleSystem@@@_STL@@@_STL@@PAVParticleSystem@@@_STL@@YA?AU?$_List_iterator@PAVParticleSystem@@U?$_Nonconst_traits@PAVParticleSystem@@@_STL@@@0@U10@0ABQAVParticleSystem@@@Z
 functions	0x0014B8C0	?crc@AI@@UAEXPAVXfer@@@Z
@@ -1504,9 +1503,7 @@ functions	0x00150F40	?groupDoCommandButtonAtPosition@AIGroup@@QAEXPBVCommandButt
 functions	0x00151020	?setWeaponLockForGroup@AIGroup@@QAE_NHH@Z
 functions	0x00151170	?queueUpgrade@AIGroup@@QAEXPBVUpgradeTemplate@@_N@Z
 functions	0x00151510	?groupOverrideSpecialPowerDestination@AIGroup@@QAEXW4SpecialPowerType@@PBUCoord3D@@W4CommandSourceType@@@Z
-functions	0x001515C0	?xfer@AIGroup@@QAEXPAVXfer@@@Z
 functions	0x00151BF0	??0AIGroup@@QAE@XZ
-functions	0x00151CF0	?loadPostProcess@AIGroup@@UAEXXZ
 functions	0x00151D10	??1AIGroup@@UAE@XZ
 functions	0x00151E50	?getCenter@AIGroup@@QAE_NPAUCoord3D@@@Z
 functions	0x00151F70	?getMinMaxAndCenter@AIGroup@@QAE_NPAUCoord2D@@0PAUCoord3D@@@Z
@@ -1958,9 +1955,7 @@ functions	0x001EA700	?forceFireWeapon@Weapon@@QAEPAVObject@@PBV2@PBUCoord3D@@@Z
 functions	0x001EA940	?createAndFireTempWeapon@WeaponStore@@QAEXPBVWeaponTemplate@@PBUCoord3D@@PBVObject@@1H@Z
 functions	0x001EA9C0	?createAndFireTempWeapon@WeaponStore@@QAEXPBVWeaponTemplate@@PBVObject@@PBUCoord3D@@@Z
 functions	0x001EAAD0	?createAndFireTempWeapon@WeaponStore@@QAEXPBVWeaponTemplate@@PBVObject@@1@Z
-functions	0x001EAD40	??1WeaponSet@@QAE@XZ
 functions	0x001EB490	?parse@?$BitFlags@$0BB@@@QAEXPAVINI@@PAVAsciiString@@@Z
-functions	0x001EB5C0	?xfer@WeaponSet@@MAEXPAVXfer@@@Z
 functions	0x001EB8F0	?getModelConditionForWeaponSlot@WeaponSet@@SA?AV?$BitFlags@$0BEA@@@W4WeaponSlotType@@W4WeaponSetConditionType@@@Z
 functions	0x001EBEB0	?getAbleToUseWeaponAgainstTarget@WeaponSet@@QBE?AW4CanAttackResult@@W4AbleToAttackType@@PBVObject@@1PBUCoord3D@@W4CommandSourceType@@@Z
 functions	0x001ECDC0	?parsePreferredAgainst@@YAXPAVINI@@PAX1PBX@Z

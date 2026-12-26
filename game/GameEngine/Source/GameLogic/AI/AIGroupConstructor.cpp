@@ -31,9 +31,9 @@ class Snapshot
 {
 public:
 	virtual ~Snapshot();
-	virtual void crc(Xfer *) = 0;
-	virtual void xfer(Xfer *) = 0;
-	virtual void loadPostProcess() = 0;
+	virtual void LoadPostProcess() = 0;
+	virtual const char *GetSnapshotName() = 0;
+	virtual void DoXfer(Xfer &) = 0;
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/AI.h
@@ -42,6 +42,9 @@ class AIGroup : public Snapshot
 public:
 	AIGroup();
 	virtual ~AIGroup();
+	virtual void LoadPostProcess();
+	virtual const char *GetSnapshotName();
+	virtual void DoXfer(Xfer &xfer);
 
 private:
 	_STL::list<void *> m_memberList;       // +0x04

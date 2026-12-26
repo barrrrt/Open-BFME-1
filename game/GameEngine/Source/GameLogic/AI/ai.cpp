@@ -98,26 +98,7 @@ void TAiData::addSideInfo(AISideInfo *infoToAdd)
 // TAiData_addFactionBuildList.cpp; the Zero Hour copy here was a second,
 // non-retail definition of the same name.
 
-// ??1TAiData@@QAE@XZ present-unmatched
-TAiData::~TAiData()
-{
-	AISideInfo *info = m_sideInfo;
-	m_sideInfo = NULL;
-	while (info) { 
-		AISideInfo *cur = info;
-		info = info->m_next;
-		cur->deleteInstance();
-	}
-
-	AISideBuildList *build = m_sideBuildLists;
-	m_sideBuildLists = NULL;
-	while (build) { 
-		AISideBuildList *cur = build;
-		build = build->m_next;
-		cur->deleteInstance();
-	}
-
-}
+// TAiData::~TAiData: retail 0x0014AC60 is TAiDataDestructor.cpp.
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // PRIVATE CLASS ///////////////////////////////////////////////////////////////////////////////////
@@ -950,54 +931,8 @@ m_retaliateFriendsRadius(120.0f)
 #endif
 
 //-------------------------------------------------------------------------------------------------
-// ?crc@TAiData@@UAEXPAVXfer@@@Z present-unmatched
-void TAiData::crc( Xfer *xfer )
-{
-	xfer->xferReal( &m_structureSeconds );
-	xfer->xferReal( &m_teamSeconds );
-	xfer->xferInt( &m_resourcesWealthy );
-	xfer->xferInt( &m_resourcesPoor );
-	xfer->xferUnsignedInt( &m_forceIdleFramesCount );
-	xfer->xferReal( &m_structuresWealthyMod );
-	xfer->xferReal( &m_teamWealthyMod );
-	xfer->xferReal( &m_structuresPoorMod );
-	xfer->xferReal( &m_teamPoorMod );
-	xfer->xferReal( &m_teamResourcesToBuild );
-	xfer->xferReal( &m_guardInnerModifierAI );
-	xfer->xferReal( &m_guardOuterModifierAI );
-	xfer->xferReal( &m_guardInnerModifierHuman );
-	xfer->xferReal( &m_guardOuterModifierHuman );
-	xfer->xferUnsignedInt( &m_guardChaseUnitFrames );
-	xfer->xferUnsignedInt( &m_guardEnemyScanRate );
-	xfer->xferUnsignedInt( &m_guardEnemyReturnScanRate );
-	xfer->xferReal( &m_alertRangeModifier );
-	xfer->xferReal( &m_aggressiveRangeModifier );
-	xfer->xferReal( &m_attackPriorityDistanceModifier );
-	xfer->xferReal( &m_maxRecruitDistance );
-	xfer->xferReal( &m_skirmishBaseDefenseExtraDistance );
-	xfer->xferReal( &m_repulsedDistance );
-	xfer->xferBool( &m_enableRepulsors );
-	CRCGEN_LOG(("CRC after AI TAiData for frame %d is 0x%8.8X\n", TheGameLogic->getFrame(), ((XferCRC *)xfer)->getCRC()));
-
-}  // end crc
-
-//-----------------------------------------------------------------------------
-// ?xfer@TAiData@@UAEXPAVXfer@@@Z present-unmatched
-void TAiData::xfer( Xfer *xfer )
-{
-
-	// version
-	XferVersion currentVersion = 1;
-	XferVersion version = currentVersion;
-	xfer->xferVersion( &version, currentVersion );
-
-}  // end xfer
-
-//-----------------------------------------------------------------------------
-void TAiData::loadPostProcess( void )
-{
-
-}  // end loadPostProcess
+// TAiData's Snapshot overrides: LoadPostProcess and GetSnapshotName are in
+// TAiDataDestructor.cpp, DoXfer (0x0014A6C0) in TAiData_DoXfer.cpp.
 
 //-----------------------------------------------------------------------------
 // The retail CRC implementation is owned by AI_crc_Thunk.cpp (0x0014B8C0).

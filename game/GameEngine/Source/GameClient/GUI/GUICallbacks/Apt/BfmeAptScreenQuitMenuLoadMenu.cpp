@@ -33,7 +33,9 @@ public:
 
 extern Keyboard *TheKeyboard;
 extern GlobalData *TheWritableGlobalData;
-extern GameLogic * const TheGameLogic;
+// Declared const for retail's single load, under the datum's own name.
+extern "C" GameLogic * const __identifier("?TheGameLogic@@3PAVGameLogic@@A");
+#define TheGameLogic __identifier("?TheGameLogic@@3PAVGameLogic@@A")
 extern Shell *TheShell;
 
 void showAptSaveLoad( void *arg0, int flags, const volatile char extra );

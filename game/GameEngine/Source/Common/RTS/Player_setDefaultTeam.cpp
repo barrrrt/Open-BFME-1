@@ -2,6 +2,12 @@
 
 extern const char g_bfmeEmptyAscii[];
 
+template <typename T> class StringBase
+{
+public:
+	void concat(const T *text, int length);
+};
+
 class AsciiString
 {
 public:
@@ -17,7 +23,6 @@ public:
 	~AsciiString() { releaseBuffer(); }
 
 	void set(const char *text, int length);
-	void concat(const char *text, int length);
 	Header *m_data;
 
 	protected:
@@ -77,7 +82,7 @@ void Player::setDefaultTeam()
 {
 	AsciiString teamName;
 	teamName.set("team", 4);
-	teamName.concat(asciiText(m_playerName.m_data), asciiLength(m_playerName.m_data));
+	((StringBase<char> *)&teamName)->concat(asciiText(m_playerName.m_data), asciiLength(m_playerName.m_data));
 	Team *team = TheTeamFactory->findTeam(m_playerName, teamName);
 	if (team)
 	{

@@ -1,6 +1,7 @@
-char __stdcall bfmeCallDSD(void *what);
+// 0x008365B0 by its ledger row, called through its one-argument stdcall ABI.
+void dup_008365B0();
 
 bool __stdcall bfmeGoDSD(void *what)
 {
-	return bfmeCallDSD(what) == 0;
+	return reinterpret_cast<char (__stdcall *)(void *)>(dup_008365B0)(what) == 0;
 }

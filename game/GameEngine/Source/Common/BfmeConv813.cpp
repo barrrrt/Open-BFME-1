@@ -7,11 +7,9 @@
 #pragma comment(linker, "/alternatename:?bfmeCalcEFC@@YGMH@Z=?j_0001feec@@YAXXZ")
 #pragma comment(linker, "/alternatename:?bfmeInitSubEFA@@YAXPAX0@Z=?j_0000129e@@YAXXZ")
 
-class BfmeSubEFB
-{
-public:
-	bool bfmeIsReady();
-};
+class BfmeSubEFB;
+// 0x002566B0 by its ledger row, called as the bool getter this site proves.
+void dup_002566b0();
 
 struct BfmeThingEFB
 {
@@ -24,7 +22,9 @@ bool BfmeThingEFB::bfmeCheckReady()
 {
 	if (!m_sub)
 		return false;
-	return m_sub->bfmeIsReady();
+	typedef bool (BfmeThingEFB::*IsReady)();
+	union { void (*body)(); IsReady call; } ready = { dup_002566b0 };
+	return (reinterpret_cast<BfmeThingEFB *>(m_sub)->*ready.call)();
 }
 
 float __stdcall bfmeCalcEFC(int val);

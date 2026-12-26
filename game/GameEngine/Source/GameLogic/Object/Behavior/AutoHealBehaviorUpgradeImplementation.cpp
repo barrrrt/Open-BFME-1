@@ -9,15 +9,19 @@
 // The bytes are `mov eax,[ecx-0x18] / push 1 / push eax / add ecx,-0x20 /
 // call / ret`: the owner (this-0x20) is spelled inline in the call so ecx is
 // adjusted after both pushes, and as raw pointer arithmetic because a C++
-// base cast would add a null test. 0x000157DA is pinned as the ILT thunk to
-// UpdateModule::setWakeFrame; this TU keeps the address-derived view of it.
+// base cast would add a null test. 0x000157DA is the ILT thunk to
+// UpdateModule::setWakeFrame.
 
-class Gen000157DA
+class Object;
+enum UpdateSleepTime { UPDATE_SLEEP_NONE = 1 };
+
+class UpdateModule
 {
-public:
-	void handle( int a, int b );
+protected:
+	void setWakeFrame( Object *obj, UpdateSleepTime wakeDelay );
+	friend class AutoHealBehavior;
 	char m_lead[ 8 ];
-	int m_field;
+	Object *m_object;
 };
 
 class AutoHealBehavior
@@ -28,6 +32,6 @@ protected:
 
 void AutoHealBehavior::upgradeImplementation()
 {
-	( (Gen000157DA *)( (char *)this - 0x20 ) )->handle(
-		( (Gen000157DA *)( (char *)this - 0x20 ) )->m_field, 1 );
+	( (UpdateModule *)( (char *)this - 0x20 ) )->setWakeFrame(
+		( (UpdateModule *)( (char *)this - 0x20 ) )->m_object, UPDATE_SLEEP_NONE );
 }

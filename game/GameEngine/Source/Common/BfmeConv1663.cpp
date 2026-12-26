@@ -22,7 +22,7 @@ public:
 	BfmeElemVVD m_bfme48[8];
 };
 
-extern BfmeOwnVVD *g_bfmeSingletonVVD;
+BfmeOwnVVD *g_bfmeSingletonVVD = 0;
 
 BfmeOwnVVD::~BfmeOwnVVD()
 {

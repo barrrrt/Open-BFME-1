@@ -9,14 +9,20 @@ private:
 	void *m_item;
 };
 
-class Rva00365070Blk
+// Rva00365070VectorAssign.cpp emits 0x00365070 as this vector's operator=.
+struct Rva00365070Element;
+namespace _STL
+{
+template <class T> class allocator;
+template <class T, class A = allocator<T> > class vector
 {
 public:
-	Rva00365070Blk &operator=(const Rva00365070Blk &other);
+	vector &operator=(const vector &other);
 
 private:
 	int m_pad[3];
 };
+}
 
 class Rva00366060
 {
@@ -32,7 +38,7 @@ class Rva00366060
 	int m_24;
 	int m_28;
 	int m_2C;
-	Rva00365070Blk m_30;
+	_STL::vector<Rva00365070Element> m_30;
 	int m_3C;
 	int m_40;
 	int m_44;

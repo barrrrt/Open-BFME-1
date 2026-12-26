@@ -254,7 +254,8 @@ extern GameWindowTransitionsHandler *TheTransitionHandler;
 extern DisconnectMenu *TheDisconnectMenu;
 extern Mouse *TheMouse;
 extern Shell *TheShell;
-extern void _bfme_hidePurchaseScience();
+// ILT 0x0003576F; retail calls it without loading ecx.
+extern "C" void __identifier("?hidePurchaseScience@ControlBar@@QAEXXZ")();
 extern void HideInGameChat();
 extern void HideDiplomacy();
 
@@ -291,7 +292,7 @@ void showQuitMenu()
 			return;
 	}
 
-	_bfme_hidePurchaseScience();
+	__identifier("?hidePurchaseScience@ControlBar@@QAEXXZ")();
 	HideInGameChat();
 	HideDiplomacy();
 	((BfmeHistoryYR *)TheMouse)->bfmeSetYR(1);

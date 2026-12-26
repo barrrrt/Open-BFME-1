@@ -18,10 +18,11 @@ private:
 	void *m_item;
 };
 
-class Rva00698DD0Base
+// ILT 0x0001F753 leads to AudioEventRTS::assign at 0x000B2690.
+class AudioEventRTS
 {
 public:
-	Rva00698DD0Base &operator=(const Rva00698DD0Base &other);
+	AudioEventRTS &assign(const AudioEventRTS &other);
 
 private:
 	char m_pad[0x70];
@@ -35,8 +36,8 @@ class Rva000EB2B0 : public ScienceInfoBase
 	int m_18;
 	int m_1C;
 	int m_20;
-	Rva00698DD0Base m_24;
-	Rva00698DD0Base m_94;
+	AudioEventRTS m_24;
+	AudioEventRTS m_94;
 	int m_104;
 	int m_108;
 	int m_10C;
@@ -58,8 +59,8 @@ Rva000EB2B0 &Rva000EB2B0::operator=(const Rva000EB2B0 &other)
 	m_18 = other.m_18;
 	m_1C = other.m_1C;
 	m_20 = other.m_20;
-	m_24 = other.m_24;
-	m_94 = other.m_94;
+	m_24.assign(other.m_24);
+	m_94.assign(other.m_94);
 	m_104 = other.m_104;
 	m_108 = other.m_108;
 	m_10C = other.m_10C;

@@ -198,10 +198,7 @@ extern const char *Rva012B8048Image;
 extern const char *Rva012B804CImage;
 extern const char *Rva012B8050Image;
 extern const char *Rva012B8054Image;
-extern const char *Rva012B8058Image;
-extern const char *Rva012B805CImage;
-extern const char *Rva012B8060Image;
-extern const char *Rva012B8064Image;
+extern const char *g_skirmishLevelIconImages[4];
 
 class BfmeAptScreenSkirmish : public _bfme_AptGameWindow,
                               public Gen00529110Owner {
@@ -342,22 +339,22 @@ BfmeAptScreenSkirmish::BfmeAptScreenSkirmish(void *context)
     }
     {
       AsciiString icon("ScrollShroud");
-      AsciiString key(Rva012B8058Image);
+      AsciiString key(g_skirmishLevelIconImages[0]);
       ((BfmeA1024 *)g_rva012F19E8WindowManager)->bfmeGo1024A((int)&key, (int)&icon);
     }
     {
       AsciiString icon("ScrollShroud");
-      AsciiString key(Rva012B805CImage);
+      AsciiString key(g_skirmishLevelIconImages[1]);
       ((BfmeA1024 *)g_rva012F19E8WindowManager)->bfmeGo1024A((int)&key, (int)&icon);
     }
     {
       AsciiString icon("ScrollShroud");
-      AsciiString key(Rva012B8060Image);
+      AsciiString key(g_skirmishLevelIconImages[2]);
       ((BfmeA1024 *)g_rva012F19E8WindowManager)->bfmeGo1024A((int)&key, (int)&icon);
     }
     {
       AsciiString icon("ScrollShroud");
-      AsciiString key(Rva012B8064Image);
+      AsciiString key(g_skirmishLevelIconImages[3]);
       ((BfmeA1024 *)g_rva012F19E8WindowManager)->bfmeGo1024A((int)&key, (int)&icon);
     }
     RegistryView *registry = (RegistryView *)(Rva00465200GameWindow *)this;

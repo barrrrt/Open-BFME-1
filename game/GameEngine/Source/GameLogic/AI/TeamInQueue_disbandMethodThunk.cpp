@@ -24,6 +24,8 @@ private:
 	};
 
 	Header *m_data;
+public:
+	void concat(const T *text, int length);
 private:
 	void releaseBuffer(void);
 };
@@ -40,7 +42,6 @@ public:
 			*(const StringBase<char> *)&source);
 	}
 	~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
-	void concat(const char *text, int length);
 };
 
 class Team;
@@ -98,7 +99,7 @@ void TeamInQueue::disband()
 {
 	Team *newTeam = m_team->getPrototype()->getControllingPlayer()->getDefaultTeam();
 	AsciiString teamName = m_team->getPrototype()->getName();
-	teamName.concat(" - team disbanded, build time expired.", 38);
+	((StringBase<char> *)&teamName)->concat(" - team disbanded, build time expired.", 38);
 	TheScriptEngine->AppendDebugMessage(teamName, false);
 	if (m_team != newTeam)
 	{

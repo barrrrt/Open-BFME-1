@@ -112,7 +112,7 @@ class Gen_uw_00893e70
 
 extern BfmeTracker4310 *g_bfmeTracker4310;
 extern int g_bfme1017I;
-extern Gen_uw_00893e70 *g_rva013377F0;
+Gen_uw_00893e70 *g_rva013377F0 = 0;
 
 extern void d_00895790();
 

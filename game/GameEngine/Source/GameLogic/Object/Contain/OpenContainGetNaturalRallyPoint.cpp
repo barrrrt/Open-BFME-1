@@ -58,7 +58,7 @@ public:
 	AsciiString(const char *text) : StringBase<char>(text) {}
 	~AsciiString() {}
 	const char *str(void) const { return m_data ? m_data->m_text : ""; }
-	void concat(const char *text, int length);
+	using StringBase<char>::concat;
 };
 
 class OpenContain

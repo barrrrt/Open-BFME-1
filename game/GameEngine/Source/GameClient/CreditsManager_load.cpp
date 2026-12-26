@@ -46,7 +46,8 @@ public:
 	FontDesc m_creditsNormalFont;
 };
 
-class FontLibrary
+class FontLibrary;
+class FontLibraryBFMERetail
 {
 public:
 	GameFont *getFont(AsciiString *name, Real pointSize, Bool bold);
@@ -78,7 +79,7 @@ bool CreditsManager::load()
 	if (m_scrollRate <= 0)
 		m_scrollRate = 1;
 
-	GameFont *font = TheFontLibrary->getFont(
+	GameFont *font = reinterpret_cast<FontLibraryBFMERetail *>(TheFontLibrary)->getFont(
 		&TheGlobalLanguageData->m_creditsNormalFont.name,
 		(Real)TheGlobalLanguageData->adjustFontSize(
 			TheGlobalLanguageData->m_creditsNormalFont.size),

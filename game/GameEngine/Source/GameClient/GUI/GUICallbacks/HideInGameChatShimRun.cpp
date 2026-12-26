@@ -40,11 +40,12 @@ public:
 extern Rva005127A0InGameChat *g_Rva005127A0InGameChat;   // 0x012F4988
 extern UnicodeString g_unicode12F498C;                     // 0x012F498C
 
-class WindowManager
+class WindowManager;
+// The ledger's name for the body behind ILT 0x00015235 (0x004675F0).
+class BfmeLevelAN
 {
 public:
-	void unidentified_00015235(int, const char *, int, const void *, const void *,
-		const void *, const void *, const void *);
+	char *bfmeBuildAN(unsigned int, int, int, int, int, int, int, int);
 };
 extern WindowManager *g_rva012F19E8WindowManager;         // 0x012F19E8
 
@@ -73,7 +74,8 @@ void HideInGameChatShim::run()
 	else
 		g_unicode12F498C = UnicodeString::TheEmptyString;
 
-	g_rva012F19E8WindowManager->unidentified_00015235(g_Rva005127A0InGameChat->dword_250, "CloseChat", 0, 0, 0, 0, 0, 0);
+	reinterpret_cast<BfmeLevelAN *>(g_rva012F19E8WindowManager)->bfmeBuildAN(
+		g_Rva005127A0InGameChat->dword_250, (int)"CloseChat", 0, 0, 0, 0, 0, 0);
 	g_Rva005127A0InGameChat->dword_258 = 3;
 	ResetInGameChat();
 }

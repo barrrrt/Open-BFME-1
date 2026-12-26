@@ -52,7 +52,14 @@ typedef void (LevelBarIconTarget::*SetLevelIcon)( AsciiString, void * );
 
 extern void j_0001e812();
 extern void j_00028c2c();
-extern const char *Rva012B8058Image;
+// Retail .data 0x012B8058.
+const char *g_skirmishLevelIconImages[4] =
+{
+	"imgContainer/ImageLevelIconA",
+	"imgContainer/ImageLevelIconB",
+	"imgContainer/ImageLevelIconC",
+	"imgContainer/ImageLevelIconD"
+};
 
 class BfmeAptScreenSkirmish
 {
@@ -72,7 +79,7 @@ public:
 		union { void (*asFunction)(); SetLevelIcon asMember; } iconCast; \
 		iconCast.asFunction = j_00028c2c; \
 		(reinterpret_cast<LevelBarIconTarget *>( this )->*iconCast.asMember)( \
-			sideName, ((void **)&Rva012B8058Image)[ imageIndex ] ); \
+			sideName, ((void **)g_skirmishLevelIconImages)[ imageIndex ] ); \
 	}
 
 void BfmeAptScreenSkirmish::levelBar()

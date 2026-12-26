@@ -11,8 +11,9 @@ extern void j_0003251f(); extern void j_00007bcb();
 extern void j_0000a5dd(); extern void j_0001bcc5();
 class Route00251530 {};
 class Rva0016F9E0WeaponNameShim {public: AsciiString getName() const;};
-class BfmeSubCW {public: int bfmeCheckCW(void*) throw();};
-__forceinline bool equal00251530(AsciiString &a,const AsciiString &b) {return ((BfmeSubCW*)&a)->bfmeCheckCW((void*)&b)==0;}
+// Declared nonthrowing: retail's temporary has no EH cleanup frame.
+template <> int StringBase<char>::compare(const StringBase<char> &) const throw();
+__forceinline bool equal00251530(AsciiString &a,const AsciiString &b) {return ((StringBase<char>*)&a)->compare(*(const StringBase<char>*)&b)==0;}
 class GameLogic;
 extern GameLogic *TheGameLogic;
 struct Damage00251530 {char at000[8]; int at008; char at00c[4]; int at010;};

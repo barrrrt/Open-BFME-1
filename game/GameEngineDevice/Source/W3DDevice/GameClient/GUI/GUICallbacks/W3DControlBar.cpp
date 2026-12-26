@@ -108,8 +108,10 @@ struct PowerGlobals0079AEC0 {
  char pad0000[0xC5C]; int m_powerBarBase; float m_powerBarIntervals; int m_powerBarYellowRange;
 };
 
-class Rva00589320Player;
-class Rva002EE330PlayerList { public: Rva00589320Player *getLocalPlayer(); };
+// The local-player accessor at ILT 0x0000762B resolves to the matched
+// BfmeThingRV::bfmePickRV (0x000DF860), as in ControlBarUpdateVirtual.cpp.
+class BfmeMemberRV;
+class BfmeThingRV { public: BfmeMemberRV *bfmePickRV(); };
 class DisplayView0079AEC0 { public:
 virtual void slot00();
 virtual void slot01();
@@ -161,7 +163,7 @@ void W3DPowerDraw( GameWindow *window, WinInstanceData *instData )
 	static const Image *centerBarGreen = TheMappedImageCollection->findImageByName("PowerPointG");
 	const Image *centerBar = NULL;
 	static const Image *slider = TheMappedImageCollection->findImageByName("PowerBarSlider");
-	Player *player = (Player *)((Rva002EE330PlayerList *)ThePlayerList)->getLocalPlayer();
+	Player *player = (Player *)((BfmeThingRV *)ThePlayerList)->bfmePickRV();
 
 	if(!player || !TheGlobalData)
 		return;
@@ -282,7 +284,7 @@ void W3DPowerDrawA( GameWindow *window, WinInstanceData *instData )
 	const Image *beginBar = NULL;
 	const Image *centerBar = NULL;
 	static const Image *slider = TheMappedImageCollection->findImageByName("PowerBarSlider");
-	Player *player = (Player *)((Rva002EE330PlayerList *)ThePlayerList)->getLocalPlayer();
+	Player *player = (Player *)((BfmeThingRV *)ThePlayerList)->bfmePickRV();
 
 	if(!player || !TheGlobalData)
 		return;

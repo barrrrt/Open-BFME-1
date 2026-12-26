@@ -106,7 +106,9 @@ UnsignedInt calcHashForLowercaseString(const char* p)
 }
 
 //-------------------------------------------------------------------------------------------------
-NameKeyType NameKeyGenerator::nameToKey(const AsciiString& name)
+// W3DControlBar emits the same 36-byte inline overload before menu copies
+// with another string layout. Keep both retail copies select-any.
+inline __declspec(noinline) NameKeyType NameKeyGenerator::nameToKey(const AsciiString& name)
 {
 	return nameToKey(name.str());
 }
@@ -199,4 +201,11 @@ NameKeyType StaticNameKey::key() const
 			m_key = TheNameKeyGenerator->nameToKey(m_name);
 	}
 	return m_key;
+}
+
+// Emit the ledgered overload here even though this TU only calls the char* overload.
+// ?forceNameKeyString@@YA?AW4NameKeyType@@PAVNameKeyGenerator@@ABVAsciiString@@@Z absent-from-retail
+NameKeyType forceNameKeyString( NameKeyGenerator *generator, const AsciiString &name )
+{
+	return generator->nameToKey( name );
 }

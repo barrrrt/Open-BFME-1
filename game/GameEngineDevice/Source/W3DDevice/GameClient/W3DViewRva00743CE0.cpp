@@ -107,14 +107,14 @@ extern Mouse *TheMouse;
 void __fastcall normAngle(Real &angle);
 			// VA 0x01097114, pi/2
 
-// The view saved on entering the mode; read back by the W3DView body at
-// 0x0073D4C0. Only the two vectors are extern here: file-static scalars give
-// retail's load/store schedule (the scalar stores do not block later loads).
-extern Coord3D g_Va012F9DE4;
+// Save both vectors when entering the mode. The position at 0x012F9DE4
+// is also restored by Rva0073D6D0SnapshotRestore.cpp. The offset at
+// 0x012F9DF0 is read back here in the 0x0073D4C0 restore path.
+Coord3D g_Va012F9DE4;
 static Real g_Va012F9DD8;
 static Real g_Va012F9DD4;
 static Real g_Va012F9DD0;
-extern Coord3D g_Va012F9DF0;
+Coord3D g_Va012F9DF0;
 static Real g_Va012F9DCC;
 static Real g_Va012F9DC8;
 static Real g_Va012F9DC4;

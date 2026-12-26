@@ -26,7 +26,7 @@ extern TerrainLogic *TheTerrainLogic;
 static float Rva012F9DD0;
 static float Rva012F9DD4;
 extern float Rva012F9DD8;
-extern Coord3D Rva012F9DE4;
+extern Coord3D g_Va012F9DE4;
 
 class Rva0073D6D0ViewBase {
 public:
@@ -225,7 +225,7 @@ void Rva0073D6D0::apply(unsigned unused)
     slot103();
     if (field2439) {
         field006C = Rva012F9DD8;
-        field000C = Rva012F9DE4;
+        field000C = g_Va012F9DE4;
         field003C = Rva012F9DD4;
         field0040 = Rva012F9DD0;
         field2439 = false;

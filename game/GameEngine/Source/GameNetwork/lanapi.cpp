@@ -1,4 +1,4 @@
-// cl: /D__PLACEMENT_VEC_NEW_INLINE /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /Iinputs/reference/shims/lanapi /Iinputs/reference/shims/subsystem_nine_slots /Iinputs/reference/shims/campaignmanagerascii /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad /Igame/Libraries/Source/WWVegas/WWLib
+// cl: /D__PLACEMENT_VEC_NEW_INLINE /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /Iinputs/reference/shims/lanplayer_struct /Iinputs/reference/shims/lanapi /Iinputs/reference/shims/subsystem_nine_slots /Iinputs/reference/shims/campaignmanagerascii /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad /Igame/Libraries/Source/WWVegas/WWLib
 // GetMyName retail685660 is recovered in LANAPIGetMyName.cpp; old getter aliases had different owners.
 // stlport
 // These copies are not the retail bodies; keep them off the retail names.
@@ -653,7 +653,7 @@ Int Rva0009B4B0( Int a, Int b );						///< ILT thunk 0x000019F6
 // retail inlines str() over the eight-byte header; the shim's is out of line.
 #define BFME_STR(s) (*(char **)&(s) ? *(char **)&(s) + 8 : (char *)"")
 
-void LANAPI::RequestGameJoin( LANGameInfo *game, UnsignedInt ip /* = 0 */ )
+void LANAPI::RequestGameJoin( LANGameInfo *game, const IPAddr &address )
 {
 	if ((m_pendingAction != ACT_NONE) && (m_pendingAction != ACT_JOINDIRECTCONNECT))
 	{
@@ -682,7 +682,7 @@ void LANAPI::RequestGameJoin( LANGameInfo *game, UnsignedInt ip /* = 0 */ )
 	strncpy(BFME_JOIN(&msg)->serial, BFME_STR(s), 0x17);
 	BFME_JOIN(&msg)->serial[0x17-1] = '\0';
 
-	sendMessage(&msg, ip);
+	sendMessage(&msg, (UnsignedInt)&address);
 
 	m_pendingAction = ACT_JOIN;
 	m_expiration = timeGetTime() + m_actionTimeout;
@@ -818,17 +818,13 @@ void LANAPI::ResetGameStartTimer( void )
 
 // BFME identifies a LAN participant by an ADDRESS PAIR -- the ip and port that
 // vtable slot 55 hands back -- where the reference compares a bare m_localIP.
-struct BfmeNetAddress
-{
-	UnsignedInt m_ip;
-	UnsignedShort m_port;
-};
+// The pair is IPAddr, declared in LANAPI.h.
 
 // One per-slot record, 0x68 apart: the loop steps by 0x68 and stops at 0x340,
 // which is eight of them, and the address pair opens each one.
 struct BfmeLANSlot
 {
-	BfmeNetAddress m_address;							///< +0x00 of the slot
+	IPAddr m_address;							///< +0x00 of the slot
 	UnsignedByte m_bfmeRest[0x68 - 8];
 };
 
@@ -903,7 +899,7 @@ public:
 	virtual void _bfme_opt_v35( void ) = 0;
 	virtual void _bfme_opt_v36( void ) = 0;
 	virtual void _bfme_opt_v37( void ) = 0;
-	virtual void OnGameOptions( BfmeNetAddress *from, Int playerSlot, AsciiString options ) = 0;	///< +0x98
+	virtual void OnGameOptions( IPAddr *from, Int playerSlot, AsciiString options ) = 0;	///< +0x98
 	virtual void _bfme_opt_v39( void ) = 0;
 	virtual void _bfme_opt_v40( void ) = 0;
 	virtual void _bfme_opt_v41( void ) = 0;
@@ -920,10 +916,10 @@ public:
 	virtual void _bfme_opt_v52( void ) = 0;
 	virtual void _bfme_opt_v53( void ) = 0;
 	virtual void _bfme_opt_v54( void ) = 0;
-	virtual BfmeNetAddress *_bfme_localAddress( void ) = 0;								///< +0xDC
+	virtual IPAddr *_bfme_localAddress( void ) = 0;								///< +0xDC
 };
 
-void LANAPI::RequestGameOptions( AsciiString gameOptions, Bool isPublic, UnsignedInt ip /* = 0 */ )
+void LANAPI::RequestGameOptions( AsciiString gameOptions, Bool isPublic, const IPAddr &address )
 {
 	if (!BFME_CURGAME(this))
 		return;
@@ -933,7 +929,7 @@ void LANAPI::RequestGameOptions( AsciiString gameOptions, Bool isPublic, Unsigne
 	BFME_OPTMSG(&msg)->LANMessageType = 0xF;
 	strncpy(BFME_OPTMSG(&msg)->options, BFME_OPTSTR(gameOptions), 0x196);
 	BFME_OPTMSG(&msg)->options[0x196] = 0;
-	sendMessage(&msg, ip);
+	sendMessage(&msg, (UnsignedInt)&address);
 
 	// no m_lastGameopt here: BFME dropped Zero Hour's demo hack, which is why
 	// its destructor has one fewer string to destroy.
@@ -941,8 +937,8 @@ void LANAPI::RequestGameOptions( AsciiString gameOptions, Bool isPublic, Unsigne
 	Int player;
 	for (player = 0; player < 8; ++player)
 	{
-		BfmeNetAddress *slot = &BFME_SLOTS(BFME_CURGAME(this))[player].m_address;
-		BfmeNetAddress *me = ((BfmeLANOptionsCallbacks *)this)->_bfme_localAddress();
+		IPAddr *slot = &BFME_SLOTS(BFME_CURGAME(this))[player].m_address;
+		IPAddr *me = ((BfmeLANOptionsCallbacks *)this)->_bfme_localAddress();
 
 		if (slot->m_ip == me->m_ip && slot->m_port == me->m_port)
 		{
@@ -1280,7 +1276,7 @@ void *forceLanapiLANGameInfoSetNext(void) { void (LANGameInfo::*f)(LANGameInfo *
 // byte-exact reconstruction: game/GameEngine/Source/GameNetwork/LANAPI_addGame.cpp
 // ?addGame@LANAPI@@IAEXPAVLANGameInfo@@@Z: retail body 0x00686DF0 lives in game/GameEngine/Source/GameNetwork/LANAPIGames.cpp; the Zero Hour body here was a second strong definition.
 
-// ?addPlayer@LANAPI@@IAEXPAVLANPlayer@@@Z lives in LANAPIAddPlayer.cpp (retail 0x00686FD0).
+// ?addPlayer@LANAPI@@IAEXPAULANPlayer@@@Z lives in LANAPIAddPlayer.cpp (retail 0x00686FD0).
 
 // ?SetLocalIP@LANAPI@@UAE_NI@Z: retail body is in LANAPISetLocalIP.cpp
 
@@ -1396,9 +1392,9 @@ LANGameInfo *LANAPI::rva00685620( void )
 	return m_currentGame;
 }
 
-BfmeNetAddress *LANAPI::rva00685630( void )
+IPAddr *LANAPI::rva00685630( void )
 {
-	return reinterpret_cast<BfmeNetAddress *>( &m_localIP );
+	return reinterpret_cast<IPAddr *>( &m_localIP );
 }
 
 class BfmeAptScreenLanLobby
@@ -1412,4 +1408,13 @@ void LANAPI::OnEnableMPSetupUI( Bool enable )
 {
 	if (g_rva012F4998LanLobby)
 		g_rva012F4998LanLobby->toggleSub( enable );
+}
+
+void LANAPI::OnNameChange( const IPAddr &address, UnicodeString newName )
+{
+	OnPlayerList( m_lobbyPlayers );
+}
+
+void LANAPI::OnInActive( const IPAddr &address )
+{
 }

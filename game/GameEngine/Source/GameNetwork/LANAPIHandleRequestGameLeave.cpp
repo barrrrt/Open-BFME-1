@@ -108,7 +108,7 @@ struct LANMessage
 };
 #pragma pack(pop)
 
-class LANPlayer
+struct LANPlayer
 {
 public:
 	LANPlayer() : m_lastHeard(0), m_next(0) {}

@@ -36,12 +36,14 @@ public:
 };
 
 class LANGameInfo;
-class LANPlayer;
+struct LANPlayer;
 struct LANMessage;
 struct TransportAddress;
 
-struct BfmeNetAddress
+struct IPAddr
 {
+	IPAddr() : m_ip(0), m_port(0) { }
+
 	UnsignedInt m_ip;
 	UnsignedShort m_port;
 };
@@ -68,8 +70,8 @@ public:
 	virtual void update( void );
 	virtual void setIsActive( Bool isActive );
 	virtual void RequestLocations( void );
-	virtual void RequestGameJoin( LANGameInfo *game, UnsignedInt ip = 0 );
-	virtual void requestGameJoinDirectConnectAddress( BfmeNetAddress *address );
+	virtual void RequestGameJoin( LANGameInfo *game, const IPAddr &address = IPAddr() );
+	virtual void RequestGameJoinDirectConnect( const IPAddr &address );
 	virtual void RequestGameLeave( void );
 	virtual void RequestAccept( void );
 	virtual void RequestHasMap( void );
@@ -77,7 +79,7 @@ public:
 	virtual void RequestEnableMPSetupUI( Bool enable );
 	virtual void RequestGameStart( void );
 	virtual void RequestGameStartTimer( Int seconds );
-	virtual void RequestGameOptions( AsciiString gameOptions, Bool isPublic, UnsignedInt ip = 0 );
+	virtual void RequestGameOptions( AsciiString gameOptions, Bool isPublic, const IPAddr &address = IPAddr() );
 	virtual void _bfme_requestSerializedGameInfo( Bool isPublic, TransportAddress *address );
 	virtual void RequestGameCreate( UnicodeString gameName, Bool isDirectConnect );
 	virtual void RequestGameAnnounce( void );
@@ -86,33 +88,33 @@ public:
 	virtual void ResetGameStartTimer( void );
 	virtual void OnGameList( LANGameInfo *gameList );
 	virtual void OnPlayerList( LANPlayer *playerList );
-	virtual void OnGameJoin( ReturnType ret, LANGameInfo *theGame, LANMessage *msg );
+	virtual void OnGameJoin( ReturnType ret, LANGameInfo *theGame, const LANMessage *msg );
 	virtual void OnPlayerJoin( Int slot, UnicodeString playerName );
 	virtual void OnHostLeave( void );
 	virtual void OnPlayerLeave( UnicodeString player );
-	virtual void OnAccept( BfmeNetAddress *player, UnsignedInt status );
-	virtual void OnHasMap( BfmeNetAddress *player, Bool status );
-	virtual void OnChat( UnicodeString player, BfmeNetAddress *address, UnicodeString message, ChatType format );
+	virtual void OnAccept( const IPAddr &player, Bool status );
+	virtual void OnHasMap( const IPAddr &player, Bool status );
+	virtual void OnChat( UnicodeString player, const IPAddr &address, UnicodeString message, ChatType format );
 	virtual void OnGameStart( void );
 	virtual void OnGameStartTimer( Int seconds );
-	virtual void OnGameOptions( BfmeNetAddress *player, UnsignedInt playerSlot, AsciiString options );
+	virtual void OnGameOptions( const IPAddr &player, Int playerSlot, AsciiString options );
 	virtual Bool _bfme_onSerializedGameInfo_00689170( TransportAddress *address, Int slot, char *data, UnsignedInt size );
 	virtual void OnGameCreate( ReturnType ret );
-	virtual void OnNameChange( UnsignedInt IP, UnicodeString newName );
+	virtual void OnNameChange( const IPAddr &address, UnicodeString newName );
 	virtual LANGameInfo *LookupGame( UnicodeString gameName );
 	virtual LANGameInfo *LookupGameByListOffset( Int offset );
 	virtual Bool SetLocalIP( UnsignedInt localIP );
 	virtual void SetLocalIP( AsciiString localIP );
-	virtual Int AmIHost( void );
+	virtual Bool AmIHost( void );
 	virtual UnicodeString GetMyName( void );
 	virtual LANGameInfo *rva00685620( void );
 	virtual void fillInLANMessage( LANMessage *msg );
 	virtual void checkMOTD( void );
 	virtual Bool isLoopbackAddress( void );
 	virtual void OnEnableMPSetupUI( Bool enable );
-	virtual void OnInActive( UnsignedInt IP );
-	virtual LANPlayer *lookupPlayerByAddress( BfmeNetAddress *address );
-	virtual BfmeNetAddress *rva00685630( void );
+	virtual void OnInActive( const IPAddr &address );
+	virtual LANPlayer *LookupPlayer( const IPAddr &address );
+	virtual IPAddr *rva00685630( void );
 
 	LANAPI(void);
 

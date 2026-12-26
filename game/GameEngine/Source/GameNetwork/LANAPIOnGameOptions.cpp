@@ -8,7 +8,7 @@ typedef unsigned int UnsignedInt;
 typedef unsigned short UnsignedShort;
 typedef bool Bool;
 
-struct BfmeNetAddress
+struct IPAddr
 {
 	UnsignedInt m_ip;
 	UnsignedShort m_port;
@@ -28,7 +28,7 @@ public:
 	Int m_playerTemplate;
 	Int m_team;
 	unsigned char m_beforeAddress[0x30 - 0x1c];
-	BfmeNetAddress m_address;
+	IPAddr m_address;
 	unsigned char m_rest[0x44 - 0x38];
 
 	void setPlayerTemplate(Int value);
@@ -126,7 +126,7 @@ public:
 	virtual void slot18(void) = 0;
 	virtual void slot19(void) = 0;
 	virtual void slot20(void) = 0;
-	virtual void _bfme_requestSerializedGameInfo(Bool, BfmeNetAddress *) = 0;
+	virtual void _bfme_requestSerializedGameInfo(Bool, IPAddr *) = 0;
 	virtual void slot22(void) = 0;
 	virtual void slot23(void) = 0;
 	virtual void slot24(void) = 0;
@@ -143,7 +143,7 @@ public:
 	virtual void slot35(void) = 0;
 	virtual void slot36(void) = 0;
 	virtual void slot37(void) = 0;
-	virtual void OnGameOptions(BfmeNetAddress *, UnsignedInt, AsciiString) = 0;
+	virtual void OnGameOptions(const IPAddr &, Int, AsciiString) = 0;
 	virtual void slot39(void) = 0;
 	virtual void slot40(void) = 0;
 	virtual void slot41(void) = 0;
@@ -160,7 +160,7 @@ public:
 	virtual void slot52(void) = 0;
 	virtual void slot53(void) = 0;
 	virtual void slot54(void) = 0;
-	virtual BfmeNetAddress *_bfme_localAddress(void) = 0;
+	virtual IPAddr *_bfme_localAddress(void) = 0;
 
 	unsigned char m_beforeLobby[0x3d - 4];
 	Bool m_inLobby;
@@ -173,14 +173,14 @@ public:
 // Applies the options one player sent about their own slot. "User" and "Host"
 // are taken from anyone; the rest only when this machine hosts the game and the
 // message came from another address. The host then sends the result to all.
-void LANAPI::OnGameOptions(BfmeNetAddress *sender, UnsignedInt playerSlot,
+void LANAPI::OnGameOptions(const IPAddr &sender, Int playerSlot,
 	AsciiString options)
 {
 	if (!m_currentGame)
 		return;
 
-	BfmeNetAddress *slotAddress = &m_currentGame->m_LANSlot[playerSlot].m_address;
-	if (slotAddress->m_ip != sender->m_ip || slotAddress->m_port != sender->m_port)
+	IPAddr *slotAddress = &m_currentGame->m_LANSlot[playerSlot].m_address;
+	if (slotAddress->m_ip != sender.m_ip || slotAddress->m_port != sender.m_port)
 		return;
 	if (m_currentGame->isGameInProgress())
 		return;
@@ -213,7 +213,7 @@ void LANAPI::OnGameOptions(BfmeNetAddress *sender, UnsignedInt playerSlot,
 	if (slotMissing)
 		return;
 
-	if (AmIHost() && (char)((BfmeKeyXW *)_bfme_localAddress())->bfmeDiffersXW((const BfmeKeyXW *)sender))
+	if (AmIHost() && (char)((BfmeKeyXW *)_bfme_localAddress())->bfmeDiffersXW((const BfmeKeyXW *)&sender))
 	{
 		if (!options.compare("HELLO"))
 		{
@@ -318,7 +318,7 @@ void LANAPI::OnGameOptions(BfmeNetAddress *sender, UnsignedInt playerSlot,
 			{
 				if (shouldUnaccept)
 					m_currentGame->resetAccepted();
-				BfmeNetAddress noAddress;
+				IPAddr noAddress;
 				noAddress.m_ip = 0;
 				noAddress.m_port = 0;
 				_bfme_requestSerializedGameInfo(true, &noAddress);

@@ -14,7 +14,7 @@
 
 // The pair is eight-byte storage in LANAPI's BFME object: dword IP, word
 // port, and the compiler's natural two-byte tail padding.
-struct BfmeNetAddress
+struct IPAddr
 {
 	UnsignedInt m_ip;
 	UnsignedShort m_port;
@@ -57,14 +57,14 @@ public:
 	Bool m_hasMap;
 	Bool m_isMuted;
 	UnsignedByte m_beforeAddress[0x30 - 0x0B];
-	BfmeNetAddress m_address;            // +0x30
+	IPAddr m_address;            // +0x30
 	UnsignedByte m_afterAddress[0x44 - 0x38];
 };
 
 // Only the address member of each LANGameSlot is read directly by retail.
 struct BfmeLANAddressSlot
 {
-	BfmeNetAddress m_address;
+	IPAddr m_address;
 	UnsignedByte m_afterAddress[0x68 - 8];
 };
 
@@ -137,7 +137,7 @@ public:
 	virtual void _bfme_slot30(void) = 0;
 	virtual void _bfme_slot31(void) = 0;
 	virtual void _bfme_slot32(void) = 0;
-	virtual void OnAccept(BfmeNetAddress *from, UnsignedInt status) = 0;
+	virtual void OnAccept(const IPAddr &from, Bool status) = 0;
 	virtual void _bfme_slot34(void) = 0;
 	virtual void _bfme_slot35(void) = 0;
 	virtual void _bfme_slot36(void) = 0;
@@ -150,7 +150,7 @@ public:
 	virtual void _bfme_slot43(void) = 0;
 	virtual void _bfme_slot44(void) = 0;
 	virtual void _bfme_slot45(void) = 0;
-	virtual Int AmIHost(void) = 0;               // slot 46, +0xB8; 32-bit return
+	virtual Bool AmIHost(void) = 0;              // slot 46, +0xB8
 	virtual void _bfme_slot47(void) = 0;
 	virtual void _bfme_slot48(void) = 0;
 	virtual void _bfme_slot49(void) = 0;
@@ -159,7 +159,7 @@ public:
 	virtual void _bfme_slot52(void) = 0;
 	virtual void _bfme_slot53(void) = 0;
 	virtual void _bfme_slot54(void) = 0;
-	virtual BfmeNetAddress *_bfme_localAddress(void) = 0; // slot 55, +0xDC
+	virtual IPAddr *_bfme_localAddress(void) = 0; // slot 55, +0xDC
 
 protected:
 	UnsignedByte m_bfmeBeforeLobby[0x3D - 4];
@@ -168,25 +168,21 @@ protected:
 	LANGameInfo *m_currentGame;                      // +0x40
 };
 
-// ?OnAccept@LANAPI@@UAEXPAUBfmeNetAddress@@I@Z
-// Canonical BFME declaration uses a pointer to the address struct (PAU).
-void LANAPI::OnAccept(BfmeNetAddress *from, UnsignedInt status)
+void LANAPI::OnAccept(const IPAddr &from, Bool status)
 {
-	// AmIHost returns a 32-bit Int; retail tests its low byte here.
-	if ((UnsignedByte)AmIHost() == 0)
+	if (!AmIHost())
 		return;
 
 	Int player;
 	for (player = 0; player < 8; ++player)
 	{
-		BfmeNetAddress *slotAddress = &reinterpret_cast<
+		IPAddr *slotAddress = &reinterpret_cast<
 			BfmeLANGameInfoAddressView *>(m_currentGame)->m_slot[player].m_address;
-		if (slotAddress->m_ip == from->m_ip &&
-			slotAddress->m_port == from->m_port)
+		if (slotAddress->m_ip == from.m_ip &&
+			slotAddress->m_port == from.m_port)
 		{
-			// Retail reads only the low status byte, then repeats the accessor
-			// call in each arm.  The setter receives an immediate 1 or 0.
-			if (*((UnsignedByte *)&status))
+			// Retail repeats the accessor call in each arm.  The setter receives an immediate 1 or 0.
+			if (status)
 			{
 				Rva0068D3E0Slot *rawSlot =
 					reinterpret_cast<Rva0068D3E0Arr *>(m_currentGame)->at(player);

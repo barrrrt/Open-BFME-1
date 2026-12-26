@@ -257,13 +257,13 @@ public:
 	virtual void bfmeSlot26(void) = 0;
 	virtual void bfmeSlot27(void) = 0;
 	virtual void bfmeSlot28(void) = 0;
-	virtual void OnGameJoin(ReturnType ret, LANGameInfo *theGame, LANMessage *msg) = 0;	// slot 29
+	virtual void OnGameJoin(ReturnType ret, LANGameInfo *theGame, const LANMessage *msg) = 0;	// slot 29
 };
 
 class LANAPI : public LANAPIInterface
 {
 public:
-	virtual void OnGameJoin(ReturnType ret, LANGameInfo *theGame, LANMessage *msg);
+	virtual void OnGameJoin(ReturnType ret, LANGameInfo *theGame, const LANMessage *msg);
 
 protected:
 	UnsignedByte m_bfmeHeadA[0x10 - 0x04];
@@ -272,8 +272,8 @@ protected:
 	AsciiString m_hostName;								// +0x18
 };
 
-// ?OnGameJoin@LANAPI@@UAEXW4ReturnType@LANAPIInterface@@PAVLANGameInfo@@PAULANMessage@@@Z
-void LANAPI::OnGameJoin(ReturnType ret, LANGameInfo *theGame, LANMessage *msg)
+// ?OnGameJoin@LANAPI@@UAEXW4ReturnType@LANAPIInterface@@PAVLANGameInfo@@PBULANMessage@@@Z
+void LANAPI::OnGameJoin(ReturnType ret, LANGameInfo *theGame, const LANMessage *msg)
 {
 	if (ret == RET_OK)
 	{

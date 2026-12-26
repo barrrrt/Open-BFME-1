@@ -97,11 +97,11 @@ public:
 	UnicodeString m_login;				// +0x04
 	UnicodeString m_host;				// +0x08
 	UnsignedInt m_lastHeard;			// +0x0C
-	class LANPlayer *m_next;			// +0x10
+	struct LANPlayer *m_next;			// +0x10
 	BfmeNetAddress m_address;			// +0x14
 };
 
-class LANPlayer : public LANPlayerFields
+struct LANPlayer : public LANPlayerFields
 {
 };
 

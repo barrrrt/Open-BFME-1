@@ -29,19 +29,34 @@ names give the address.
 0x00688AB0 was written as a free `__stdcall` function. It is a virtual member that
 ignores `this`, which the bytes cannot show and the table does.
 
-## Open: signatures
+## Signatures
 
-The other slots use the names the ledger already had. The oracle contradicts
-fifteen of them. They resolve, so the table is right, but the spellings are not
-retail's: a peer address is `const IPAddr &` there, not `BfmeNetAddress *` or
-`UnsignedInt`. These are exact and not yet applied, because every caller spells the
-old ones:
+The oracle confirms each of these exactly and contradicted or could not confirm the
+spelling the ledger had. A peer address is `const IPAddr &`, not
+`BfmeNetAddress *` or `UnsignedInt`, and LANPlayer is a struct.
 
-- `?RequestGameJoinDirectConnect@LANAPI@@UAEXABUIPAddr@@@Z` 0x00685E90
-- `?OnAccept@LANAPI@@UAEXABUIPAddr@@_N@Z` 0x006889B0
-- `?OnHasMap@LANAPI@@UAEXABUIPAddr@@_N@Z` 0x00688CD0
-- `?OnGameOptions@LANAPI@@UAEXABUIPAddr@@HVAsciiString@@@Z` 0x00689F00
-- `?OnNameChange@LANAPI@@UAEXABUIPAddr@@VUnicodeString@@@Z` 0x00689B70
-- `?OnInActive@LANAPI@@UAEXABUIPAddr@@@Z` 0x00688B40
-- `?AmIHost@LANAPI@@UAE_NXZ` 0x006852E0
-- `?LookupPlayer@LANAPI@@UAEPAULANPlayer@@ABUIPAddr@@@Z` 0x00685240, which also makes LANPlayer a struct
+| body | name |
+|---|---|
+| 0x00685240 | `?LookupPlayer@LANAPI@@UAEPAULANPlayer@@ABUIPAddr@@@Z` |
+| 0x00685290 | `?removePlayer@LANAPI@@IAEXPAULANPlayer@@@Z` |
+| 0x006852E0 | `?AmIHost@LANAPI@@UAE_NXZ` |
+| 0x00685E90 | `?RequestGameJoinDirectConnect@LANAPI@@UAEXABUIPAddr@@@Z` |
+| 0x00686850 | `?RequestGameOptions@LANAPI@@UAEXVAsciiString@@_NABUIPAddr@@@Z` |
+| 0x00686FD0 | `?addPlayer@LANAPI@@IAEXPAULANPlayer@@@Z` |
+| 0x00688770 | `?RequestGameJoin@LANAPI@@UAEXPAVLANGameInfo@@ABUIPAddr@@@Z` |
+| 0x006889B0 | `?OnAccept@LANAPI@@UAEXABUIPAddr@@_N@Z` |
+| 0x00688B40 | `?OnInActive@LANAPI@@UAEXABUIPAddr@@@Z` |
+| 0x00688CD0 | `?OnHasMap@LANAPI@@UAEXABUIPAddr@@_N@Z` |
+| 0x006894B0 | `?OnGameJoin@LANAPI@@UAEXW4ReturnType@LANAPIInterface@@PAVLANGameInfo@@PBULANMessage@@@Z` |
+| 0x00689A40 | `?OnPlayerList@LANAPI@@UAEXPAULANPlayer@@@Z` |
+| 0x00689B70 | `?OnNameChange@LANAPI@@UAEXABUIPAddr@@VUnicodeString@@@Z` |
+| 0x00689BD0 | `?OnChat@LANAPI@@UAEXVUnicodeString@@ABUIPAddr@@0W4ChatType@LANAPIInterface@@@Z` |
+| 0x00689F00 | `?OnGameOptions@LANAPI@@UAEXABUIPAddr@@HVAsciiString@@@Z` |
+| 0x0068DE20 | `?getUser@LANGameSlot@@QAEPAULANPlayer@@XZ` |
+
+AmIHost was typed Int because the body sets all of eax. A Bool function returning one
+`&&` expression does that too, and is byte-exact.
+
+Still contradicted, with no confirmed replacement: RequestGameStart,
+isLoopbackAddress, _bfme_requestSerializedGameInfo, _bfme_onSerializedGameInfo_00689170
+and sendMessage.

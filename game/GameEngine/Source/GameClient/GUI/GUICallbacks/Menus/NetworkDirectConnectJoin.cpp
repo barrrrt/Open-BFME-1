@@ -97,7 +97,7 @@ public:
 	BFME_SLOT(00) BFME_SLOT(01) BFME_SLOT(02) BFME_SLOT(03)
 	BFME_SLOT(04) BFME_SLOT(05) BFME_SLOT(06) BFME_SLOT(07)
 	BFME_SLOT(08) BFME_SLOT(09) BFME_SLOT(10) BFME_SLOT(11)
-	virtual void requestGameJoinDirectConnectAddress(const BfmeNetAddress &address);
+	virtual void RequestGameJoinDirectConnect(const BfmeNetAddress &address);
 	BFME_SLOT(13) BFME_SLOT(14) BFME_SLOT(15) BFME_SLOT(16)
 	BFME_SLOT(17) BFME_SLOT(18) BFME_SLOT(19) BFME_SLOT(20)
 	BFME_SLOT(21) BFME_SLOT(22) BFME_SLOT(23)
@@ -162,5 +162,5 @@ void JoinDirectConnectGame()
 		name.removeLastChar();
 	TheLAN->RequestSetName(name);
 
-	TheLAN->requestGameJoinDirectConnectAddress(BfmeNetAddress(ipaddress, 0x1f98));
+	TheLAN->RequestGameJoinDirectConnect(BfmeNetAddress(ipaddress, 0x1f98));
 }

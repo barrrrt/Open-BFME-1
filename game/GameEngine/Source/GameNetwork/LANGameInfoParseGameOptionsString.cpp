@@ -118,7 +118,7 @@ private:
     unsigned char m_tail[0x58 - 0x44];
 };
 
-class LANPlayer
+struct LANPlayer
 {
 public:
     UnicodeString m_name;                // this+0x00

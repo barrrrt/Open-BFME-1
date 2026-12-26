@@ -14,13 +14,9 @@
 // requestGameJoinDirectConnectAddress (0x00685E90, slot 12) into the message
 // it sends.
 //
-// The pair has two names and both are frozen: the ledger rows for
-// lookupPlayerByAddress and requestGameJoinDirectConnectAddress mangle
-// BfmeNetAddress into their parameter lists, the row for
-// _bfme_requestSerializedGameInfo mangles TransportAddress into its own, and
-// Transport::init (0x00684200, already matched) takes a const TransportAddress *.
-// They are the same eight bytes; renaming either would rename a matched row, so
-// both stay and this comment is the reconciliation.
+// The pair has two names here. Retail's thunk table spells it IPAddr in LANAPI's
+// signatures; the rows for _bfme_requestSerializedGameInfo and Transport::init
+// (0x00684200) mangle TransportAddress. They are the same eight bytes.
 
 #include "../../Include/Common/ScalarTypes.h"
 #include "string_base.h"
@@ -61,9 +57,9 @@ enum
 
 // The pair vtable slot 55 hands back. See the note at the top for why the same
 // eight bytes carry two names.
-struct BfmeNetAddress
+struct IPAddr
 {
-	Bool operator==(const BfmeNetAddress &that) const
+	Bool operator==(const IPAddr &that) const
 	{
 		return m_ip == that.m_ip && m_port == that.m_port;
 	}
@@ -165,17 +161,17 @@ struct LANMessage
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameNetwork/LANPlayer.h
-class LANPlayer
+struct LANPlayer
 {
 public:
 	unsigned char m_bfmeHead[0x10];
 	LANPlayer *m_next;					// +0x10
-	BfmeNetAddress m_address;				// +0x14
+	IPAddr m_address;				// +0x14
 };
 
 struct BfmeLANSlot
 {
-	BfmeNetAddress m_address;
+	IPAddr m_address;
 	unsigned char m_bfmeRest[0x68 - 8];
 };
 
@@ -189,16 +185,7 @@ class LANGameInfo
 public:
 	unsigned char m_bfmeHead[0x88];
 
-	union
-	{
-		struct
-		{
-			UnsignedInt m_hostIP;			// +0x88
-			UnsignedShort m_hostPort;		// +0x8C
-		};
-
-		BfmeLANSlot m_slot[LAN_MAX_SLOTS];		// +0x88
-	};
+	BfmeLANSlot m_slot[LAN_MAX_SLOTS];		// +0x88
 };
 
 void __cdecl fillCurrentLANGameInfo(char *buffer, UnsignedInt size);
@@ -219,7 +206,7 @@ public:
 	virtual void _bfme_slot09(void) = 0;
 	virtual void _bfme_slot10(void) = 0;
 	virtual void _bfme_slot11(void) = 0;
-	virtual void requestGameJoinDirectConnectAddress(BfmeNetAddress *address);	// slot 12
+	virtual void RequestGameJoinDirectConnect(const IPAddr &address);	// slot 12
 	virtual void _bfme_slot13(void) = 0;
 	virtual void _bfme_slot14(void) = 0;
 	virtual void _bfme_slot15(void) = 0;
@@ -246,7 +233,7 @@ public:
 	virtual void _bfme_slot36(void) = 0;
 	virtual void _bfme_slot37(void) = 0;
 	virtual void _bfme_slot38(void) = 0;
-	virtual void _bfme_onSerializedGameInfo(BfmeNetAddress *from, Int playerSlot,
+	virtual void _bfme_onSerializedGameInfo(IPAddr *from, Int playerSlot,
 		char *buffer, UnsignedInt size) = 0;					// slot 39, vtable+0x9C
 	virtual void _bfme_slot40(void) = 0;
 	virtual void _bfme_slot41(void) = 0;
@@ -254,7 +241,7 @@ public:
 	virtual void _bfme_slot43(void) = 0;
 	virtual void _bfme_slot44(void) = 0;
 	virtual void _bfme_slot45(void) = 0;
-	virtual Int AmIHost(void);						// slot 46, and it really does return 32 bits
+	virtual Bool AmIHost(void);						// slot 46
 	virtual void _bfme_slot47(void) = 0;
 	virtual void _bfme_slot48(void) = 0;
 	virtual void fillInLANMessage(LANMessage *msg) = 0;			// slot 49, vtable+0xC4
@@ -262,8 +249,8 @@ public:
 	virtual Bool isLoopbackAddress(void);					// slot 51
 	virtual void _bfme_slot52(void) = 0;
 	virtual void _bfme_slot53(void) = 0;
-	virtual LANPlayer *lookupPlayerByAddress(BfmeNetAddress *address);	// slot 54
-	virtual BfmeNetAddress *_bfme_localAddress(void) = 0;			// slot 55, vtable+0xDC
+	virtual LANPlayer *LookupPlayer(const IPAddr &address);	// slot 54
+	virtual IPAddr *_bfme_localAddress(void) = 0;			// slot 55, vtable+0xDC
 
 protected:
 	void sendMessage(LANMessage *msg, UnsignedInt address);			// ILT 0x0002B599
@@ -279,7 +266,7 @@ protected:
 	Int m_pendingAction;				// +0x24
 	UnsignedInt m_expiration;			// +0x28
 	UnsignedInt m_actionTimeout;			// +0x2C
-	BfmeNetAddress m_directConnectRemoteAddress;	// +0x30
+	IPAddr m_directConnectRemoteAddress;	// +0x30
 	UnsignedInt m_lastResendTime;			// +0x38
 	Bool m_isInLANMenu;				// +0x3C
 	Bool m_inLobby;					// +0x3D
@@ -313,7 +300,7 @@ void LANAPI::init(void)
 	m_inLobby = true;
 	m_isInLANMenu = true;
 	m_currentGame = 0;
-	BfmeNetAddress noAddress = { 0, 0 };
+	IPAddr noAddress = { 0, 0 };
 	m_directConnectRemoteAddress = noAddress;
 
 	UnsignedInt bufferSize = USER_NAME_BUFFER;
@@ -329,8 +316,7 @@ void LANAPI::init(void)
 	m_hostName = computerName;
 }
 
-// ?requestGameJoinDirectConnectAddress@LANAPI@@UAEXPAUBfmeNetAddress@@@Z
-void LANAPI::requestGameJoinDirectConnectAddress(BfmeNetAddress *address)
+void LANAPI::RequestGameJoinDirectConnect(const IPAddr &address)
 {
 	if (m_pendingAction != ACT_NONE)
 	{
@@ -338,13 +324,13 @@ void LANAPI::requestGameJoinDirectConnectAddress(BfmeNetAddress *address)
 		return;
 	}
 
-	if (address->m_ip == 0 && address->m_port == 0)
+	if (address.m_ip == 0 && address.m_port == 0)
 	{
 		OnGameJoin(RET_GAME_GONE, 0, 0);
 		return;
 	}
 
-	m_directConnectRemoteAddress = *address;
+	m_directConnectRemoteAddress = address;
 
 	LANMessage msg;
 	msg.m_type = LANMSG_REQUEST_GAME_INFO;
@@ -354,7 +340,7 @@ void LANAPI::requestGameJoinDirectConnectAddress(BfmeNetAddress *address)
 	wcsncpy(msg.m_joinRequest.m_playerName, m_name.str(), LAN_PLAYER_NAME_LENGTH);
 	msg.m_joinRequest.m_playerName[LAN_PLAYER_NAME_LENGTH] = 0;
 
-	sendMessage(&msg, (UnsignedInt)address);
+	sendMessage(&msg, (UnsignedInt)&address);
 
 	m_pendingAction = ACT_JOINDIRECTCONNECT;
 	m_expiration = timeGetTime() + m_actionTimeout;
@@ -382,8 +368,8 @@ void LANAPI::_bfme_requestSerializedGameInfo(Bool unused, TransportAddress *dest
 	Int playerSlot;
 	for (playerSlot = 0; playerSlot < LAN_MAX_SLOTS; ++playerSlot)
 	{
-		BfmeNetAddress *slotAddress = &m_currentGame->m_slot[playerSlot].m_address;
-		BfmeNetAddress *localAddress = _bfme_localAddress();
+		IPAddr *slotAddress = &m_currentGame->m_slot[playerSlot].m_address;
+		IPAddr *localAddress = _bfme_localAddress();
 		if (slotAddress->m_ip == localAddress->m_ip &&
 			slotAddress->m_port == localAddress->m_port)
 		{
@@ -394,23 +380,11 @@ void LANAPI::_bfme_requestSerializedGameInfo(Bool unused, TransportAddress *dest
 	}
 }
 
-// ?AmIHost@LANAPI@@UAEHXZ
-//
-// Zero Hour returns Bool here, and BFME's Bool is bool -- ?RequestLobbyLeave@LANAPI@@UAEX_N@Z
-// is a matched row taking one. This body is not: it sets the whole of eax
-// (b8 01 00 00 00 / 33 c0) where a bool return gives mov al,1 / xor al,al, so
-// the declared type is 32 bits wide. Hence the H in the symbol, not _N.
-Int LANAPI::AmIHost(void)
+// A single && expression: as `return 1; return 0;` a Bool result gives mov al.
+Bool LANAPI::AmIHost(void)
 {
 	LANGameInfo *game = m_currentGame;
-	if (game != 0)
-	{
-		BfmeNetAddress *me = _bfme_localAddress();
-		if (game->m_hostIP == me->m_ip && game->m_hostPort == me->m_port)
-			return 1;
-	}
-
-	return 0;
+	return game != 0 && game->m_slot[0].m_address == *_bfme_localAddress();
 }
 
 // ?isLoopbackAddress@LANAPI@@UAE_NXZ
@@ -421,17 +395,13 @@ Bool LANAPI::isLoopbackAddress(void)
 	return _bfme_localAddress()->m_ip == 0x7F000001u;
 }
 
-// ?lookupPlayerByAddress@LANAPI@@UAEPAVLANPlayer@@PAUBfmeNetAddress@@@Z
-//
 // The slot-54 thunk at 0x0041B9DC targets this body. A zero requested port is
-// an IP-only match. The METHOD name stays descriptive: this slot sits at the
-// end of BFME's vtable and takes an address pair, not Zero Hour's
-// LookupPlayer(UnsignedInt) slot, so no retail name is claimed for it.
-LANPlayer *LANAPI::lookupPlayerByAddress(BfmeNetAddress *address)
+// an IP-only match.
+LANPlayer *LANAPI::LookupPlayer(const IPAddr &address)
 {
 	LANPlayer *player = m_lobbyPlayers;
-	while (player && !(player->m_address == *address
-		|| (address->m_port == 0 && address->m_ip == player->m_address.m_ip)))
+	while (player && !(player->m_address == address
+		|| (address.m_port == 0 && address.m_ip == player->m_address.m_ip)))
 	{
 		player = player->m_next;
 	}

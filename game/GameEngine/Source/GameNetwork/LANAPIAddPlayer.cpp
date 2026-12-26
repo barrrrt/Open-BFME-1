@@ -50,7 +50,7 @@ class UnicodeString : public StringBase<WideChar>
 {
 };
 
-class LANPlayer
+struct LANPlayer
 {
 public:
 	const UnicodeString &getName() const { return m_name; }

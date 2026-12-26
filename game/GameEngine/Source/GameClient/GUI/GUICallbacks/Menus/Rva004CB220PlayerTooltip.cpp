@@ -50,7 +50,7 @@ public:
 	Rva0068D3E0Slot *at() { return ((Rva0068D3E0AtThunk)&j_000234d4)(this); }
 };
 
-class LANPlayer
+struct LANPlayer
 {
 public:
 	const UnicodeString &getName() const { return m_name; }

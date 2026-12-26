@@ -1,4 +1,4 @@
-// ?OnHasMap@LANAPI@@UAEXPAUBfmeNetAddress@@_N@Z
+// ?OnHasMap@LANAPI@@UAEXABUIPAddr@@_N@Z
 // cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc
 
 #include "../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
@@ -29,7 +29,7 @@ inline UnicodeString::~UnicodeString(void)
 
 
 
-struct BfmeNetAddress
+struct IPAddr
 {
 	UnsignedInt m_ip;
 	UnsignedShort m_port;
@@ -37,8 +37,8 @@ struct BfmeNetAddress
 
 struct BfmeLANSlot
 {
-	BfmeNetAddress m_address;
-	unsigned char m_rest[0x68 - sizeof(BfmeNetAddress)];
+	IPAddr m_address;
+	unsigned char m_rest[0x68 - sizeof(IPAddr)];
 };
 
 struct BfmeLANGameInfoSlots
@@ -137,8 +137,8 @@ public:
 	virtual void bfmeSlot31(void) = 0;
 	virtual void bfmeSlot32(void) = 0;
 	virtual void bfmeSlot33(void) = 0;
-	virtual void OnHasMap(BfmeNetAddress *sender, Bool status);
-	virtual void OnChat(UnicodeString player, BfmeNetAddress *address,
+	virtual void OnHasMap(const IPAddr &sender, Bool status);
+	virtual void OnChat(UnicodeString player, const IPAddr &address,
 		UnicodeString message, Int chatType) = 0;
 	virtual void bfmeSlot36(void) = 0;
 	virtual void OnGameStartTimer(Int seconds) = 0;
@@ -150,7 +150,7 @@ public:
 	virtual void bfmeSlot43(void) = 0;
 	virtual void bfmeSlot44(void) = 0;
 	virtual void bfmeSlot45(void) = 0;
-	virtual Int AmIHost(void) = 0;
+	virtual Bool AmIHost(void) = 0;
 	virtual void bfmeSlot47(void) = 0;
 	virtual void bfmeSlot48(void) = 0;
 	virtual void bfmeSlot49(void) = 0;
@@ -159,7 +159,7 @@ public:
 	virtual void bfmeSlot52(void) = 0;
 	virtual void bfmeSlot53(void) = 0;
 	virtual void bfmeSlot54(void) = 0;
-	virtual BfmeNetAddress *_bfme_localAddress(void) = 0;
+	virtual IPAddr *_bfme_localAddress(void) = 0;
 
 	unsigned char m_beforeLobby[0x3D - 4];
 	Bool m_inLobby;
@@ -196,19 +196,19 @@ inline const char *Rva00688CD0AsciiText(const AsciiString &text)
 		: "";
 }
 
-void LANAPI::OnHasMap(BfmeNetAddress *sender, Bool status)
+void LANAPI::OnHasMap(const IPAddr &sender, Bool status)
 {
-	if ((unsigned char)AmIHost() == 0)
+	if (!AmIHost())
 		return;
 
-	UnsignedInt senderIP = sender->m_ip;
+	UnsignedInt senderIP = sender.m_ip;
 	BfmeLANGameInfoSlots *gameSlots =
 		(BfmeLANGameInfoSlots *)m_currentGame;
 	Int i;
 	for (i = 0; i < 8; ++i)
 	{
-		BfmeNetAddress *slot = &gameSlots->m_slot[i].m_address;
-		if (slot->m_ip == senderIP && slot->m_port == sender->m_port)
+		IPAddr *slot = &gameSlots->m_slot[i].m_address;
+		if (slot->m_ip == senderIP && slot->m_port == sender.m_port)
 		{
 			((GameSlot *)((Rva0068D3E0Arr *)m_currentGame)->at(i))
 				->setMapAvailability(status);
@@ -253,7 +253,7 @@ void LANAPI::OnHasMap(BfmeNetAddress *sender, Bool status)
 							->getName()),
 					Rva00688CD0WideText(mapDisplayName));
 			}
-			OnChat(UnicodeString(L"SYSTEM"), _bfme_localAddress(), text, 2);
+			OnChat(UnicodeString(L"SYSTEM"), *_bfme_localAddress(), text, 2);
 		}
 
 		if (reinterpret_cast<BfmeObj935C * &>(g_rva012F4998LanLobby) != 0)

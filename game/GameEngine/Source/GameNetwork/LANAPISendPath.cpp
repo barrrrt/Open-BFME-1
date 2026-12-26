@@ -165,7 +165,7 @@ public:
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameNetwork/LANPlayer.h
-class LANPlayer
+struct LANPlayer
 {
 public:
 	UnsignedByte m_bfmeHead[0x10];

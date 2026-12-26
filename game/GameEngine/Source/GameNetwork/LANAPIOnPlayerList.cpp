@@ -26,7 +26,7 @@ extern void GadgetListBoxSetSelected(GameWindow *listbox, Int selectIndex);
 extern Int GadgetListBoxGetTopVisibleEntry(GameWindow *listbox);
 extern void GadgetListBoxSetTopVisibleEntry(GameWindow *listbox, Int newPos);
 
-class LANPlayer
+struct LANPlayer
 {
 public:
     UnicodeString m_name;      // +0x00
@@ -56,7 +56,6 @@ protected:
 // This TU models only the callback's verified instance prefix.
 typedef char LanApiSizeCheck[(sizeof(LANAPI) == 0x64) ? 1 : -1];
 
-// ?OnPlayerList@LANAPI@@UAEXPAVLANPlayer@@@Z
 void LANAPI::OnPlayerList(LANPlayer *playerList)
 {
     if (m_inLobby)

@@ -82,7 +82,7 @@ public:
 	void concat(WideChar c) { StringBase<WideChar>::concat(&c, 1); }
 };
 
-struct BfmeNetAddress
+struct IPAddr
 {
 	UnsignedInt m_ip;
 	UnsignedShort m_port;
@@ -191,7 +191,7 @@ public:
 	virtual void _bfme_slot32(void) = 0;
 	virtual void _bfme_slot33(void) = 0;
 	virtual void _bfme_slot34(void) = 0;
-	virtual void OnChat(UnicodeString player, BfmeNetAddress *address,
+	virtual void OnChat(UnicodeString player, const IPAddr &address,
 		UnicodeString message, ChatType format);	// slot 35, vtable+0x8C
 	virtual void _bfme_slot36(void) = 0;
 	virtual void _bfme_slot37(void) = 0;
@@ -212,7 +212,7 @@ public:
 	virtual void _bfme_slot52(void) = 0;
 	virtual void _bfme_slot53(void) = 0;
 	virtual void _bfme_slot54(void) = 0;
-	virtual BfmeNetAddress *getLocalAddress(void) = 0;	// slot 55, vtable+0xDC
+	virtual IPAddr *getLocalAddress(void) = 0;	// slot 55, vtable+0xDC
 
 protected:
 	UnsignedByte m_bfmeHeadA[0x40 - 4];
@@ -221,8 +221,7 @@ protected:
 	GameWindow *m_chatWindow;				// +0x5c
 };
 
-// ?OnChat@LANAPI@@UAEXVUnicodeString@@PAUBfmeNetAddress@@0W4ChatType@LANAPIInterface@@@Z
-void LANAPI::OnChat(UnicodeString player, BfmeNetAddress *address,
+void LANAPI::OnChat(UnicodeString player, const IPAddr &address,
 	UnicodeString message, ChatType format)
 {
 	if (m_chatWindow == 0)
@@ -243,8 +242,8 @@ void LANAPI::OnChat(UnicodeString player, BfmeNetAddress *address,
 			unicodeChat = player;
 			unicodeChat.concat(L' ');
 			unicodeChat.concat(message);
-			BfmeNetAddress *local = getLocalAddress();
-			if (address->m_ip == local->m_ip && address->m_port == local->m_port)
+			IPAddr *local = getLocalAddress();
+			if (address.m_ip == local->m_ip && address.m_port == local->m_port)
 				index = GadgetListBoxAddEntryText(m_chatWindow, unicodeChat, chatLocalActionColor, -1, -1, true);
 			else
 				index = GadgetListBoxAddEntryText(m_chatWindow, unicodeChat, chatActionColor, -1, -1, true);
@@ -275,8 +274,8 @@ void LANAPI::OnChat(UnicodeString player, BfmeNetAddress *address,
 			unicodeChat.concat(player);
 			unicodeChat.concat(L"] ");
 			unicodeChat.concat(message);
-			BfmeNetAddress *local = getLocalAddress();
-			if (address->m_ip == local->m_ip && address->m_port == local->m_port)
+			IPAddr *local = getLocalAddress();
+			if (address.m_ip == local->m_ip && address.m_port == local->m_port)
 				index = GadgetListBoxAddEntryText(m_chatWindow, unicodeChat, chatColor, -1, -1, true);
 			else
 				index = GadgetListBoxAddEntryText(m_chatWindow, unicodeChat, chatColor, -1, -1, true);

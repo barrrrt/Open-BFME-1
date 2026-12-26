@@ -54,7 +54,7 @@ public:
 
 	virtual void init();
 	virtual void reset();
-	virtual void update();
+	virtual void update() {}
 
 private:
 	enum { SOCKET_COUNT = 45007 };

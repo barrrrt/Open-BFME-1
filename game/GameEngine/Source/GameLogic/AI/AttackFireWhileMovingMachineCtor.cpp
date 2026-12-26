@@ -116,12 +116,12 @@ public:
 	AttackFireWhileMovingMachine( Object *owner, AIAttackState *attack,
 		AsciiString name );
 
-	// Retail's ??1AttackFireWhileMovingMachine@@UAE@XZ is the 11-byte
-	// complete-object body (vftable store + tail call), reproduced in
-	// AttackStateMachineDeletingDestructors.cpp. Left implicit this TU emits a
-	// 5-byte `jmp ??1StateMachine` COMDAT of the same name that is not retail's;
-	// a user-declared empty body emits retail's shape.
-	virtual ~AttackFireWhileMovingMachine() {}
+protected:
+	// Retail's ??1AttackFireWhileMovingMachine@@MAE@XZ is the 11-byte protected
+	// complete-object body (vftable store + tail call), defined in
+	// Common/VptrTailJumpDestructors.cpp. Declaration only here: a body in
+	// this TU would emit a competing COMDAT.
+	virtual ~AttackFireWhileMovingMachine();
 };
 
 // ??0AttackFireWhileMovingMachine@@QAE@PAVObject@@PAVAIAttackState@@VAsciiString@@@Z

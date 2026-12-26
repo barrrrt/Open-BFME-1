@@ -264,7 +264,18 @@ protected:
 AttackHordeStateMachine::~AttackHordeStateMachine()
 {
 }
-BFME_VPTR_TAIL_JUMP_DTOR( Rva0016ABF0TailDtor, StateMachine )
+// 0x0016ABF0 is AttackFireWhileMovingMachine's protected destructor: it installs
+// vftable 0x010972A0, the one its constructor (0x00181670) installs, and is
+// reached via ILT 0x0002F8AB from the matched ??_GAttackFireWhileMovingMachine
+// (0x0016E600).
+class AttackFireWhileMovingMachine : public StateMachine
+{
+protected:
+	virtual ~AttackFireWhileMovingMachine();
+};
+AttackFireWhileMovingMachine::~AttackFireWhileMovingMachine()
+{
+}
 // 0x0016AC40 is AttackContesterStateMachine's protected destructor: it installs
 // vftable 0x01097310, the one its constructor (0x00171B40) installs, whose name
 // getter 0x0016AC50 returns "AttackContesterStateMachine"; the matched

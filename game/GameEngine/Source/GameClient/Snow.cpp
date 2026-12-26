@@ -63,7 +63,19 @@ private: \
 public:
 #include "Common/INI.h"
 #include "Common/INIException.h"	// This must go first in EVERY cpp file int the Game
+
+// The weather parser calls the out-of-line assignment at 0x0045A9D0.
+// Give WeatherSetting that declaration beside its pool members so the
+// compiler does not generate another assignment from the shim layout.
+#pragma push_macro("MEMORY_POOL_GLUE_WITH_USERLOOKUP_CREATE")
+#undef MEMORY_POOL_GLUE_WITH_USERLOOKUP_CREATE
+#define MEMORY_POOL_GLUE_WITH_USERLOOKUP_CREATE(ARGCLASS, ARGPOOLNAME) \
+    MEMORY_POOL_GLUE(ARGCLASS, ARGPOOLNAME) \
+public: \
+    ARGCLASS &operator=(const ARGCLASS &);
 #include "GameClient/Snow.h"
+#pragma pop_macro("MEMORY_POOL_GLUE_WITH_USERLOOKUP_CREATE")
+
 #include "GameClient/view.h"
 
 #ifdef _INTERNAL

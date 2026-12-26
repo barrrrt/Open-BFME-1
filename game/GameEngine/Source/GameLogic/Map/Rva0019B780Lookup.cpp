@@ -11,7 +11,15 @@ public:
 private:
  void *m_data;
 };
-struct BfmePairEL { BfmeWordEL first, second; };
+// Same shape as PlayerListRva000E0640.cpp: keep BfmePairEL forward-declared
+// for Rva00194810's mangling, and receive the returned pair through a local
+// view so ??1BfmePairEL@@QAE@XZ is not emitted as a colliding COMDAT.
+struct BfmePairEL;
+struct BfmePairEL_LocalView
+{
+	BfmeWordEL first, second;
+};
+typedef BfmePairEL_LocalView (__cdecl *BfmeSplitFn)(const BfmeWordEL &name);
 struct Rva00198280Value;
 struct Rva00198280KeyOfValue;
 class Rva0019C520Member;
@@ -60,7 +68,7 @@ int Rva0019C520Member::lookup( AsciiString *name, int extra )
 	input = name;
 	Rva0019B780Node *found;
 	{
-		found = reinterpret_cast<Rva0019B780Node *>(reinterpret_cast<const _STL::_Rb_tree<_STL::pair<AsciiString, AsciiString>, Rva00198280Value, Rva00198280KeyOfValue, _STL::less<_STL::pair<AsciiString, AsciiString> >, _STL::allocator<Rva00198280Value> > *>(&m_tree)->_M_find<_STL::pair<AsciiString, AsciiString> >(*reinterpret_cast<const _STL::pair<AsciiString, AsciiString> *>(&Rva00194810(*reinterpret_cast<const BfmeWordEL *>(input)))));
+		found = reinterpret_cast<Rva0019B780Node *>(reinterpret_cast<const _STL::_Rb_tree<_STL::pair<AsciiString, AsciiString>, Rva00198280Value, Rva00198280KeyOfValue, _STL::less<_STL::pair<AsciiString, AsciiString> >, _STL::allocator<Rva00198280Value> > *>(&m_tree)->_M_find<_STL::pair<AsciiString, AsciiString> >(*reinterpret_cast<const _STL::pair<AsciiString, AsciiString> *>(&((BfmeSplitFn)Rva00194810)(*reinterpret_cast<const BfmeWordEL *>(input)))));
 	}
 	if (found == *(Rva0019B780Node **)&m_tree)
 		return 0;

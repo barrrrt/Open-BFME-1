@@ -27,16 +27,22 @@ private:
 	void *m_data;
 };
 
-struct BfmePairEL
+// Same shape as PlayerListRva000E0640.cpp: keep BfmePairEL forward-declared
+// for Rva00194810's mangling, and receive the returned pair through a local
+// view so ??1BfmePairEL@@QAE@XZ is not emitted as a colliding COMDAT.
+struct BfmePairEL;
+
+struct BfmePairEL_LocalView
 {
 	BfmeWordEL first;
 	BfmeWordEL second;
 };
 
 BfmePairEL __cdecl Rva00194810( const BfmeWordEL &name );
+typedef BfmePairEL_LocalView (__cdecl *BfmeSplitFn)( const BfmeWordEL &name );
 
 static __forceinline void assignPair(AsciiString &localName,
-	AsciiString &ownerName, const BfmePairEL &split)
+	AsciiString &ownerName, const BfmePairEL_LocalView &split)
 {
 	localName = *reinterpret_cast<const AsciiString *>( &split.first );
 	ownerName = *reinterpret_cast<const AsciiString *>( &split.second );
@@ -57,7 +63,7 @@ TeamPrototype *TeamFactory::findTeamPrototype( const AsciiString &name )
 {
 	AsciiString localName;
 	AsciiString ownerName;
-	assignPair(localName, ownerName, Rva00194810(
+	assignPair(localName, ownerName, ((BfmeSplitFn)Rva00194810)(
 		*reinterpret_cast<const BfmeWordEL *>( &name ) ));
 	return findTeamPrototype( localName, ownerName );
 }

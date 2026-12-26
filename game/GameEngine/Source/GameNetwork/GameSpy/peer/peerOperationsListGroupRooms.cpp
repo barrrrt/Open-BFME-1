@@ -91,14 +91,12 @@ void piGetPlayerInfoCallbackA(void *chat, int success, const char *nick,
 	const char *user, const char *address, void *param);
 void chatGetBasicUserInfoA(void *chat, const char *nick, void *callback,
 	void *param, int blocking);
-/* peerOperations.c defines the no-A providers (0085FCD0 and 00860020), but
-   retail's operation constructors hand Chat the A-variants: 0x00C5FCD0 here
-   (dir32-recorded _piChangeNickCallbackA) and 0x00C60020 below. */
-void piChangeNickCallbackA(void *chat, int success, const char *oldNick,
+/* The operation constructors pass the two peerOperations.c callbacks directly. */
+void piChangeNickCallback(void *chat, int success, const char *oldNick,
  const char *newNick, void *param);
 void chatChangeNickA(void *chat, const char *newNick, void *callback,
 	void *param, int blocking);
-void piAuthenticateCDKeyCallbackA(void *chat, int result, const char *message,
+void piAuthenticateCDKeyCallback(void *chat, int result, const char *message,
  void *param);
 void chatAuthenticateCDKeyA(void *chat, const char *cdkey, void *callback,
 	void *param, int blocking);
@@ -176,10 +174,6 @@ void piMangleStagingRoom(char *room, const char *title,
 char *goastrdup(const char *text);
 extern const char *(__cdecl *GOAGetUniqueID)(void);
 void MD5Digest(const unsigned char *text, unsigned int length, char *digest);
-/* Chat disconnected/private-message callbacks: piNewConnectOperation's DIR32
-   references are the retail piChat slots 0x00C6B2D0 and 0x00C6B360
-   (dir32-recorded _piChatDisconnectedA/_piChatPrivateMessageA), not the
-   matched C providers at 0086B2D0/0086B360 which stay owned by their TUs. */
 struct Rva0086B2D0Connection;
 void piChatDisconnectedA(void *chat, const char *reason,
  struct Rva0086B2D0Connection *connection);
@@ -595,7 +589,7 @@ PEERBool piNewChangeNickOperation(PEER peer, const char *newNick,
 		return 0;
 
 	chatChangeNickA(connection->chat, newNick,
-		piChangeNickCallbackA, operation, 0);
+		piChangeNickCallback, operation, 0);
 	return 1;
 }
 
@@ -609,7 +603,7 @@ PEERBool piNewAuthenticateCDKeyOperation(PEER peer, const char *cdkey,
 		return 0;
 
 	chatAuthenticateCDKeyA(connection->chat, cdkey,
-		piAuthenticateCDKeyCallbackA, operation, 0);
+		piAuthenticateCDKeyCallback, operation, 0);
 	return 1;
 }
 

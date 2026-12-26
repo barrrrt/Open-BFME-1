@@ -205,7 +205,7 @@ extern "C" {
 
 // Retail 0x0086B360. The private helpers remain in this TU so MSVC can
 // reproduce their witnessed register conventions without assembly adapters.
-extern "C" void __declspec(noinline) __cdecl Rva0086B360Dispatch(
+extern "C" void __declspec(noinline) __cdecl piChatPrivateMessageA(
 	void *chat, const char *nick, const char *message, int mode, PEER peer)
 {
 	piPlayer *player;

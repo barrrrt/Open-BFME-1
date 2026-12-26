@@ -14252,9 +14252,7 @@ _luaT_eventname,0x01140A60
 _lua_setcallhook,0x00D96270
 _lua_setlinehook,0x00D96280
 _numServerMessageTypes,0x012C8AE0
-_piAuthenticateCDKeyCallbackA,0x00C60020
 _piBroadcastKeyChangedA,0x00C6B950
-_piChangeNickCallbackA,0x00C5FCD0
 _piChannelKickedA,0x00C6B570
 _piChannelMessageA,0x00C6B430
 _piChannelModeChangedA,0x00C6B9D0

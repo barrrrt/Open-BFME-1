@@ -49,12 +49,16 @@ Rva01309848MoviePath g_Va01309848[3];
 #define g_Va01309BD7 (g_Va01309848[2].m_label)
 class Gen_00C70BC0Target;
 extern Gen_00C70BC0Target TheBfmeObject_00C70BC0;
-extern unsigned int g_Va01308838[1024];
-extern int g_Va01308438[256];
-extern int g_Va01308038[256];
-extern int g_Va01307C38[256];
-extern int g_Va01307838[256];
-extern unsigned int g_Va01307438[256];
+
+// Video initialization fills these tables before YuvUpload007E3E60.cpp
+// converts a frame. Retail stores 1024 clamp entries and 256 entries
+// for each chroma contribution and the alpha channel.
+unsigned int g_Va01308838[1024];
+int g_Va01308438[256];
+int g_Va01308038[256];
+int g_Va01307C38[256];
+int g_Va01307838[256];
+unsigned int g_Va01307438[256];
 
 class Rva007E4A00 : public VideoPlayer
 {

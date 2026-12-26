@@ -25,7 +25,23 @@ protected:
 		name value; \
 	}
 
-PUBLIC_STATE_MACHINE_DTOR(AttackMeleeStateMachine)
+// 0x0016E5A0 is AttackMeleeStateMachine's scalar-deleting destructor: slot
+// zero of vtable 0x010971D0 (installed by its constructor 0x00180EE0) reaches
+// it through ILT 0x0003F67A; its destructor is protected (ILT oracle confirms
+// ??_G...@@MAE and ??1...@@MAE, ILT 0x0000F349).
+class AttackMeleeStateMachine : public StateMachine
+{
+	friend void forceAttackMeleeStateMachineDeletingDestructor();
+
+protected:
+	virtual ~AttackMeleeStateMachine();
+};
+
+void forceAttackMeleeStateMachineDeletingDestructor()
+{
+	AttackMeleeStateMachine value;
+}
+
 PUBLIC_STATE_MACHINE_DTOR(AttackFireWhileMovingMachine)
 PUBLIC_STATE_MACHINE_DTOR(AttackFireWhileChargingMachine)
 PUBLIC_STATE_MACHINE_DTOR(BackAwayAndCowerStateMachine)

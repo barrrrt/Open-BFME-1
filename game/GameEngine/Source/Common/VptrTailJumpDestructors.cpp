@@ -241,7 +241,18 @@ AIHarvestMachine::~AIHarvestMachine()
 {
 }
 BFME_VPTR_TAIL_JUMP_DTOR( Rva0016AB00TailDtor, StateMachine )
-BFME_VPTR_TAIL_JUMP_DTOR( Rva0016AB50TailDtor, StateMachine )
+// 0x0016AB50 is AttackMeleeStateMachine's protected destructor: it installs
+// vftable 0x010971D0, the one its constructor (0x00180EE0) installs, and is
+// reached via ILT 0x0000F349 from the matched ??_GAttackMeleeStateMachine
+// (0x0016E5A0).
+class AttackMeleeStateMachine : public StateMachine
+{
+protected:
+	virtual ~AttackMeleeStateMachine();
+};
+AttackMeleeStateMachine::~AttackMeleeStateMachine()
+{
+}
 // 0x0016ABA0 is AttackHordeStateMachine's protected destructor (ilt_oracle: MAE):
 // it installs vtable 0x01097238, the one the matched constructor (0x001812B0)
 // installs, and slot 2 of that table returns the class name.

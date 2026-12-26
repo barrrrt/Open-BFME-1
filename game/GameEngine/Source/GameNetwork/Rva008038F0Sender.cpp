@@ -18,16 +18,16 @@ public:
  int m_04;
 };
 // Retail 0x011296B0, the table this tail owns, is recorded as
-// ??_7Energy@@6B@ (dir32_addresses.csv, one of nine names on that folded
+// ??_7Rva00808CB0LanGameEntry@@6B@ (dir32_addresses.csv, one of the names on that
 // address); the private vftable was a second name for it. novtable suppresses
 // the private table and the ctor stores the recorded one exactly where the
 // implicit store went -- ahead of the three field stores retail emits after it.
-// retired debt: ??_7Rva008038F0Tail@@6B@ replaced with ??_7Energy@@6B@
-extern "C" void *__identifier("??_7Energy@@6B@")[];
+// retired debt: ??_7Rva008038F0Tail@@6B@ replaced with ??_7Energy@@6B@, then with ??_7Rva00808CB0LanGameEntry@@6B@ once Energy proved to be 0x01083CFC
+extern "C" void *__identifier("??_7Rva00808CB0LanGameEntry@@6B@")[];
 class __declspec(novtable) Rva008038F0Tail : public SnapshotDupReplica {
 public:
  ~Rva008038F0Tail() { ((Rva007E8810Message *)this)->~Rva007E8810Message(); }
- Rva008038F0Tail() { *(volatile void **)this = (void *)__identifier("??_7Energy@@6B@"); m_08 = 0; m_0c = 0; m_04 = 0; }
+ Rva008038F0Tail() { *(volatile void **)this = (void *)__identifier("??_7Rva00808CB0LanGameEntry@@6B@"); m_08 = 0; m_0c = 0; m_04 = 0; }
  int m_08;
  int m_0c;
 };

@@ -1,5 +1,12 @@
 // cl: /DNDEBUG /MD /EHsc
-// Open-BFME5: Energy's default constructor, retail 0x00808880.
+// Default constructor at retail 0x00808880 of the class whose table is VA 0x011296B0.
+// It was filed as Energy::Energy on its member count alone. Retail's table at
+// 0x011296B0 has one slot, the deleting destructor ??_GRva00808CB0LanGameEntry
+// (0x007E8E70), so that is the class this constructor builds; ilt_oracle confirms
+// ??0Energy@@QAE@XZ at 0x000CBA50 instead
+// (targets/game/reverse/identity_evidence/energy-command-player-members.md).
+// The notes below are the original shape reasoning; where they say Energy or
+// call the table folded, read this class.
 //
 // Shape: call the SnapshotDupReplica constructor at 0x007E86B0, zero four dwords at +4,
 // +8, +0xc and +0x10, then store the vtable at +0. Zero Hour's Energy::Energy
@@ -40,10 +47,10 @@ public:
 class Player;
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/Energy.h
-class Energy : public SnapshotDupReplica
+class Rva00808CB0LanGameEntry : public SnapshotDupReplica
 {
 public:
-	Energy();
+	Rva00808CB0LanGameEntry();
 
 private:
 	Player *m_owner;								///< retail this+0x04
@@ -52,8 +59,8 @@ private:
 	int m_powerSabotagedTillFrame;					///< retail this+0x10
 };
 
-// ??0Energy@@QAE@XZ
-Energy::Energy()
+// ??0Rva00808CB0LanGameEntry@@QAE@XZ
+Rva00808CB0LanGameEntry::Rva00808CB0LanGameEntry()
 {
 	m_energyProduction = 0;
 	m_energyConsumption = 0;

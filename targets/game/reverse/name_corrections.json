@@ -25990,5 +25990,35 @@
   "after_sha256": "e0074568e16c609fe4e4cdc2e421877037610fe7dcad7c9e665d35704639bc17",
   "evidence": "targets/game/reverse/identity_evidence/010a1678-four-snapshot-tables.md",
   "reason": "Not a rename. The gate pairs the two files because WeaponSet's constructor moved from Bfme5Eighty.cpp to WeaponSetDestructor.cpp. WeaponSetBase was a stand-in for Snapshot, WeaponSet's real base, and Snapshot now replaces it; Gen_002B4800 is an unrelated class that Bfme5Eighty.cpp declared before."
+ },
+ {
+  "old_path": "game/GameEngine/Source/Common/RTS/EnergyConstructorThunk.cpp",
+  "new_path": "game/GameEngine/Source/Common/RTS/EnergyConstructorThunk.cpp",
+  "old_name": "Energy",
+  "new_name": "Rva00808CB0LanGameEntry",
+  "before_sha256": "74853c61571c193de8a917118e41eced2a888e958771bfe0b9ea0c5ee441aaec",
+  "after_sha256": "170eafdf032a06ed1be5f9d71f2af45a1b9bade9b45da3871991df0b2681cf04",
+  "evidence": "targets/game/reverse/identity_evidence/energy-command-player-members.md",
+  "reason": "The class whose table is VA 0x011296B0 is not Energy: that one-slot table reaches the matched deleting destructor ??_GRva00808CB0LanGameEntry, and ilt_oracle confirms Energy's constructor, destructor and Snapshot slots at 0x000CBA50, 0x000CBA90 and table VA 0x01083CFC instead. The class takes the placeholder its own deleting destructor already carries."
+ },
+ {
+  "old_path": "game/GameEngine/Source/GameNetwork/Rva00809E40FeslAdmission.cpp",
+  "new_path": "game/GameEngine/Source/GameNetwork/Rva00809E40FeslAdmission.cpp",
+  "old_name": "Energy",
+  "new_name": "Rva00808CB0LanGameEntry",
+  "before_sha256": "30fa0e2d1025fe183fafdc77bf7b335c3fadc12b41ac37195d627e2b828ad26a",
+  "after_sha256": "5708c1ada34438f35a21de17d07d9a2d9f6b7d9ad50a4995d8e28bc6937248bd",
+  "evidence": "targets/game/reverse/identity_evidence/energy-command-player-members.md",
+  "reason": "The class whose table is VA 0x011296B0 is not Energy: that one-slot table reaches the matched deleting destructor ??_GRva00808CB0LanGameEntry, and ilt_oracle confirms Energy's constructor, destructor and Snapshot slots at 0x000CBA50, 0x000CBA90 and table VA 0x01083CFC instead. The class takes the placeholder its own deleting destructor already carries."
+ },
+ {
+  "old_path": "targets/game/reverse/functions.csv",
+  "new_path": "targets/game/reverse/functions.csv",
+  "old_name": "Energy",
+  "new_name": "Rva00808CB0LanGameEntry",
+  "before_sha256": "fdfa04baaa91c12a5b5b698f769d316c34d7feac75a3b16008cd6bc83ed8af9f",
+  "after_sha256": "e81390342817e1451536cc701781efdda6367606761929eadec277f61a2dc71c",
+  "evidence": "targets/game/reverse/identity_evidence/energy-command-player-members.md",
+  "reason": "The class whose table is VA 0x011296B0 is not Energy: that one-slot table reaches the matched deleting destructor ??_GRva00808CB0LanGameEntry, and ilt_oracle confirms Energy's constructor, destructor and Snapshot slots at 0x000CBA50, 0x000CBA90 and table VA 0x01083CFC instead. The class takes the placeholder its own deleting destructor already carries."
  }
 ]

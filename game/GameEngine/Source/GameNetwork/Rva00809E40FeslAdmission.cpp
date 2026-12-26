@@ -99,10 +99,10 @@ public:
 	virtual void loadPostProcess();
 };
 
-class Energy : public SnapshotDupReplica
+class Rva00808CB0LanGameEntry : public SnapshotDupReplica
 {
 public:
-	Energy();
+	Rva00808CB0LanGameEntry();
 
 	void *m_owner;
 	int m_energyProduction;
@@ -110,7 +110,7 @@ public:
 	int m_powerSabotagedTillFrame;
 };
 
-class Rva00809E40Record : public Energy
+class Rva00809E40Record : public Rva00808CB0LanGameEntry
 {
 public:
 	int m_field14;
@@ -229,7 +229,7 @@ void Rva00809E40Owner::rva00809E40( Rva007E8810Message *input )
 
 	void *raw = Gen007F0130::operator new( 0x38 );
 	Rva00809E40Record *record = raw != 0
-		? reinterpret_cast< Rva00809E40Record * >( new( raw ) Energy )
+		? reinterpret_cast< Rva00809E40Record * >( new( raw ) Rva00808CB0LanGameEntry )
 		: (Rva00809E40Record *)0;
 	players[ index ] = record;
 	record->m_owner = (void *)( long )input->m_field04;

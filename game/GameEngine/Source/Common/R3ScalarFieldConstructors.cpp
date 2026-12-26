@@ -39,7 +39,6 @@
 // or the integer 1065353216, whether a zeroed field is an int, a pointer or an
 // enum, and whether the untouched fields exist at all.
 
-extern int Gen01083D34;
 extern int Gen01085DE8;
 extern "C" int __identifier("?g_ScriptNodeVftable@@3PAPAXA")[];
 extern int Gen01116D68;
@@ -48,23 +47,6 @@ extern int Gen01136DE8;
 extern int Gen01136DF4;
 
 // ---------------------------------------------------------------- singletons
-
-class Rva000CBAF0
-{
-public:
-	Rva000CBAF0();
-	int *m_00;
-	int m_04, m_08, m_0C, m_10, m_14;
-};
-Rva000CBAF0::Rva000CBAF0()
-{
-	m_00 = &Gen01083D34;
-	m_04 = 100;
-	m_08 = 0;
-	m_0C = 0;
-	m_10 = 0;
-	m_14 = 0;
-}
 
 class Rva000ED460
 {

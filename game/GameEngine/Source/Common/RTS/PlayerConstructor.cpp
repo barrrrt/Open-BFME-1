@@ -18,10 +18,18 @@ inline UnicodeString::~UnicodeString() { ((StringBase<unsigned short> *)this)->r
 
 class BfmeBaseVUQ { public: virtual ~BfmeBaseVUQ() {} };
 class Handicap { public: Handicap(); float m_handicaps[2][2]; };
-class Rva000CBAF0 : public BfmeBaseVUQ {
+class Xfer;
+// Command: retail names it through its Snapshot name getter (literal "Command");
+// its own unit is CommandLifetime000CBAF0.cpp. Slot order follows Snapshot.
+class Command : public BfmeBaseVUQ {
 public:
-    Rva000CBAF0() : m_04(100),m_08(0),m_0c(0),m_10(0),m_14(0) {}
-    virtual ~Rva000CBAF0();
+    Command() : m_04(100),m_08(0),m_0c(0),m_10(0),m_14(0) {}
+    virtual ~Command();
+protected:
+    virtual void LoadPostProcess();
+    virtual const char *GetSnapshotName();
+    virtual void DoXfer(Xfer &xfer);
+public:
     int m_04,m_08,m_0c,m_10,m_14;
 };
 class Money : public BfmeBaseVUQ {
@@ -34,9 +42,13 @@ struct Rva000DD980SixWords {
     Rva000DD980SixWords() {}
     _STL::bitset<192> m_words;
 };
-class Rva000CBA50 : public BfmeBaseVUQ {
+// Retail 0x01083CFC, the table this member installs, is recorded as
+// ?R2Data01083CFC@@3HA. novtable suppresses a private second name for it and the
+// constructor stores the recorded one where the implicit store went.
+extern int R2Data01083CFC;
+class __declspec(novtable) Rva000CBA50 : public BfmeBaseVUQ {
 public:
-    Rva000CBA50() : m_04(0),m_08(0),m_0c(0) {}
+    Rva000CBA50() { *(int **)this = &R2Data01083CFC; m_04 = 0; m_08 = 0; m_0c = 0; }
     virtual ~Rva000CBA50();
     int m_04,m_08,m_0c;
 };
@@ -102,7 +114,7 @@ public:
     int m_playerIndex;
     AsciiString m_side;
     int m_playerType;
-    Rva000CBAF0 m_member30;
+    Command m_member30;
     Money m_money;
     void *m_upgradeList;
     int m_radarCount,m_disableProofRadarCount,m_radarDisabled;

@@ -1,6 +1,8 @@
 // cl: /MD
 // stlport
-#include <locale>
+// Only the classification mask is needed. The public locale header also
+// emits an unused _Loc_init object with two DLL imports.
+#include <stl/_ctype.h>
 
 // Character-classification members driven by three 256-entry tables: a byte
 // upper table, a byte lower table, and a dword mask table.  The tables are

@@ -1,5 +1,5 @@
 // stlport
-#include <locale>
+#include <stl/_ctype.h>
 
 // Retail 0x00840910, 40 bytes, split by the ledger across its two return arms.
 //

@@ -8253,7 +8253,6 @@ name,va
 ?drawFunc@@3P6AXPAVGameWindow@@PAVWinInstanceData@@@ZA,0x012F2560
 ?draw_calls@DX8Wrapper@@0IA,0x0134056C
 ?draw_calls@DX8Wrapper@@1IA,0x0134056C
-?dup_0088dfe0@@YAXXZ,0x00C8DFE0
 ?dx8_polygons@Debug_Statistics@@3HA,0x01346E64
 ?dx8_renders@Debug_Statistics@@3HA,0x01346E68
 ?dx8_skin_polygons@Debug_Statistics@@3HA,0x01346E0C

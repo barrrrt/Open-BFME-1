@@ -9,6 +9,7 @@ namespace FXParticleSystem
 template<int N> class CategoryModuleTemplate
 {
 public:
+	CategoryModuleTemplate();
 	virtual ~CategoryModuleTemplate();
 private:
 	unsigned char m_data[0x04];

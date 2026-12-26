@@ -12,6 +12,7 @@ template <int Category> class DefaultModuleTemplate;
 template <> class DefaultModuleTemplate<6>
 {
 public:
+	DefaultModuleTemplate();
 	virtual ~DefaultModuleTemplate();
 
 private:

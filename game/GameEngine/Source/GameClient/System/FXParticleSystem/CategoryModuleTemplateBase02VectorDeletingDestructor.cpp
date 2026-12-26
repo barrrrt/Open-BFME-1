@@ -12,6 +12,8 @@ template <int Category> class CategoryModuleTemplateBase;
 template <> class CategoryModuleTemplateBase<3>
 {
 public:
+	// Defined in fx_particle_system.cpp (0x005BF580).
+	CategoryModuleTemplateBase();
 	virtual ~CategoryModuleTemplateBase();
 
 private:

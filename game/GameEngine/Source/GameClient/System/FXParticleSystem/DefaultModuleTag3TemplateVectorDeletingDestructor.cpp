@@ -9,6 +9,7 @@ template<int Category> class DefaultModuleTag;
 template<class Tag> class ConcreteModuleTemplate
 {
 public:
+    ConcreteModuleTemplate();
     virtual ~ConcreteModuleTemplate();
 private:
     unsigned char m_data[0x24];

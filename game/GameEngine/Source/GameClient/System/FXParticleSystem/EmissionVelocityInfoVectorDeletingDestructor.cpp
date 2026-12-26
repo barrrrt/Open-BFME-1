@@ -8,6 +8,7 @@ namespace FXParticleSystem
 class EmissionVelocityInfo
 {
 public:
+    EmissionVelocityInfo();
     virtual ~EmissionVelocityInfo();
 };
 

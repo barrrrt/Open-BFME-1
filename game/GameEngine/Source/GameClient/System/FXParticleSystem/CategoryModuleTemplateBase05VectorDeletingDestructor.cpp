@@ -12,6 +12,7 @@ template <int Category> class CategoryModuleTemplateBase;
 template <> class CategoryModuleTemplateBase<6>
 {
 public:
+	CategoryModuleTemplateBase();
 	virtual ~CategoryModuleTemplateBase();
 
 private:

@@ -11,6 +11,7 @@ namespace FXParticleSystem
 class ParticleSystemInfo
 {
 public:
+	ParticleSystemInfo();
 	__declspec(noinline) virtual ~ParticleSystemInfo();
 
 private:

@@ -280,3 +280,16 @@ NameKeyType BuildingBehavior::getModuleNameKey() const
 	static NameKeyType nk = TheNameKeyGenerator->nameToKey("BuildingBehavior");
 	return nk;
 }
+
+class W3DPropDraw
+{
+public:
+	virtual NameKeyType getModuleNameKey() const;
+};
+
+// ?getModuleNameKey@W3DPropDraw@@UBE?AW4NameKeyType@@XZ
+NameKeyType W3DPropDraw::getModuleNameKey() const
+{
+	static NameKeyType nk = TheNameKeyGenerator->nameToKey("W3DPropDraw");
+	return nk;
+}

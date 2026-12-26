@@ -36,7 +36,11 @@ struct __declspec(uuid("ee883b17-0778-4b18-a12b-e44c0d298412")) IFEBrowserEngine
 };
 struct __declspec(uuid("2b2cc8b0-2dc0-48c6-b6fd-c07820a6477e")) FEBrowserEngine2;
 typedef _com_ptr_t<_com_IIID<IFEBrowserEngine2,&__uuidof(IFEBrowserEngine2)> > IFEBrowserEngine2Ptr;
-extern IFEBrowserEngine2Ptr Rva0134B280Browser;
+// Retail 0x0134B280 is owned by the data row
+// ?Rva00959410Dispatch@@3URva00959410Ptr@@A (DX8WebBrowserShutdownStorage.cpp).
+// This TU keeps its smart-pointer view of the same four-byte cell.
+extern "C" IFEBrowserEngine2Ptr __identifier("?Rva00959410Dispatch@@3URva00959410Ptr@@A");
+#define Rva0134B280Browser __identifier("?Rva00959410Dispatch@@3URva00959410Ptr@@A")
 class WW3D { public: static void *Get_Window(); };
 struct IDirect3DDevice8;
 class DX8Wrapper { private: static IDirect3DDevice8 *D3DDevice; public: static IDirect3DDevice8 *_Get_D3D_Device8(){return D3DDevice;} };

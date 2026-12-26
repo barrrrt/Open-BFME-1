@@ -60,9 +60,11 @@ class Snapshot
 {
 public:
 	virtual ~Snapshot() {}
-	virtual void crc( Xfer *xfer ) = 0;
-	virtual void xfer( Xfer *xfer ) = 0;
-	virtual void loadPostProcess( void ) = 0;
+	// BFME slot order (Common/System/snapshot.h); ilt_oracle confirms the three
+	// GameClient overrides below as protected at 0x00430540, 0x004318E0 and 0x00432010.
+	virtual void LoadPostProcess( void ) = 0;
+	virtual const char *GetSnapshotName( void ) = 0;
+	virtual void DoXfer( Xfer &xfer ) = 0;
 };
 
 class MessageStream
@@ -182,6 +184,11 @@ public:
 	GameClient();
 	virtual ~GameClient();
 	virtual void destroyDrawable( Drawable *draw );
+protected:
+	virtual void LoadPostProcess( void );
+	virtual const char *GetSnapshotName( void );
+	virtual void DoXfer( Xfer &xfer );
+public:
 
 	UnsignedInt m_frame;					// +0x0c
 	Drawable *m_drawableList;				// +0x10

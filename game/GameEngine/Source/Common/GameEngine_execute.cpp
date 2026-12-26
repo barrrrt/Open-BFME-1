@@ -201,8 +201,11 @@ extern void *g_Rva00F36E5C;
 
 extern int *g_Va012A7244;
 int BfmeSavedClientFrame = 0;
-extern UnsignedInt g_Va012ED510;
-extern UnsignedInt g_Va012ED514;
+// The ledger records these two as int g_Va012ED510 and g_Va012ED514
+// (W3DDisplayGatherNetworkStats prints them). execute() does unsigned
+// arithmetic on the same storage, so it names the recorded symbols exactly.
+extern "C" UnsignedInt __identifier("?g_Va012ED510@@3HA");
+extern "C" UnsignedInt __identifier("?g_Va012ED514@@3HA");
 extern UnsignedInt g_Va012ED518;
 extern UnsignedInt g_Va012ED51C;
 extern bool g_deepCRC;
@@ -223,8 +226,8 @@ extern UnsignedInt g_Va012ED50C;
 
 #define LogicFrameAdjustment (*g_Va012A7244)
 #define SavedClientFrame BfmeSavedClientFrame
-#define SleepTimeRemaining g_Va012ED510
-#define FrameElapsedTime g_Va012ED514
+#define SleepTimeRemaining __identifier("?g_Va012ED510@@3HA")
+#define FrameElapsedTime __identifier("?g_Va012ED514@@3HA")
 #define PreviousFrameTime g_Va012ED518
 #define InitialFrameTime g_Va012ED51C
 #define DisablePacingA g_deepCRC

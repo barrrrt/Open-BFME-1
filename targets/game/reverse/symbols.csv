@@ -93052,3 +93052,6 @@ __imp___exit,0x013592C4,MSVCR71.dll _exit; called by GameEngine::init
 ??3Gen_uw_00893e70@@SAXPAXI@Z,0x00891750,cleanup target of 0x00C56F8D: state 3 in the unwind map of the matched parent 0x00894800 in retail and in our object
 ??3Rva008947A0Owner@@SAXPAXI@Z,0x00891700,cleanup target of 0x00C56F7E: state 2 in the unwind map of the matched parent 0x00894800 in retail and in our object
 ??1CDDrive@@UAE@XZ,0x00026FC6,ILT to 0x00101EB0 called by ??1Win32CDDrive 0x006BA460 and CDDrive table 0x01086258 slot 0 body 0x00102060; ilt_oracle CONFIRMED exact
+??_ELivingWorldLogic@@W7AEPAXI@Z,0x003C31C0,LivingWorldLogic Snapshot vtable 0x010EDBC8 slot 0 via ILT 0x00035247; adjustor subtracts 8 and jumps to the scalar deleting destructor; ilt_oracle CONFIRMED exact p 9.13e-04
+?LoadPostProcess@LivingWorldLogic@@UAEXXZ,0x003BFC20,LivingWorldLogic Snapshot vtable 0x010EDBC8 slot 1 via ILT 0x0003478E; public override; ilt_oracle CONFIRMED exact p 4.57e-04 and CONTRADICTS protected access
+??_EGameClient@@UAEPAXI@Z,0x00432750,weak alias of the scalar deleting dtor at this address; target of the adjustor thunk at 0x004318F0 through ILT 0x000090B6; ilt_oracle CONFIRMED ??_GGameClient@@UAEPAXI@Z here

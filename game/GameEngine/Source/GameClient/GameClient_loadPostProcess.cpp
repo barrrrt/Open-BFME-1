@@ -1,5 +1,5 @@
 // cl: /DNDEBUG /MD /EHsc
-// Open-BFME5: GameClient::loadPostProcess at 0x00430540 (93B).
+// Open-BFME5: GameClient::LoadPostProcess at 0x00430540 (93B).
 // ZH twin walks getDrawableList and lifts m_nextDrawableID. Retail enters
 // through the Snapshot subobject at +8, so firstDrawable/getDrawableList is
 // the virtual at GameClient+0x7C (this-8) and m_nextDrawableID is this+0x20
@@ -65,7 +65,7 @@ public:
 	virtual void xfer();
 
 protected:
-	virtual void loadPostProcess();
+	virtual void LoadPostProcess();
 
 	unsigned char m_snapPad[0x1C];
 	DrawableID m_nextDrawableID;
@@ -113,8 +113,8 @@ extern View *TheTacticalView;
 
 // Entered as the Snapshot subobject (GameClient+8). getDrawableList is the
 // primary-vtable slot at +0x7C, reached by this-8.
-// ?loadPostProcess@GameClient@@MAEXXZ
-void GameClient::loadPostProcess(void)
+// ?LoadPostProcess@GameClient@@MAEXXZ
+void GameClient::LoadPostProcess(void)
 {
 	SubsystemInterface *client = (SubsystemInterface *)((char *)this - 8);
 	Drawable *draw;

@@ -25940,5 +25940,15 @@
   "after_sha256": "14febad6fc5a7d3603f2ba8a2ccd7d6670247e784bfa96f9cf61307c9dc679bf",
   "evidence": "targets/game/reverse/identity_evidence/00711a40-rts2dscene-tables.md",
   "reason": "0x003D4E20 is not SceneClass::Set_Fog_Enable: the thunk table contradicts the name there and confirms it at the byte-identical 0x006FCB20, slot 8 of the scene tables, which now carries it."
+ },
+ {
+  "old_path": "game/GameEngine/Source/GameClient/GameClientConstructor00433340.cpp",
+  "new_path": "game/GameEngine/Source/Common/AdjustorThunks.cpp",
+  "old_name": "loadPostProcess",
+  "new_name": "Rva000DFA50Noop",
+  "before_sha256": "917bbd7898288ec1892a0de67f93300b61abdd053eddeba40cc1d398fd49a985",
+  "after_sha256": "0e3cb54ac5ebba2f202000e3dc8d063fd861f3be4ca52031fe5a6c7448b79bd4",
+  "evidence": "targets/game/reverse/identity_evidence/gameclient-snapshot-table-010F37DC.md",
+  "reason": "False pairing, not a rename. The adjustor row at 0x004318F0 moves from AdjustorThunks.cpp to the constructor unit in the same commit that respells the unit's Snapshot slot loadPostProcess as LoadPostProcess (ilt_oracle confirms ?LoadPostProcess@GameClient@@MAEXXZ and contradicts the lower-case spelling). The checker pairs the two files through that row and aligns the removed slot with the unrelated Rva000DFA50Noop in AdjustorThunks.cpp, which this commit does not touch."
  }
 ]

@@ -155,5 +155,18 @@ S4Dtor00494090::~S4Dtor00494090()
 {
 }
 S4_TWO_MEMBER_DTOR( 00587B30, SubsystemInterface, 0x18 - 8, 005864A0, 0xB, 005879C0 )
-S4_TWO_MEMBER_DTOR_NOPAD_A( 005B37C0, SubsystemInterface, 005B33B0, 0xB, 005B33B0 )
+// Retail 0x005B37C0 is HotKeyManager's complete destructor: its constructor
+// 0x005B39E0 installs vtable 0x0110DE08, whose slot 0 reaches the matched
+// ??_GHotKeyManager@@UAEPAXI@Z, and ilt_oracle confirms ??1HotKeyManager@@UAE@XZ
+// here. Only the two-member destructor shape is modelled in this unit.
+struct HotKeyManager : SubsystemInterface
+{
+	S4Mem005B33B0 m_first;
+	char m_padB[ 0xB ];
+	S4Mem005B33B0 m_second;
+	virtual ~HotKeyManager();
+};
+HotKeyManager::~HotKeyManager()
+{
+}
 S4_TWO_MEMBER_DTOR( 0077EB20, S4Base0077C1F0, 0x15C - 4, 00887940, 3, 00887940 )

@@ -46,20 +46,24 @@ public:
 	AsciiString(const AsciiString &that);
 	~AsciiString();
 
+	int compare(const AsciiString &that) const
+	{
+		const Int thatLength = that.m_data ? that.m_data->m_length : 0;
+		const char *thatText = that.m_data ? that.m_data->m_text : g_bfmeEmptyAscii;
+		const Int thisLength = m_data ? m_data->m_length : 0;
+		const char *thisText = m_data ? m_data->m_text : g_bfmeEmptyAscii;
+		Int result = memcmp(thisText, thatText,
+			(UnsignedInt)(thisLength < thatLength ? thisLength : thatLength));
+		return result != 0 ? result : thisLength - thatLength;
+	}
+
+private:
 	BfmeAsciiStringData *m_data;
-	friend bool operator==(const AsciiString &left, const AsciiString &right);
 };
 
-// Internal-linkage helper avoids exporting a colliding AsciiString::compare COMDAT.
-static __forceinline bool operator==(const AsciiString &left, const AsciiString &right)
+static bool operator==(const AsciiString &left, const AsciiString &right)
 {
-	const Int thatLength = right.m_data ? right.m_data->m_length : 0;
-	const char *thatText = right.m_data ? right.m_data->m_text : g_bfmeEmptyAscii;
-	const Int thisLength = left.m_data ? left.m_data->m_length : 0;
-	const char *thisText = left.m_data ? left.m_data->m_text : g_bfmeEmptyAscii;
-	Int result = memcmp(thisText, thatText,
-		(UnsignedInt)(thisLength < thatLength ? thisLength : thatLength));
-	return (result != 0 ? result : thisLength - thatLength) == 0;
+	return left.compare(right) == 0;
 }
 
 class Overridable

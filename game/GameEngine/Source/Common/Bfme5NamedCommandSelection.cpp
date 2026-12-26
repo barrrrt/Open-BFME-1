@@ -6,19 +6,19 @@ struct BfmeAsciiData
 
 // retail 0x28B360 assigns the name with a direct call to 0x887C90
 // ?set@?$StringBase@D@@QAEXABV1@@Z
-// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 template <class T>
 class StringBase
 {
 public:
 	void set(const StringBase &other);
-	int compare(const StringBase &other) const;
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/AsciiString.h
 class AsciiString : public StringBase<char>
 {
 public:
+	int compare(const AsciiString &other) const;
+
 	bool bfmeHasText(void) const
 	{
 		return m_bfmeData != 0 && m_bfmeData->m_bfmeLength != 0;
@@ -27,11 +27,6 @@ public:
 private:
 	BfmeAsciiData *m_bfmeData;
 };
-
-static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
-{
-	return static_cast<const StringBase<char> &>(a).compare(b);
-}
 
 #include "../GameLogic/command_source_type.h"
 
@@ -129,7 +124,7 @@ void Gen_0028B360::bfmeSelect(const AsciiString &name)
 		for (int index = 0; index < 20; ++index) {
 			m_bfmeSelected = commandSet->getCommandButton(index);
 			if (m_bfmeSelected != 0 && m_bfmeSelected->m_bfmeName.bfmeHasText() &&
-				compareAscii_LocalView(m_bfmeSelected->m_bfmeName, m_bfmeName) == 0)
+				m_bfmeSelected->m_bfmeName.compare(m_bfmeName) == 0)
 				break;
 			m_bfmeSelected = 0;
 		}

@@ -8,9 +8,10 @@
 
 // The four-byte thin AsciiString layout and member compare route are the same
 // view used by the already matched RvaTreeMInsertStringKey.cpp family.
-// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 class AsciiString : public StringBase<char>
 {
+public:
+	int compare( const AsciiString &other ) const;
 };
 
 // ArchiveFile is only stored as a pointer in the pair.  The actual owner and
@@ -78,7 +79,7 @@ struct less<AsciiString>
 {
 	bool operator()( const AsciiString &a, const AsciiString &b ) const
 	{
-		return static_cast<const StringBase<char> &>(a).compare( b ) < 0;
+		return a.compare( b ) < 0;
 	}
 };
 

@@ -43,7 +43,6 @@ public:
 
 struct BfmePairEL
 {
-	~BfmePairEL(void);
 	BfmeWordEL first;
 	BfmeWordEL second;
 };

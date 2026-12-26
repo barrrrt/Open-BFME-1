@@ -55,14 +55,7 @@ struct Rva006E6E50Triple
 {
 	float first, second, third;
 };
-// Retail ILT 0x000243AC is matched as ?j_000243ac@@YAXXZ.
-extern "C" void __identifier("?j_000243ac@@YAXXZ")(void);
-
-static __forceinline void rva006E6E50(const Coord3D *pos, float radius, int type, Rva006E6E50Triple color)
-{
-	typedef void (__cdecl *Fn)(const Coord3D *, float, int, Rva006E6E50Triple);
-	reinterpret_cast<Fn>(__identifier("?j_000243ac@@YAXXZ"))(pos, radius, type, color);
-}
+void rva006E6E50(const Coord3D *, float, int, Rva006E6E50Triple);
 
 struct IRegion2D
 {

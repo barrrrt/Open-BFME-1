@@ -193,19 +193,6 @@ private:
     PlayingAudioDeque006A6080 m_cells[6];
 };
 
-// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
-// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
-static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
-{
-	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
-	const char *thatData = static_cast<const StringBase<char> &>(b).str();
-	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
-	const char *thisData = static_cast<const StringBase<char> &>(a).str();
-	int n = thisLen < thatLen ? thisLen : thatLen;
-	int c = memcmp(thisData, thatData, n);
-	return c != 0 ? c : thisLen - thatLen;
-}
-
 bool MilesAudioManager::rva006A6080(const AsciiString &name, int threshold, int index, unsigned int layer)
 {
     MilesAudioScopedMutex guard(m_mutex);
@@ -227,7 +214,7 @@ bool MilesAudioManager::rva006A6080(const AsciiString &name, int threshold, int 
         if (playing) {
             AudioEventRTS *event = playing->m_audioEventRTS;
             if (event->getEventInfo()->m_kind == 0 && event->getDword28() == index &&
-                compareAscii_LocalView(event->m_eventName, name) == 0) {
+                event->m_eventName.compare(name) == 0) {
                 int looped = AIL_stream_loop_count(playing->m_milesHandle);
                 if (streamLoopCount006990E0((Rva006990E0Request *)event) - looped >= threshold) return true;
             }

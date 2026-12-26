@@ -70,19 +70,6 @@ public:
 extern ScriptEngine *TheScriptEngine;
 
 // ?rva00349730@ScriptEngine@@QAEXPAVObject@@ABVAsciiString@@@Z
-// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
-// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
-static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
-{
-	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
-	const char *thatData = static_cast<const StringBase<char> &>(b).str();
-	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
-	const char *thisData = static_cast<const StringBase<char> &>(a).str();
-	int n = thisLen < thatLen ? thisLen : thatLen;
-	int c = memcmp(thisData, thatData, n);
-	return c != 0 ? c : thisLen - thatLen;
-}
-
 void ScriptEngine::rva00349730(Object *object, const AsciiString &fallback)
 {
     if (!object)
@@ -100,7 +87,7 @@ void ScriptEngine::rva00349730(Object *object, const AsciiString &fallback)
 
     for (_STL::vector<NamedRequest>::iterator it = records.begin(); it != records.end(); ++it)
     {
-        if (compareAscii_LocalView(it->first, name) == 0)
+        if (it->first.compare(name) == 0)
         {
             if (!it->second)
             {

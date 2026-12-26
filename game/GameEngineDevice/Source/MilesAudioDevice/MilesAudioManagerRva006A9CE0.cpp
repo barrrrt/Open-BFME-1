@@ -277,21 +277,6 @@ private:
 // deques and event vector, then removes the pending requests that carry the
 // event from the pointer-keyed table at +0x50 and from the list at +0x4C.
 // The method name is unproven, so it keeps an address-derived one.
-// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
-// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
-// Compare in a TU-local __forceinline helper using the public str()/getLength()
-// accessors so retail's inlined repe cmpsb matches without emitting that COMDAT.
-static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
-{
-	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
-	const char *thatData = static_cast<const StringBase<char> &>(b).str();
-	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
-	const char *thisData = static_cast<const StringBase<char> &>(a).str();
-	int n = thisLen < thatLen ? thisLen : thatLen;
-	int c = memcmp(thisData, thatData, n);
-	return c != 0 ? c : thisLen - thatLen;
-}
-
 void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 {
 	MilesAudioScopedMutex guard(m_mutex);
@@ -301,7 +286,7 @@ void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 	for (PlayingAudioList::iterator it = m_playingSounds.begin(); it != m_playingSounds.end(); )
 	{
 		playing = *it;
-		if (playing && compareAscii_LocalView(playing->getEvent()->getEventName(), eventName) == 0 &&
+		if (playing && playing->getEvent()->getEventName().compare(eventName) == 0 &&
 			playing->getEvent()->getAudioType() == audioType)
 		{
 			rva006A59F0(playing);
@@ -314,7 +299,7 @@ void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 	for (it = m_playing3DSounds.begin(); it != m_playing3DSounds.end(); )
 	{
 		playing = *it;
-		if (playing && compareAscii_LocalView(playing->getEvent()->getEventName(), eventName) == 0 &&
+		if (playing && playing->getEvent()->getEventName().compare(eventName) == 0 &&
 			playing->getEvent()->getAudioType() == audioType)
 		{
 			rva006A59F0(playing);
@@ -327,7 +312,7 @@ void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 	for (it = m_playingStreams.begin(); it != m_playingStreams.end(); )
 	{
 		playing = *it;
-		if (playing && compareAscii_LocalView(playing->getEvent()->getEventName(), eventName) == 0 &&
+		if (playing && playing->getEvent()->getEventName().compare(eventName) == 0 &&
 			playing->getEvent()->getAudioType() == audioType)
 		{
 			rva006A59F0(playing);
@@ -343,7 +328,7 @@ void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 		for (PlayingAudioDeque::iterator qit = queue.begin(); qit != queue.end(); )
 		{
 			playing = *qit;
-			if (playing && compareAscii_LocalView(playing->getEvent()->getEventName(), eventName) == 0 &&
+			if (playing && playing->getEvent()->getEventName().compare(eventName) == 0 &&
 				playing->getEvent()->getAudioType() == audioType)
 				qit = queue.erase(qit);
 			else
@@ -353,7 +338,7 @@ void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 
 	for (EventVector::iterator eit = m_events[audioType].begin(); eit != m_events[audioType].end(); )
 	{
-		if (compareAscii_LocalView(eit->getEventName(), eventName) == 0)
+		if (eit->getEventName().compare(eventName) == 0)
 			eit = m_events[audioType].erase(eit);
 		else
 			++eit;
@@ -361,7 +346,7 @@ void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 
 	for (RequestTable::iterator rit = m_requestTable050.begin(); rit != m_requestTable050.end(); )
 	{
-		if ((*rit)->m_event && compareAscii_LocalView((*rit)->m_event->getEventName(), eventName) == 0)
+		if ((*rit)->m_event && (*rit)->m_event->getEventName().compare(eventName) == 0)
 		{
 			RequestTable::iterator old = rit;
 			++rit;
@@ -378,7 +363,7 @@ void MilesAudioManager::rva006A9CE0(const AsciiString &eventName, int audioType)
 	{
 		AudioRequest006A6B40 *request = *ait;
 		if (request->m_request == AR_Play && request->m_event &&
-			compareAscii_LocalView(request->m_event->getEventName(), eventName) == 0)
+			request->m_event->getEventName().compare(eventName) == 0)
 			ait = m_audioRequests.erase(ait);
 		else
 			++ait;

@@ -25,13 +25,9 @@ struct BfmeAsciiStringData
 	UnsignedShort m_numCharsAllocated;
 };
 
-// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 template <class T> class StringBase
 {
 	friend class AsciiString;
-
-public:
-	Int compare(const StringBase &right) const throw();
 
 	private:
 	StringBase(const StringBase &);
@@ -52,14 +48,11 @@ public:
 		((StringBase<char> *)this)->releaseBuffer();
 	}
 
+	Int compare(const AsciiString &right) const throw();
+
 public:
 	BfmeAsciiStringData *m_data;
 };
-
-static __forceinline Int compareAscii_LocalView(const AsciiString &a, const AsciiString &b) throw()
-{
-	return ((const StringBase<char> *)&a)->compare(*(const StringBase<char> *)&b);
-}
 
 
 class Object
@@ -106,7 +99,7 @@ void ScriptEngine::adjustToppleDirection(Object *object, Coord3D *direction)
 	ToppleDirectionNode *head = engine->m_toppleDirections;
 	ToppleDirectionNode *it = head->next;
 	while (it != head) {
-		if (compareAscii_LocalView(it->objectName, objectName) == 0) {
+		if (it->objectName.compare(objectName) == 0) {
 			*direction = it->direction;
 			direction->x -= object->m_position.x;
 			direction->y -= object->m_position.y;

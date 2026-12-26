@@ -29,13 +29,9 @@
 
 class AsciiString;
 
-// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 template <class T> class StringBase
 {
 	friend class AsciiString;
-
-public:
-	int compare(const StringBase &other) const throw();
 
 private:
 	StringBase(const StringBase &);
@@ -54,16 +50,12 @@ public:
 			*(const StringBase<char> *)&that);
 	}
 	~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
+	// The string comparison the state conditions reach (ILT 0x000220C5 to the StringBase body).
+	int compare(const AsciiString &other) const throw();
 
 private:
 	char *m_text;
 };
-
-static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b) throw()
-{
-	return ((const StringBase<char> *)&a)->compare(
-		*(const StringBase<char> *)&b);
-}
 
 // Team::contains is reached through ILT 0x0002E23F to this row (0x000F72B0).
 class Rva000F72B0AsciiHashOwner
@@ -182,7 +174,7 @@ Bool ScriptConditions::evaluateTeamStateIs(
 	Team *theTeam = TheScriptEngine->getTeamNamed(pTeamParm->getString(), false);
 	AsciiString stateName = pStateParm->getString();
 	if (theTeam) {
-		return compareAscii_LocalView(theTeam->getState(), stateName) == 0;
+		return theTeam->getState().compare(stateName) == 0;
 	}
 	return false;
 }
@@ -194,7 +186,7 @@ Bool ScriptConditions::evaluateTeamStateIsNot(
 	Team *theTeam = TheScriptEngine->getTeamNamed(pTeamParm->getString(), false);
 	AsciiString stateName = pStateParm->getString();
 	if (theTeam) {
-		return compareAscii_LocalView(theTeam->getState(), stateName) != 0;
+		return theTeam->getState().compare(stateName) != 0;
 	}
 	return false;
 }

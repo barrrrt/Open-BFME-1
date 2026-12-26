@@ -28,29 +28,23 @@ public:
 
 // Retail inlines this wrapper into StringBase<char> directly; declare just the
 // StringBase<char> members it reaches (see build/whatif/wrapfix.py).
-// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 template <class T> class StringBase
 {
 	friend class AsciiString;
 	friend class UnicodeString;
 public:
 	void set(const StringBase<T> &other);
-	int compare(const StringBase<T> &other) const;
 private:
 	void releaseBuffer();
 };
 class AsciiString
 {
 public:
+	int compare(const AsciiString &other) const;
 	~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
 
 	char *m_data;
 };
-
-static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
-{
-	return ((const StringBase<char> *)&a)->compare(*(const StringBase<char> *)&b);
-}
 
 class TextureBaseClass { public: void Release_Ref(); };
 
@@ -102,7 +96,7 @@ void Gen006D0150Owner::updateTexture(AsciiString textureName)
 	}
 
 	AsciiString *name = &m_textureName;
-	if (compareAscii_LocalView(textureName, *name) != 0)
+	if (textureName.compare(*name) != 0)
 	{
 		((StringBase<char> *)name)->set(*(const StringBase<char> *)&textureName);
 

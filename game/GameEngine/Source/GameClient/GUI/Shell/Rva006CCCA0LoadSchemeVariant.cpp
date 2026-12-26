@@ -10,13 +10,9 @@ template <typename T> struct StringInlineData
 	T m_text[1];
 };
 
-// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 template <typename T> class StringBase
 {
 	friend class AsciiString;
-
-public:
-	int compare( const StringBase<T> &other ) const;
 
 private:
 	StringBase() : m_data( 0 ) {}
@@ -37,13 +33,8 @@ public:
 	AsciiString( const char *text ) : StringBase<char>( text ) {}
 	AsciiString( const AsciiString &other ) : StringBase<char>( other ) {}
 	~AsciiString() {}
+	int compare( const AsciiString &other ) const;
 };
-
-static __forceinline int compareAscii_LocalView( const AsciiString &a, const AsciiString &b )
-{
-	return reinterpret_cast<const StringBase<char> *>(&a)->compare(
-		*reinterpret_cast<const StringBase<char> *>(&b) );
-}
 
 class Rva006F9840Element
 {
@@ -140,7 +131,7 @@ void Rva006CCCA0Mgr::setRva006CCCA0( void *rawHandle, AsciiString name )
 				Rva006F9840Element *element = node.operator->();
 				if ( id == element->m_id )
 				{
-					if ( compareAscii_LocalView( *element->name(), name ) == 0 )
+					if ( element->name()->compare( name ) == 0 )
 					{
 						Rva006F9840Element *matched = node.operator->();
 						matched->m_active = 1;

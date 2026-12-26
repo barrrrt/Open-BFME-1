@@ -482,19 +482,6 @@ Bool ScriptConditions::evaluateNamedOwnedByPlayer(Parameter *unitParm, Parameter
 	return false;
 }
 
-// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
-// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
-static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
-{
-	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
-	const char *thatData = static_cast<const StringBase<char> &>(b).str();
-	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
-	const char *thisData = static_cast<const StringBase<char> &>(a).str();
-	int n = thisLen < thatLen ? thisLen : thatLen;
-	int c = memcmp(thisData, thatData, n);
-	return c != 0 ? c : thisLen - thatLen;
-}
-
 // ?evaluateSkirmishPlayerIsFaction@ScriptConditions@@IAE_NPAVParameter@@0@Z
 Bool ScriptConditions::evaluateSkirmishPlayerIsFaction(
 	Parameter *pSkirmishPlayerParm, Parameter *pFactionParm)
@@ -504,7 +491,7 @@ Bool ScriptConditions::evaluateSkirmishPlayerIsFaction(
 	while (mask != 0)
 	{
 		Player *player = ThePlayerList->getEachPlayerFromMask(mask);
-		if (player && compareAscii_LocalView(player->getSide(), pFactionParm->getString()) == 0)
+		if (player && player->getSide().compare(pFactionParm->getString()) == 0)
 			return true;
 	}
 

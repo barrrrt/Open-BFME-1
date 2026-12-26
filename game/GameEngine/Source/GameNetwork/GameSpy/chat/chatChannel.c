@@ -411,6 +411,13 @@ int ciChannelHash(const void *elem, int numBuckets)
 	return Rva00871650((const char *)elem, numBuckets);
 }
 
+/* ciInitChannels passes this comparator between the hash and free hooks. */
+int ciChannelCompare(const void *left, const void *right)
+{
+	return _strcmpi(((const ciChatChannel *)left)->name,
+	                ((const ciChatChannel *)right)->name);
+}
+
 void ciChannelFree(void *elem)
 {
 	ciChatChannel *channel = (ciChatChannel *)elem;

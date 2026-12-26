@@ -6,6 +6,7 @@
 
      0x0086C310  ciGetNextID           38 bytes
      0x0086C340  ciCheckFiltersForID   39 bytes
+     0x0086FD80  ciCallbackFree        17 bytes
      0x008702C0  ciInitCallbacks       40 bytes
      0x008715E0  ciGetCallbackIndexByID 73 bytes
      0x00871630  ciCheckCallbacksForID 30 bytes
@@ -18,6 +19,7 @@
    +0x814, the next ID at +0x81C and the callback array at +0x820. A filter carries its ID at +0x20 and its next link at +0x24. */
 
 #include <limits.h>
+#include <stdlib.h>
 
 typedef void *CHAT;
 
@@ -45,12 +47,12 @@ typedef struct ciConnection
 	void *callbackList;				/* +0x820 */
 } ciConnection;
 
-/* the callback array element; only its size reaches this file */
+/* ArrayNew uses a 0x18-byte stride. The free hook reads the last pointer. */
 typedef struct ciCallback
 {
 	unsigned char pad0[0x10];
 	int ID;
-	unsigned char pad14[0x18 - 0x14];
+	void *data;
 } ciCallback;
 
 /* likewise the channel element */
@@ -68,9 +70,13 @@ void TableFree(void *table);
 
 /* the channel table's three hooks; only their addresses reach this file */
 void ciChannelHash(void);
-void ciChannelCompare(void);
+int ciChannelCompare(const void *left, const void *right);
 void ciChannelFree(void);
-void ciCallbackFree(void *elem);
+
+void ciCallbackFree(void *elem)
+{
+	free(((ciCallback *)elem)->data);
+}
 
 int ciGetNextID(CHAT chat)
 {

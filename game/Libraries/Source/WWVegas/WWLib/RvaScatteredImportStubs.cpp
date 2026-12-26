@@ -12,7 +12,6 @@ extern "C" __declspec(dllimport) int __cdecl memmove(void);
 
 int __stdcall Rva007E9BB0Sleep(int a0) { return Sleep(a0); }
 int Rva00863270_strcmpi(void) { return _strcmpi(); }
-int Rva00871710_strcmpi(void) { return _strcmpi(); }
 int Rva00871790_strcmpi(void) { return _strcmpi(); }
 int Rva009A5960memmove(void) { return memmove(); }
 int Rva00B0288C_strcmpi(void) { return _strcmpi(); }

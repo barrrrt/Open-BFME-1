@@ -37,11 +37,11 @@ public:
 
 extern const char g_Rva0107301CEmptyString[];
 
-class BFMERetailAsciiString;
+class BFMERetailAsciiString_LocalView;
 
 template <typename T> class StringBase
 {
-	friend class BFMERetailAsciiString;
+	friend class BFMERetailAsciiString_LocalView;
 
 private:
 	StringBase( const T *text );
@@ -50,12 +50,12 @@ private:
 	void *m_data;
 };
 
-class BFMERetailAsciiString : private StringBase<char>
+class BFMERetailAsciiString_LocalView : private StringBase<char>
 {
 public:
-	BFMERetailAsciiString( const char *text ) : StringBase<char>( text ) {}
-	BFMERetailAsciiString( const BFMERetailAsciiString &other ) : StringBase<char>( other ) {}
-	~BFMERetailAsciiString() { releaseBuffer(); }
+	BFMERetailAsciiString_LocalView( const char *text ) : StringBase<char>( text ) {}
+	BFMERetailAsciiString_LocalView( const BFMERetailAsciiString_LocalView &other ) : StringBase<char>( other ) {}
+	~BFMERetailAsciiString_LocalView() { releaseBuffer(); }
 };
 
 class Rva003B82D0Record
@@ -65,7 +65,7 @@ public:
 	virtual ~Rva003B82D0Record() {}
 
 private:
-	BFMERetailAsciiString m_token;
+	BFMERetailAsciiString_LocalView m_token;
 	bool m_flag08;
 };
 
@@ -82,10 +82,12 @@ extern const FieldParse Rva003B82D0RecordFieldParseTable[] =
 	{ 0, 0, 0, 0 }
 };
 
-class Rva003B82D0Owner
+// Retail 0x003B1990 is matched as Gen003B1990::bfmeAppend (ILT 0x00049B48).
+struct P6Elem003B1990;
+class Gen003B1990
 {
 public:
-	void append( Rva003B82D0Record *record );
+	void bfmeAppend( const P6Elem003B1990 *record );
 };
 
 // ?Rva003B82D0ParseArmyMoveToBlock@@YAXPAVINI@@PAX1PBX@Z
@@ -95,7 +97,7 @@ void Rva003B82D0ParseArmyMoveToBlock( INI *ini, void *instance, void *, const vo
 	{
 		Rva003B82D0Record record;
 		ini->initFromINI( &record, Rva003B82D0RecordFieldParseTable );
-		((Rva003B82D0Owner *)instance)->append( &record );
+		((Gen003B1990 *)instance)->bfmeAppend( reinterpret_cast<const P6Elem003B1990 *>( &record ) );
 	}
 	else
 		throw INIException( 3, "ParseArmyMoveToBlock::Invalid data passed in." );

@@ -1,6 +1,6 @@
 // cl: /DNDEBUG /MD /EHsc -D_OPERATOR_NEW_DEFINED_ -D_STLP_USE_STATIC_LIB -D_STLP_NO_EXCEPTIONS -Iinputs/reference/shims/ini_bfme -Iinputs/reference/shims/sweep -Iinputs/reference/CnC_Generals_Zero_Hour/Generals/Code/GameEngine/Include -Iinputs/reference/CnC_Generals_Zero_Hour/Generals/Code/Libraries/Include
 // stlport
-// Thirty-three 35-byte __cdecl statics that append TWO tables instead of one:
+// Thirty-two 35-byte __cdecl statics that append TWO tables instead of one:
 //
 //     push esi / mov esi,[esp+8]
 //     push IMM8 / push offset TABLE_A / mov ecx,esi / call 0x00850920
@@ -11,7 +11,7 @@
 // callee as the one-table builders in WideBuildFieldParse.cpp -- 0x00850920,
 // the bounded pair-of-arrays appender (count at [this+0x80], refuses at 16,
 // two 16-entry arrays at [this] and [this+0x40], ret 8).  BOTH calls in every
-// one of the thirty-three members go to that same address; there is NO base
+// one of the thirty-two members go to that same address; there is NO base
 // class call here, so this is a builder that contributes two field-parse
 // tables of its own rather than chaining to a parent.
 //
@@ -141,7 +141,38 @@ extern const FieldParse TerrainScorchFXNuggetFieldParse[] =
 	{ 0, 0, 0, 0 }
 };
 
-#define WIDE_FIELD_PARSE_PAIR( NAME, FIRST, SECOND )                      	extern const WideFieldParse WideTblA##NAME[];                         	extern const WideFieldParse WideTblB##NAME[];                         	class Rva##NAME                                                       	{                                                                     	public:                                                               		static void buildFieldParse( WideMulti &p );                      	};                                                                    	void Rva##NAME::buildFieldParse( WideMulti &p )                       	{                                                                     		MultiIniFieldParse &m = reinterpret_cast<MultiIniFieldParse &>( p ); 	m.add( reinterpret_cast<const FieldParse *>( WideTblA##NAME ), FIRST );	m.add( reinterpret_cast<const FieldParse *>( WideTblB##NAME ), SECOND );	}
+// Retail 0x010898A0: UpgradeMuxData's field-parse table, defined by
+// ReplenishUnitsBehaviorModuleDataBuildFieldParse.cpp. Every pair below adds it
+// at its class's mux offset next to a table of the class's own.
+extern const FieldParse g_bfmeBaseTableABF[];
+
+#define MUX_THEN_OWN_FIELD_PARSE_PAIR( NAME, MUX_OFFSET ) \
+	extern const WideFieldParse WideTblB##NAME[]; \
+	class Rva##NAME \
+	{ \
+	public: \
+		static void buildFieldParse( WideMulti &p ); \
+	}; \
+	void Rva##NAME::buildFieldParse( WideMulti &p ) \
+	{ \
+		MultiIniFieldParse &m = reinterpret_cast<MultiIniFieldParse &>( p ); \
+		m.add( g_bfmeBaseTableABF, MUX_OFFSET ); \
+		m.add( reinterpret_cast<const FieldParse *>( WideTblB##NAME ), 0 ); \
+	}
+
+#define OWN_THEN_MUX_FIELD_PARSE_PAIR( NAME, MUX_OFFSET ) \
+	extern const WideFieldParse WideTblA##NAME[]; \
+	class Rva##NAME \
+	{ \
+	public: \
+		static void buildFieldParse( WideMulti &p ); \
+	}; \
+	void Rva##NAME::buildFieldParse( WideMulti &p ) \
+	{ \
+		MultiIniFieldParse &m = reinterpret_cast<MultiIniFieldParse &>( p ); \
+		m.add( reinterpret_cast<const FieldParse *>( WideTblA##NAME ), 0 ); \
+		m.add( g_bfmeBaseTableABF, MUX_OFFSET ); \
+	}
 
 // Retail tables and pointer spellings are verified in identity_evidence/010f2480-FXListFieldParse.md.
 extern "C" void __identifier("?Rva00369AD0@@YAXPAVGen008509C0@@HPAVGen000140D8@@@Z")(INI *, int, void *);
@@ -263,24 +294,23 @@ extern const FieldParse CameraShakerVolumeFXNuggetFieldParse[] =
         m.add(TABLE_B, 0); \
     }
 
-WIDE_FIELD_PARSE_PAIR( 001246A0, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 001FAB70, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002800A0, 40, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D2E80, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D37D0, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D3E00, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D4170, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D4B00, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D4FA0, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D5580, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D5EE0, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D66A0, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D6D60, 0, 16 )
-WIDE_FIELD_PARSE_PAIR( 002D7740, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D7A70, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D9310, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D93B0, 8, 0 )
-WIDE_FIELD_PARSE_PAIR( 002D9730, 8, 0 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 001246A0, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 001FAB70, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002800A0, 40 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D2E80, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D37D0, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D3E00, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D4170, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D4B00, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D4FA0, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D5580, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D5EE0, 8 )
+OWN_THEN_MUX_FIELD_PARSE_PAIR( 002D6D60, 16 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D7740, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D7A70, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D9310, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D93B0, 8 )
+MUX_THEN_OWN_FIELD_PARSE_PAIR( 002D9730, 8 )
 NAMED_FIELD_PARSE_PAIR( 00427490, EvaEventFXNuggetFieldParse, FXNuggetFieldParse )
 NAMED_FIELD_PARSE_PAIR( 004274C0, SoundFXNuggetFieldParse, FXNuggetFieldParse )
 NAMED_FIELD_PARSE_PAIR( 004274F0, RayEffectFXNuggetFieldParse, FXNuggetFieldParse )

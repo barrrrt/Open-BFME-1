@@ -31,7 +31,11 @@ public:
 		void (__cdecl *buildFieldParse)(MultiIniFieldParse &));
 };
 
-extern "C" void __cdecl ModelConditionUpgradeFieldParse(MultiIniFieldParse &parse);
+// Retail pushes incremental-link thunk 0x0003B41C, which jumps to
+// ModelConditionUpgradeModuleData::buildFieldParse (0x002D66A0); the thunk is
+// named by its ledger row and has no signature of its own.
+void j_0003b41c();
+typedef void (__cdecl *BuildFieldParseProc)(MultiIniFieldParse &parse);
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/Module/ModelConditionUpgrade.h
 class ModelConditionUpgrade
@@ -45,6 +49,6 @@ ModuleData *ModelConditionUpgrade::friend_newModuleData(INI *ini)
 {
 	ModelConditionUpgradeModuleData *data = new ModelConditionUpgradeModuleData;
 	if (ini)
-		ini->initFromINIMultiProc(data, &ModelConditionUpgradeFieldParse);
+		ini->initFromINIMultiProc(data, (BuildFieldParseProc)j_0003b41c);
 	return (ModuleData *)data;
 }

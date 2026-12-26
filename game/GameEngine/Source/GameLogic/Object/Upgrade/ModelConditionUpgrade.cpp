@@ -47,9 +47,12 @@ ModelConditionUpgradeModuleData *forceModelConditionUpgradeModuleDataVtable(cons
 
 // ------------------------------------------------------------------------------------------------
 // ------------------------------------------------------------------------------------------------
-// byte-exact reconstruction: game/GameEngine/Source/GameLogic/Object/Upgrade/MaxHealthUpgrade.cpp
-// ?buildFieldParse@ModelConditionUpgradeModuleData@@ present-unmatched
-void ModelConditionUpgradeModuleData::buildFieldParse(MultiIniFieldParse& p) 
+// ?buildFieldParse@ModelConditionUpgradeModuleData@@SAXAAVMultiIniFieldParse@@@Z: retail body 0x002D66A0
+// lives in ModelConditionUpgradeModuleDataBuildFieldParse.cpp; the Zero Hour body here was a second strong
+// definition. This helper keeps the two COMDATs it emitted that are retail's:
+// UpgradeModuleData::buildFieldParse and BitFlags<117>::parseSingleBitFromINI.
+// ?forceModelConditionUpgradeFieldParse@@YAXAAVMultiIniFieldParse@@@Z absent-from-retail
+void forceModelConditionUpgradeFieldParse(MultiIniFieldParse& p)
 {
   UpgradeModuleData::buildFieldParse(p);
 

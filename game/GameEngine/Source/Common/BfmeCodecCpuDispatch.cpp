@@ -175,6 +175,15 @@ static BfmeCodecDispatchTable g_bfmeCodecDispatch;
 int *(__cdecl *g_rva01356E64)(Rva009ACBA0Context *, int);
 static BfmeDispatchFn g_bfmeCodecDispatchOutlier;
 
+// Rva009A6130PostFilterDispatch.cpp owns the two writable pointers for
+// slots 0 and 3. All three CPU tiers must set the cells that it calls.
+typedef void (__cdecl *Rva009A6130CopyY)(unsigned char *, unsigned char *,
+	unsigned int, unsigned int, unsigned int);
+typedef void (__cdecl *Rva009A6130Noise)(unsigned char *, unsigned int,
+	unsigned int, unsigned int, int);
+extern Rva009A6130CopyY g_rva01356E6C;
+extern Rva009A6130Noise g_rva01356E60;
+
 void __cdecl bfmeInstallCpuDispatchTable(void)
 {
 	int tierA, tierB, tierC;
@@ -206,9 +215,9 @@ void __cdecl bfmeInstallCpuDispatchTable(void)
 		g_bfmeCodecDispatch.slot[5] = (BfmeDispatchFn)&bfmeFilterRowByIndex8Mmx;
 		g_bfmeCodecDispatch.slot[11] = (BfmeDispatchFn)&bfmeFilterBlockPairByIndexMmx;
 		g_bfmeCodecDispatch.slot[14] = (BfmeDispatchFn)&bfmeFilterRowByIndex12Mmx;
-		g_bfmeCodecDispatch.slot[3] = (BfmeDispatchFn)&bfmeBlurRowsSse;
+		g_rva01356E6C = (Rva009A6130CopyY)&bfmeBlurRowsSse;
 		g_bfmeCodecDispatch.slot[19] = (BfmeDispatchFn)&Rva009BD470Vp6FilterSse;
-		g_bfmeCodecDispatch.slot[0] = (BfmeDispatchFn)&Rva009C0A30Vp6AddNoise;
+		g_rva01356E60 = (Rva009A6130Noise)&Rva009C0A30Vp6AddNoise;
 		return;
 	}
 	if (tierA)
@@ -238,9 +247,9 @@ void __cdecl bfmeInstallCpuDispatchTable(void)
 		g_bfmeCodecDispatch.slot[5] = (BfmeDispatchFn)&bfmeFilterRowByIndex8Mmx;
 		g_bfmeCodecDispatch.slot[11] = (BfmeDispatchFn)&bfmeFilterBlockPairByIndexMmx;
 		g_bfmeCodecDispatch.slot[14] = (BfmeDispatchFn)&bfmeFilterRowByIndex12Mmx;
-		g_bfmeCodecDispatch.slot[3] = (BfmeDispatchFn)&bfmeBlurRowsMmx;
+		g_rva01356E6C = (Rva009A6130CopyY)&bfmeBlurRowsMmx;
 		g_bfmeCodecDispatch.slot[19] = (BfmeDispatchFn)&Rva009BD570;
-		g_bfmeCodecDispatch.slot[0] = (BfmeDispatchFn)&Rva009BA790;
+		g_rva01356E60 = (Rva009A6130Noise)&Rva009BA790;
 		return;
 	}
 	g_bfmeCodecDispatch.slot[15] = (BfmeDispatchFn)&Rva009AF570FilterVert;
@@ -267,7 +276,7 @@ void __cdecl bfmeInstallCpuDispatchTable(void)
 	g_bfmeCodecDispatch.slot[5] = (BfmeDispatchFn)&Rva009AFA60FilterHoriz;
 	g_bfmeCodecDispatch.slot[11] = (BfmeDispatchFn)&Rva009AFCA0FilterVert;
 	g_bfmeCodecDispatch.slot[14] = (BfmeDispatchFn)&Rva009AFEC0FilterHoriz;
-	g_bfmeCodecDispatch.slot[3] = (BfmeDispatchFn)&bfmeBlurRows;
+	g_rva01356E6C = (Rva009A6130CopyY)&bfmeBlurRows;
 	g_bfmeCodecDispatch.slot[19] = (BfmeDispatchFn)&Rva009B6BB0;
-	g_bfmeCodecDispatch.slot[0] = (BfmeDispatchFn)&d_009a5f50;
+	g_rva01356E60 = (Rva009A6130Noise)&d_009a5f50;
 }

@@ -60,6 +60,17 @@ public:
     int tagValue;
 };
 
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
+
 // The retail XferException copy constructor delegates its text copy to the
 // same one-argument helper used by the already matched owner at 0x009D6290.
 // Keep that ABI spelling local so this definition emits the existing ILT.
@@ -104,11 +115,11 @@ Xfer &Xfer::operator==(Version &v)
             earliestVersion = v.data[0];
         }
         if (loadedVersion < earliestVersion)
-            throw XferException(2, "Found version %i but the earliest supported is %i",
-                                loadedVersion, earliestVersion);
+            THROW_XFER_EXCEPTION((2, "Found version %i but the earliest supported is %i",
+                                loadedVersion, earliestVersion));
         if (loadedVersion > previousVersion)
-            throw XferException(3, "Don't know how to load version %i (most recent is %i)",
-                                loadedVersion, previousVersion);
+            THROW_XFER_EXCEPTION((3, "Don't know how to load version %i (most recent is %i)",
+                                loadedVersion, previousVersion));
     }
     return *this;
 }

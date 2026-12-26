@@ -24,6 +24,17 @@ public:
 	int tag;
 };
 
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
+
 // ?rva009D86E0@Rva009D8630BlockWriter@@QAEXPBD@Z
 class BfmeByteStream
 {
@@ -88,7 +99,7 @@ void Rva009D8630BlockWriter::rva009D86E0(const char *name)
 		unsigned char marker = 0;
 		if (m_stream->write(&marker, 1) != 1)
 		{
-			throw XferException(1, 0);
+			THROW_XFER_EXCEPTION((1, 0));
 		}
 		return;
 	}
@@ -102,12 +113,12 @@ void Rva009D8630BlockWriter::rva009D86E0(const char *name)
 		unsigned char marker = 0xff;
 		if (m_stream->write(&marker, 1) != 1)
 		{
-			throw XferException(1, 0);
+			THROW_XFER_EXCEPTION((1, 0));
 		}
 
 		if (m_stream->write(&found->_M_val.second, 4) != 4)
 		{
-			throw XferException(1, 0);
+			THROW_XFER_EXCEPTION((1, 0));
 		}
 		return;
 	}
@@ -118,12 +129,12 @@ void Rva009D8630BlockWriter::rva009D86E0(const char *name)
 
 	if (m_stream->write(&length, 1) != 1)
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 	if (m_stream->write(name, static_cast<int>(length)) !=
 		static_cast<int>(length))
 	{
-		throw XferException(1, 0);
+		THROW_XFER_EXCEPTION((1, 0));
 	}
 
 	{

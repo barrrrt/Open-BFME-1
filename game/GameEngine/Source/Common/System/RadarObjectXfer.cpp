@@ -34,6 +34,17 @@ public:
 	int tag;
 };
 
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
+
 class Xfer
 {
 public:
@@ -134,7 +145,7 @@ void RadarObject::xfer(Xfer *xfer)
 		m_object = TheGameLogic->findObjectByID(objectID);
 		if (m_object == NULL)
 		{
-			throw XferException(5, 0);
+			THROW_XFER_EXCEPTION((5, 0));
 		}
 
 		m_object->friend_setRadarData(this);

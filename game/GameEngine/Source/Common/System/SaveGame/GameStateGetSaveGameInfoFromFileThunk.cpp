@@ -239,6 +239,17 @@ public:
 	char *text;
 	int tag;
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
 extern "C" __declspec(dllimport) int __cdecl _strcmpi(
 	const char *left, const char *right);
 
@@ -254,6 +265,7 @@ Bool GameState::getSaveGameInfoFromFile(AsciiString filename,
 	Bool done = false;
 	SnapshotBlock *blockInfo;
 	BfmeFormattedText error;
+	XferErrorStorage xferError;
 
 	if (filename.isEmpty() || saveGameInfo == 0)
 		return false;
@@ -291,7 +303,8 @@ Bool GameState::getSaveGameInfoFromFile(AsciiString filename,
 				blockInfo = findBlockInfoByToken(token, SNAPSHOT_SAVELOAD);
 				if (blockInfo == 0)
 				{
-					throw XferException(0, 0);
+					((XferException *)&xferError)->XferException::XferException(0, 0);
+					_CxxThrowException(&xferError, &g_guardTargetTypeThrowInfo);
 				}
 
 				if (_strcmpi(token.str(), "CHUNK_GameState") == 0)

@@ -25,6 +25,17 @@ public:
 	char *text;
 	int tag;
 };
+
+// The XferException throw record at VA 0x011DFE5C is recorded as
+// ?g_guardTargetTypeThrowInfo@@3HA. A throw expression would mint the compiler's
+// private name for it, so the exception is built in eight bytes of stack
+// storage and thrown through the recorded name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+struct XferErrorStorage { char *text; int tag; };
+#define THROW_XFER_EXCEPTION(args) do { XferErrorStorage xferErrorStorage; \
+	((XferException *)&xferErrorStorage)->XferException::XferException args; \
+	_CxxThrowException(&xferErrorStorage, &g_guardTargetTypeThrowInfo); } while (0)
 extern GameLogic *TheGameLogic;
 class MidVirtualSlot90Receiver;
 Xfer &__cdecl Rva0010C3C0(MidVirtualSlot90Receiver *, void *);
@@ -81,7 +92,7 @@ void Rva000A1510Owner::transfer(Xfer *xfer)
         int saveCount = count;
         *xfer == saveCount;
         if (saveCount != count) {
-            throw XferException(5, 0);
+            THROW_XFER_EXCEPTION((5, 0));
         }
         for (node = static_cast<Rva000A1510Node *>(header04->_M_left); node != header04;
             node = static_cast<Rva000A1510Node *>(_STL::_Rb_global<bool>::_M_increment(node))) {
@@ -89,7 +100,7 @@ void Rva000A1510Owner::transfer(Xfer *xfer)
             unsigned id = state->id04;
             *xfer == id;
             if (id != state->id04) {
-                throw XferException(5, 0);
+                THROW_XFER_EXCEPTION((5, 0));
             }
             *xfer == *reinterpret_cast<Snapshot *>(state);
         }
@@ -98,7 +109,7 @@ void Rva000A1510Owner::transfer(Xfer *xfer)
             current1C = reinterpret_cast<Rva000A1510State *>(
                 reinterpret_cast<Rva000A1310StateMachine *>(this)->lookup(default18));
             if (!current1C) {
-                throw XferException(5, 0);
+                THROW_XFER_EXCEPTION((5, 0));
             }
         }
         *xfer == *reinterpret_cast<Snapshot *>(current1C);

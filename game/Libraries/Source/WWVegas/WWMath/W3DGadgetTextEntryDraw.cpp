@@ -1,8 +1,8 @@
 // cl: /DNDEBUG /DWIN32 /MD /EHsc /Iinputs/reference/shims/stringbaseunicode /Igame/Libraries/Source/WWVegas/WWLib
-// W3DGadgetTextEntryDraw (retail 0x00798F30, 495 bytes) and the file-static
-// text renderer it calls directly, retail 0x007986C0 (1720 bytes), in one TU
-// as retail has them: 0x00798F30 reaches 0x007986C0 with a direct call, not
-// through the ILT, so the helper is internal to this file.
+// W3DGadgetTextEntryDraw (0x00798F30) and W3DGadgetTextEntryImageDraw
+// (0x007991A0) both call the seven-word text renderer at 0x007986C0
+// directly. Keep both callbacks with that file-static helper, as in BFME 2
+// W3DTextEntry.cpp. Offsets and virtual slots here are BFME 1's.
 //
 // The renderer only matches as that static: compiled with external linkage
 // MSVC 7.1 loads x late and gives EBX to the window in the IME/font region,
@@ -26,7 +26,7 @@
 // declares only the slots the body calls, at their retail offsets, as
 // TextTypeTransitionDraw.cpp does for the same DisplayString table.
 //
-// Both bodies are written against BFME ABI slices (DisplayString,
+// All three bodies are written against BFME ABI slices (DisplayString,
 // IMEManagerInterface and GameWindowManager vtables, the EntryData and
 // GameWindow layouts) instead of the Zero Hour headers, whose vtables and
 // layouts differ; the caller's getSize is DisplayString slot +0x3C.
@@ -57,12 +57,12 @@
 
 // FILE: W3DGadgetTextEntryDraw.cpp //////////////////////////////////////////
 //-----------------------------------------------------------------------------
-//                                                                          
-//                       Westwood Studios Pacific.                          
-//                                                                          
-//                       Confidential Information                           
-//                Copyright (C) 2001 - All Rights Reserved                  
-//                                                                          
+//
+//                       Westwood Studios Pacific.
+//
+//                       Confidential Information
+//                Copyright (C) 2001 - All Rights Reserved
+//
 //-----------------------------------------------------------------------------
 //
 // Project:   RTS3
@@ -173,7 +173,18 @@ struct EntryData
 	Int scrollPos;						// +0x24
 };
 
-class Image;
+// BFME 1 reads image dimensions from the size pair at +0x24.
+// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameClient/Image.h
+class Image
+{
+public:
+	Int getImageWidth() const { return m_imageSize.x; }
+	Int getImageHeight() const { return m_imageSize.y; }
+
+private:
+	unsigned char m_unmodelled00[0x24];
+	ICoord2D m_imageSize;
+};
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameClient/WinInstanceData.h
 struct WinDrawData
@@ -192,6 +203,9 @@ public:
 private:
 	unsigned char m_unmodelled00[ 8 ];
 	UnsignedInt m_state;				// +0x08
+	unsigned char m_unmodelled0C[0x17C - 0x0C];
+public:
+	ICoord2D m_imageOffset;           // +0x17C
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameClient/GameWindow.h
@@ -216,10 +230,13 @@ public:
 	Color winGetIMECompositeTextColor();
 	Color winGetIMECompositeBorderColor();
 
+	const Image *winGetEnabledImage( Int index ) { return m_enabledDrawData[ index ].image; }
 	Color winGetEnabledColor( Int index ) { return m_enabledDrawData[ index ].color; }
 	Color winGetEnabledBorderColor( Int index ) { return m_enabledDrawData[ index ].borderColor; }
+	const Image *winGetDisabledImage( Int index ) { return m_disabledDrawData[ index ].image; }
 	Color winGetDisabledColor( Int index ) { return m_disabledDrawData[ index ].color; }
 	Color winGetDisabledBorderColor( Int index ) { return m_disabledDrawData[ index ].borderColor; }
+	const Image *winGetHiliteImage( Int index ) { return m_hiliteDrawData[ index ].image; }
 	Color winGetHiliteColor( Int index ) { return m_hiliteDrawData[ index ].color; }
 	Color winGetHiliteBorderColor( Int index ) { return m_hiliteDrawData[ index ].borderColor; }
 
@@ -230,13 +247,6 @@ private:
 	WinDrawData m_hiliteDrawData[ 9 ];		// +0x120
 };
 
-// GadgetTextEntry.h header inlines over draw-data index 0.
-inline Color GadgetTextEntryGetEnabledColor( GameWindow *g ) { return g->winGetEnabledColor( 0 ); }
-inline Color GadgetTextEntryGetEnabledBorderColor( GameWindow *g ) { return g->winGetEnabledBorderColor( 0 ); }
-inline Color GadgetTextEntryGetDisabledColor( GameWindow *g ) { return g->winGetDisabledColor( 0 ); }
-inline Color GadgetTextEntryGetDisabledBorderColor( GameWindow *g ) { return g->winGetDisabledBorderColor( 0 ); }
-inline Color GadgetTextEntryGetHiliteColor( GameWindow *g ) { return g->winGetHiliteColor( 0 ); }
-inline Color GadgetTextEntryGetHiliteBorderColor( GameWindow *g ) { return g->winGetHiliteBorderColor( 0 ); }
 
 inline Int BitTest( UnsignedInt bits, UnsignedInt mask ) { return ( bits & mask ) != 0; }
 #define FALSE 0
@@ -281,7 +291,7 @@ public:
 	virtual void slot0C0(); virtual void slot0C4(); virtual void slot0C8(); virtual void slot0CC();
 	virtual void slot0D0(); virtual void slot0D4(); virtual void slot0D8(); virtual void slot0DC();
 	virtual void slot0E0(); virtual void slot0E4(); virtual void slot0E8(); virtual void slot0EC();
-	virtual void slot0F0(); virtual void slot0F4();
+	virtual void slot0F0(); virtual void winDrawImage( const Image *image, Int startX, Int startY, Int endX, Int endY, Color color = -1 );
 	virtual void winFillRect( Color color, Real width, Int startX, Int startY, Int endX, Int endY );	// +0xF8
 	virtual void winOpenRect( Color color, Real width, Int startX, Int startY, Int endX, Int endY );	// +0xFC
 };
@@ -309,7 +319,9 @@ static void Rva007986C0( GameWindow *window, Color textColor, Color textDropColo
 		if( e->secretText )
 		{
 			e->sText->setText( UnicodeString::TheEmptyString );
-			Int len = composition.getLength() + e->text->getTextLength();
+			// Read the same StringBase storage as the destructor above.
+			const StringBase<unsigned short> &buffer = reinterpret_cast<const StringBase<unsigned short> &>(composition);
+			Int len = buffer.getLength() + e->text->getTextLength();
 			for( Int i = 0; i < len; i++ )
 				e->sText->appendChar( '*' );
 		}
@@ -451,7 +463,7 @@ void W3DGadgetTextEntryDraw( GameWindow *window, WinInstanceData *instData )
 {
 	EntryData *e = (EntryData *)window->winGetUserData();
 	DefaultConstructed00798f30<ICoord2D> origin, size, start, end;
-	Color backBorder, backColor, textColor, textBorder, 
+	Color backBorder, backColor, textColor, textBorder,
 			compositeColor, compositeBorder;
 
 	// cancel unichar flag
@@ -469,8 +481,8 @@ void W3DGadgetTextEntryDraw( GameWindow *window, WinInstanceData *instData )
 		compositeBorder	= window->winGetDisabledTextBorderColor();
 		textColor		= window->winGetDisabledTextColor();
 		textBorder	= window->winGetDisabledTextBorderColor();
-		backColor		= GadgetTextEntryGetDisabledColor( window );
-		backBorder	= GadgetTextEntryGetDisabledBorderColor( window );
+		backColor		= window->winGetDisabledColor( 0 );
+		backBorder	= window->winGetDisabledBorderColor( 0 );
 
 	}  // end if, disabled
 	else if( BitTest( instData->getState(), WIN_STATE_HILITED ) )
@@ -480,8 +492,8 @@ void W3DGadgetTextEntryDraw( GameWindow *window, WinInstanceData *instData )
 		compositeBorder	= window->winGetIMECompositeBorderColor();
 		textColor		= window->winGetHiliteTextColor();
 		textBorder	= window->winGetHiliteTextBorderColor();
-		backColor		= GadgetTextEntryGetHiliteColor( window );
-		backBorder	= GadgetTextEntryGetHiliteBorderColor( window );
+		backColor		= window->winGetHiliteColor( 0 );
+		backBorder	= window->winGetHiliteBorderColor( 0 );
 
 	}  // end else if, hilited
 	else
@@ -491,8 +503,8 @@ void W3DGadgetTextEntryDraw( GameWindow *window, WinInstanceData *instData )
 		compositeBorder	= window->winGetIMECompositeBorderColor();
 		textColor		= window->winGetEnabledTextColor();
 		textBorder	= window->winGetEnabledTextBorderColor();
-		backColor		= GadgetTextEntryGetEnabledColor( window );
-		backBorder	= GadgetTextEntryGetEnabledBorderColor( window );
+		backColor		= window->winGetEnabledColor( 0 );
+		backBorder	= window->winGetEnabledBorderColor( 0 );
 
 	}  // end else, just enabled
 
@@ -541,4 +553,157 @@ void W3DGadgetTextEntryDraw( GameWindow *window, WinInstanceData *instData )
 
 }  // end W3DGadgetTextEntryDraw
 
+// The FunctionLexicon callback table identifies this 860-byte body.
+// Both callbacks clear the flag at EntryData +0x15 and measure via DisplayString
+// slot 15. The image variant reads the draw arrays above and calls slot +0xF4.
+void W3DGadgetTextEntryImageDraw( GameWindow *window, WinInstanceData *instData )
+{
+	EntryData *e = (EntryData *)window->winGetUserData();
+	ICoord2D origin, size, start, end;
+	Color textColor, textBorder;
+	Color compositeColor, compositeBorder;
+	const Image *leftImage, *rightImage, *centerImage, *smallCenterImage;
+	Int xOffset, yOffset;
+	Int i;
 
+	// cancel unichar flag
+	*((unsigned char *)e + 0x15) = FALSE;
+
+	// get size and position of window
+	window->winGetScreenPosition( &origin.x, &origin.y );
+	window->winGetSize( &size.x, &size.y );
+
+	// get image offset
+	xOffset = instData->m_imageOffset.x;
+	yOffset = instData->m_imageOffset.y;
+
+	// get the right colors
+	if( BitTest( window->winGetStatus(), WIN_STATUS_ENABLED ) == FALSE )
+	{
+
+		textColor					= window->winGetDisabledTextColor();
+		textBorder				= window->winGetDisabledTextBorderColor();
+		compositeColor		= window->winGetDisabledTextColor();
+		compositeBorder		= window->winGetDisabledTextBorderColor();
+		leftImage					= window->winGetDisabledImage( 0 );
+		rightImage				= window->winGetDisabledImage( 1 );
+		centerImage				= window->winGetDisabledImage( 2 );
+		smallCenterImage	= window->winGetDisabledImage( 3 );
+
+	}  // end if, disabled
+	else if( BitTest( instData->getState(), WIN_STATE_HILITED ) )
+	{
+
+		textColor					= window->winGetHiliteTextColor();
+		textBorder				= window->winGetHiliteTextBorderColor();
+		compositeColor		= window->winGetIMECompositeTextColor();
+		compositeBorder		= window->winGetIMECompositeBorderColor();
+		leftImage					= window->winGetHiliteImage( 0 );
+		rightImage				= window->winGetHiliteImage( 1 );
+		centerImage				= window->winGetHiliteImage( 2 );
+		smallCenterImage	= window->winGetHiliteImage( 3 );
+
+	}  // end else if, hilited
+	else
+	{
+
+		textColor					= window->winGetEnabledTextColor();
+		textBorder				= window->winGetEnabledTextBorderColor();
+		compositeColor		= window->winGetIMECompositeTextColor();
+		compositeBorder		= window->winGetIMECompositeBorderColor();
+		leftImage					= window->winGetEnabledImage( 0 );
+		rightImage				= window->winGetEnabledImage( 1 );
+		centerImage				= window->winGetEnabledImage( 2 );
+		smallCenterImage	= window->winGetEnabledImage( 3 );
+
+	}  // end else, just enabled
+
+	if (leftImage && rightImage)
+	{
+	// get image sizes for the ends
+		ICoord2D leftSize, rightSize;
+		leftSize.x = leftImage->getImageWidth();
+		leftSize.y = leftImage->getImageHeight();
+		rightSize.x = rightImage->getImageWidth();
+		rightSize.y = rightImage->getImageHeight();
+
+		// get two key points used in the end drawing
+		ICoord2D leftEnd, rightStart;
+		leftEnd.x = origin.x + leftSize.x + xOffset;
+		leftEnd.y = origin.y + size.y + yOffset;
+		rightStart.x = origin.x + size.x - rightSize.x + xOffset;
+		rightStart.y = origin.y + yOffset;
+
+		// draw the center repeating bar
+		Int centerWidth, pieces;
+
+		// get width we have to draw our repeating center in
+		centerWidth = rightStart.x - leftEnd.x;
+
+		// how many whole repeating pieces will fit in that width
+		pieces = centerWidth / centerImage->getImageWidth();
+
+		// draw the pieces
+		start.x = leftEnd.x;
+		start.y = origin.y + yOffset;
+		end.y = start.y + size.y;
+		for( i = 0; i < pieces; i++ )
+		{
+			end.x = start.x + centerImage->getImageWidth();
+			TheWindowManager->winDrawImage( centerImage,
+																			start.x, start.y,
+																			end.x, end.y );
+			start.x += centerImage->getImageWidth();
+
+		}  // end for i
+
+		//
+		// how many small repeating pieces will fit in the gap from where the
+		// center repeating bar stopped and the right image, draw them
+		// and overlapping underneath where the right end will go
+		//
+		centerWidth = rightStart.x - start.x;
+		pieces = centerWidth / smallCenterImage->getImageWidth() + 1;
+		end.y = start.y + size.y;
+		for( i = 0; i < pieces; i++ )
+		{
+			end.x = start.x + smallCenterImage->getImageWidth();
+			TheWindowManager->winDrawImage( smallCenterImage,
+																			start.x, start.y,
+																			end.x, end.y );
+			start.x += smallCenterImage->getImageWidth();
+
+		}  // end for i
+
+		// draw left end
+		start.x = origin.x + xOffset;
+		start.y = origin.y + yOffset;
+		end = leftEnd;
+		TheWindowManager->winDrawImage(leftImage, start.x, start.y, end.x, end.y);
+
+		// draw right end
+		start = rightStart;
+		end.x = start.x + rightSize.x;
+		end.y = start.y + size.y;
+		TheWindowManager->winDrawImage(rightImage, start.x, start.y, end.x, end.y);
+
+	}
+
+	// draw the text
+	Int textWidth, fontHeight;
+	e->text->getSize( &textWidth, &fontHeight );
+	Int startOffset = 5;
+	volatile Int width;
+
+	width = size.x - (2 * startOffset);
+	start.x = origin.x + startOffset;  // offset a little bit into the entry
+	if( BitTest( window->winGetStatus(), WIN_STATUS_ONE_LINE ) )
+		start.y = size.y / 2 - (fontHeight + 1) / 2;
+	else
+		start.y = origin.y + startOffset;  // offset a little bit into the entry
+
+	// draw the edit text
+	Rva007986C0( window, textColor, textBorder, compositeColor, compositeBorder,
+										 start.x, start.y );
+
+}  // end W3DGadgetTextEntryImageDraw

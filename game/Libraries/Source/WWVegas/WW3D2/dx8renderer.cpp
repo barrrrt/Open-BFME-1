@@ -47,7 +47,11 @@
 // BFME's index-buffer constructor takes the count in a full 32-bit slot.
 #define BFME_DYNAMIC_IB_UINT_CTOR_ABI
 #define MUTEX_H
+// The shared header still declares a by-value renderer. BFME 1 loads a
+// pointer from VA 0x0134B0E8, owned by Rva008FD2A0Inv.cpp.
+#define TheDX8MeshRenderer Rva00948BD0HeaderMeshRenderer
 #include "dx8renderer.h"
+#undef TheDX8MeshRenderer
 #include "dx8wrapper.h"
 #include "dx8polygonrenderer.h"
 #include "dx8vertexbuffer.h"
@@ -68,10 +72,7 @@
 #include "stripoptimizer.h"
 #include "meshgeometry.h"
 
-/*
-** Global Instance of the DX8MeshRender
-*/
-DX8MeshRendererClass TheDX8MeshRenderer;
+extern DX8MeshRendererClass *TheDX8MeshRenderer;
 bool DX8TextureCategoryClass::m_gForceMultiply = false; // Forces opaque materials to use the multiply blend - pseudo transparent effect.  jba.
 // ----------------------------------------------------------------------------
 
@@ -244,23 +245,13 @@ void DX8TextureCategoryClass::Add_Polygon_Renderer(DX8PolygonRendererClass* p_re
 	p_renderer->Set_Texture_Category(this);
 }
 
-// BFME holds the mesh renderer behind a pointer: the two loads below are
-// `mov eax, dword ptr [?TheDX8MeshRenderer]`, i.e. a load of the slot, where the
-// address of an object of the vendored header's shape would have been folded
-// into the operand. dx8renderer.h declares that slot as an object, so read it
-// through a pointer type; the cast is a layout no-op.
-static __forceinline DX8MeshRendererClass *dx8_mesh_renderer(void)
-{
-	return *reinterpret_cast<DX8MeshRendererClass **>(&TheDX8MeshRenderer);
-}
-
 void DX8TextureCategoryClass::Remove_Polygon_Renderer(DX8PolygonRendererClass* p_renderer)
 {
 	PolygonRendererList.Remove(p_renderer);
 	p_renderer->Set_Texture_Category(NULL);
 	if (PolygonRendererList.Peek_Head() == NULL) {
 		container->Remove_Texture_Category(this);
-		DX8MeshRendererClass *renderer = dx8_mesh_renderer();
+		DX8MeshRendererClass *renderer = TheDX8MeshRenderer;
 		if (renderer)
 			renderer->texture_category_delete_list.Add_Tail(this);
 	}
@@ -276,7 +267,7 @@ void DX8FVFCategoryContainer::Remove_Texture_Category(DX8TextureCategoryClass* t
 		// If any of the texture category lists has anything in it, no need to delete this container
 		if (texture_category_list[pass].Peek_Head() != NULL) return;
 	}
-	DX8MeshRendererClass *renderer = dx8_mesh_renderer();
+	DX8MeshRendererClass *renderer = TheDX8MeshRenderer;
 	if (renderer)
 		renderer->fvf_category_container_delete_list.Add_Tail(this);
 }

@@ -23,3 +23,20 @@ The source is unchanged (SHA256 `ebdf01492ec9a6913a303add874401a843ac368c0cf4b6d
 | `0x00C71380` | `_$E26` | `_$E25` | 40 bytes |
 
 Only the ledger object-symbol bindings change. Retail identities, extents, source, pins, data declarations, and row order remain unchanged. No new code, static-data, or runtime-layout coverage is claimed. Review: literal-a/build/dx8-final75-analysis/receipt.json SHA5e9d6a2d961b05eb52c7eaf6949fb7a9c9c74f8f568d22500fb91399f6f4b757.
+
+## Renderer pointer ownership and pool registrations
+
+Removing the obsolete by-value renderer from dx8renderer.cpp leaves the
+existing renderer pointer at VA 0x0134B0E8 in Rva008FD2A0Inv.cpp. The loads
+at RVAs 0x00947D30 + 0x36 and 0x00946650 + 0x5F already read that pointer.
+Both bodies retain all instruction bytes and only their DIR32 symbol changes.
+
+The removal shifts four compiler ordinals. CRT slots 0x012A5DC8 and
+0x012A5DCC still point to the 12-byte registrations at RVAs 0x00C6E050
+and 0x00C6E060. The first now emits as _$E18 and pushes _$E19, the
+PolyRenderTaskClass cleanup at RVA 0x00C71350. The second emits as _$E21
+and pushes _$E22, the MatPassTaskClass cleanup at RVA 0x00C71380. Both
+call atexit at VA 0x00DF6E26. Each 40-byte callback references its own
+allocator at offset 4 twice (VAs 0x0134B12C and 0x0134B140 respectively)
+and calls operator delete at VA 0x00C81EB0. Applying every relocation
+reproduces all 104 retail bytes. INT3 follows each function.

@@ -18,6 +18,7 @@ class SceneIterator;
 class CameraClass;
 class ChunkSaveClass;
 class ChunkLoadClass;
+struct Rva00943FF0Bounds;
 
 class SceneClass : public RefCountClass
 {
@@ -31,7 +32,7 @@ public:
     virtual ~SceneClass();
     virtual void Add_Render_Object(RenderObjClass *obj);
     virtual void Remove_Render_Object(RenderObjClass *obj);
-    virtual SceneIterator *Create_Iterator(bool onlyvisible) = 0;
+    virtual SceneIterator *Create_Iterator() = 0;
     virtual void Destroy_Iterator(SceneIterator *it) = 0;
     virtual void Set_Ambient_Light(const Vector3 &color);
     virtual const Vector3 &Get_Ambient_Light();
@@ -57,10 +58,10 @@ public:
     // SceneClass's vftable (0x0113CEC8) holds _purecall (0x00C8C500) at slots
     // 17/18/19, between Compute_Point_Visibility and Save; SimpleSceneClass's
     // (0x0113CF48) overrides them with 0x009197C2 / 0x009448C0 / 0x009448D0.
-    // Bodies and identities unproven, so the slots stay named by position.
-    virtual void Slot17(void) = 0;
-    virtual void Slot18(void) = 0;
-    virtual void Slot19(void) = 0;
+    // Bodies in Rva009448C0SceneForwarders.cpp.
+    virtual int rva006FCBC0() = 0;
+    virtual void forwardBounds(const Rva00943FF0Bounds &bounds) = 0;
+    virtual void rva009448D0(unsigned int level) = 0;
     virtual void Save(ChunkSaveClass &save);
     virtual void Load(ChunkLoadClass &load);
 protected:
@@ -115,10 +116,13 @@ public:
     virtual void Remove_All_Render_Objects();
     virtual void Register(RenderObjClass *obj, RegType for_what);
     virtual void Unregister(RenderObjClass *obj, RegType for_what);
-    virtual SceneIterator *Create_Iterator(bool onlyvisible);
+    virtual SceneIterator *Create_Iterator();
     virtual void Destroy_Iterator(SceneIterator *it);
     virtual void Visibility_Check(CameraClass *camera);
     virtual float Compute_Point_Visibility(RenderInfoClass &info, const Vector3 &point);
+    virtual int rva006FCBC0();
+    virtual void forwardBounds(const Rva00943FF0Bounds &bounds);
+    virtual void rva009448D0(unsigned int level);
 private:
     BfmeSceneVector scene_vector;
     RefRenderObjListClass list_5c;

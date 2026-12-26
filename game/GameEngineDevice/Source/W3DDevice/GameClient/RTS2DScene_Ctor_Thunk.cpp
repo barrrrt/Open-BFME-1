@@ -53,8 +53,6 @@ public:
 	}
 };
 
-#include "../../../../GameEngine/Include/Common/ScalarTypes.h"
-
 class SceneClass;
 
 #define NEW_REF( C, P ) ( new C P )
@@ -134,45 +132,6 @@ public:
 	unsigned char m_unknownC5[3];
 };
 
-// The retail body at 0x00944940 is the real SimpleSceneClass constructor: its
-// final vptr is 0x0113CF48 and its slots 2/3/4 are the matched SimpleSceneClass
-// Add, Remove and Create_Iterator bodies.  The opaque tail is the proven
-// 0x108-byte scene subobject layout also used by the matched destructor.
-class SimpleSceneClass
-{
-public:
-	SimpleSceneClass();
-	virtual ~SimpleSceneClass();
-	virtual void Add_Render_Object( RenderObjClass *obj );
-	virtual void Remove_Render_Object( RenderObjClass *obj );
-	virtual void *Create_Iterator();
-
-private:
-	unsigned char m_sceneLayout[0x104];
-};
-
-class SubsystemInterface
-{
-public:
-	SubsystemInterface();
-	virtual ~SubsystemInterface();
-	virtual void init() {}
-	virtual Bool loadIniFilesFromLegend();
-	virtual void postProcessLoadStandIn() {}
-	virtual void reset() {}
-	virtual void update() {}
-	virtual void draw() {}
-
-	void setNameLocal( AsciiString name )
-	{
-		AsciiString &nameSlot = m_name;
-		nameSlot = name;
-	}
-
-private:
-	AsciiString m_name;
-};
-
 class ShaderClass
 {
 public:
@@ -195,19 +154,10 @@ public:
 	void *m_vertexBufferScreen;
 };
 
+#include "rts2dscene_bases.h"
+
 typedef char BfmeRenderObjClassSizeCheck[( sizeof( RenderObjClass ) == 0xc8 ) ? 1 : -1];
 typedef char BfmeW3DStatusCircleSizeCheck[( sizeof( W3DStatusCircle ) == 0xec ) ? 1 : -1];
-
-class RTS2DScene : public SimpleSceneClass, public SubsystemInterface
-{
-public:
-	RTS2DScene();
-	virtual ~RTS2DScene();
-
-private:
-	RenderObjClass *m_status;
-	void *m_camera;
-};
 
 // ??0RTS2DScene@@QAE@XZ
 RTS2DScene::RTS2DScene()

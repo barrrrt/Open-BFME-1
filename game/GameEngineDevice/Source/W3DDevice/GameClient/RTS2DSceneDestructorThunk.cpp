@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /MD /EHsc
+// cl: /Igame/Libraries/Source/WWVegas/WWLib /DNDEBUG /MD /EHsc
 // Open-BFME5: convert the retail RTS2DScene destructor to clean C++.
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib/refcount.h
@@ -14,8 +14,9 @@ public:
 		}
 	}
 
-protected:
 	virtual void Delete_This(void);
+
+protected:
 	int NumRefs;
 };
 
@@ -23,37 +24,8 @@ class RenderObjClass : public RefCountClass
 {
 };
 
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/scene.h
-class SimpleSceneClass
-{
-public:
-	virtual ~SimpleSceneClass();
-	virtual void Remove_Render_Object(RenderObjClass *obj);
-
-private:
-	unsigned char m_pad[0x104];
-};
-
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/SubsystemInterface.h
-class SubsystemInterface
-{
-public:
-	virtual ~SubsystemInterface();
-
-private:
-	unsigned char m_pad[4];
-};
-
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include/W3DDevice/GameClient/W3DScene.h
-class RTS2DScene : public SimpleSceneClass, public SubsystemInterface
-{
-public:
-	virtual ~RTS2DScene();
-
-private:
-	RenderObjClass *m_status;
-	void *m_camera;
-};
+#include "ascii_string.h"
+#include "rts2dscene_bases.h"
 
 // ??1RTS2DScene@@UAE@XZ
 RTS2DScene::~RTS2DScene()
@@ -64,4 +36,18 @@ RTS2DScene::~RTS2DScene()
 		m_status->Release_Ref();
 		m_status = 0;
 	}
+}
+
+// Slots 1, 4 and 5 of the SubsystemInterface table. Zero Hour's are empty as well.
+
+void RTS2DScene::init()
+{
+}
+
+void RTS2DScene::update()
+{
+}
+
+void RTS2DScene::reset()
+{
 }

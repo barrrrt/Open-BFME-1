@@ -7,7 +7,8 @@
 //   1 init                  4 reset                          7 0x009A16C0
 //   2 the legend lookup     5 update                         8 0x009A16D0
 //     (0x009A1A50)
-// Zero Hour's draw is gone. Slots 6 to 8 have no proven name; their bodies are in
+// Slot 7 is Zero Hour's draw (identity_evidence/00711a40-rts2dscene-tables.md), which
+// the ledger still calls unidentifiedSlot07. Slots 6 and 8 have no proven name. Bodies:
 // SubsystemInterfacePostProcessLoad.cpp and Rva009A16C0.cpp.
 
 #pragma once

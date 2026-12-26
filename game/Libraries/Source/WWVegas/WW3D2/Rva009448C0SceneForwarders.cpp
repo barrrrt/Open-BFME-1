@@ -1,6 +1,8 @@
 // cl: /O2 /DNDEBUG /MD
-// Retail 0x009448C0 / 0x009448D0. Both adjust the receiver by +0x34
-// and tail-call the matched BfmeSceneVector methods below.
+// Slots 17 to 19 of SimpleSceneClass's table (VA 0x0113CF48), which Zero Hour lacks.
+// The first returns the word the constructor sets to 1; the other two adjust the
+// receiver by +0x34 and tail-call the matched BfmeSceneVector methods below.
+// Evidence: identity_evidence/00711a40-rts2dscene-tables.md.
 struct Rva00943FF0Bounds { float value[6]; };
 class BfmeSceneVector
 {
@@ -14,20 +16,29 @@ private:
     float m_scale;
     unsigned int m_levelMask;
 };
-class Rva009448C0SceneView
+class SimpleSceneClass
 {
 public:
-    void forwardBounds(const Rva00943FF0Bounds &bounds);
-    void rva009448D0(unsigned int level);
+    virtual int rva006FCBC0();
+    virtual void forwardBounds(const Rva00943FF0Bounds &bounds);
+    virtual void rva009448D0(unsigned int level);
 private:
-    unsigned char m_prefix[0x34];
+    unsigned char m_prefix[0x30];
     BfmeSceneVector m_grid;
+    unsigned char m_lists[0xA8];
+    int m_104;
 };
-void Rva009448C0SceneView::forwardBounds(const Rva00943FF0Bounds &bounds)
+typedef char SimpleSceneClassSizeCheck[(sizeof(SimpleSceneClass) == 0x108) ? 1 : -1];
+
+int SimpleSceneClass::rva006FCBC0()
+{
+    return m_104;
+}
+void SimpleSceneClass::forwardBounds(const Rva00943FF0Bounds &bounds)
 {
     m_grid.rva00943FF0(bounds);
 }
-void Rva009448C0SceneView::rva009448D0(unsigned int level)
+void SimpleSceneClass::rva009448D0(unsigned int level)
 {
     m_grid.Set_Level(level);
 }

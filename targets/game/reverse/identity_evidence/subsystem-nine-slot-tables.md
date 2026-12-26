@@ -12,7 +12,7 @@ base table (VA 0x01141640) and every derived one below agree:
 | 4 | reset | per class |
 | 5 | update | per class |
 | 6 | unnamed; returns false, `ret 4` | 0x00067940 |
-| 7 | unnamed; `ret` | 0x009A16C0 |
+| 7 | draw, see 00711a40-rts2dscene-tables.md; `ret` | 0x009A16C0 |
 | 8 | unnamed; `ret 4` | 0x009A16D0 |
 
 Five units built the six-slot base, so their tables were not retail's:

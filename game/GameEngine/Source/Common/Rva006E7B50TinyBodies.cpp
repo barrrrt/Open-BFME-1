@@ -160,29 +160,6 @@ int Rva006FBDA0Body::body() const
     return m_value;
 }
 
-class Rva006FCB10Body
-{
-public:
-    Rva006FCB10Body *body();
-};
-
-// ?body@Rva006FCB10Body@@QAEPAV1@XZ
-Rva006FCB10Body *Rva006FCB10Body::body()
-{
-    return reinterpret_cast<Rva006FCB10Body *>(reinterpret_cast<char *>(this) + 8);
-}
-
-class Rva006FCBB0Body
-{
-public:
-    void body(int value);
-};
-
-// ?body@Rva006FCBB0Body@@QAEXH@Z
-void Rva006FCBB0Body::body(int value)
-{
-}
-
 class Rva00701E80Body
 {
 public:
@@ -293,4 +270,40 @@ private:
 int Rva00703C30Body::body() const
 {
     return m_value;
+}
+
+// Retail reaches 0x003D4E20 and 0x007C1100 only through their thunks, and the thunk
+// table rules out the SceneClass names they used to carry.
+class Rva003D4E20Body
+{
+public:
+    void setFlag(bool value);
+
+private:
+    char m_padding[0x1C];
+    bool m_flag;
+};
+
+// ?setFlag@Rva003D4E20Body@@QAEX_N@Z
+void Rva003D4E20Body::setFlag(bool value)
+{
+    m_flag = value;
+}
+
+class Rva007C1100Object
+{
+public:
+    virtual ~Rva007C1100Object();
+};
+
+class Rva007C1100Body
+{
+public:
+    void destroy(Rva007C1100Object *object);
+};
+
+// ?destroy@Rva007C1100Body@@QAEXPAVRva007C1100Object@@@Z
+void Rva007C1100Body::destroy(Rva007C1100Object *object)
+{
+    delete object;
 }

@@ -10,6 +10,14 @@ class SubsystemInterface
 {
 public:
 	virtual ~SubsystemInterface();
+	virtual void init() = 0;
+	virtual bool loadIniFilesFromLegend();
+	virtual void postProcessLoad();
+	virtual void reset() = 0;
+	virtual void update() = 0;
+	virtual bool rva00067940(int arg);
+	virtual void unidentifiedSlot07();
+	virtual void unidentifiedSlot08(int arg);
 
 private:
 	char m_bfmePad04[4];
@@ -30,6 +38,9 @@ class TerrainRoadCollection : public SubsystemInterface
 {
 public:
 	virtual ~TerrainRoadCollection();
+	virtual void init();
+	virtual void reset();
+	virtual void update();
 
 private:
 	TerrainRoadType *m_roadList;

@@ -40,13 +40,12 @@ class DX8Wrapper
 public:
 	static void Set_Render_Target(IDirect3DSurface8 *renderTarget, IDirect3DSurface8 *depthBuffer);
 
-private:
+protected:
 	static IDirect3DDevice8 *D3DDevice;
 	static IDirect3DSurface8 *CurrentRenderTarget;
 	static IDirect3DSurface8 *CurrentDepthBuffer;
 	static IDirect3DSurface8 *DefaultRenderTarget;
 	static IDirect3DSurface8 *DefaultDepthBuffer;
-protected:
 	static bool IsRenderToTexture;
 };
 

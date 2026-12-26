@@ -72,7 +72,16 @@ public:
 template <> bool VectorClass<BfmeHandleCX>::Resize(int newsize, BfmeHandleCX const *array);
 template <> void VectorClass<BfmeHandleCX>::Clear(void);
 
-BfmeHandleCX Load_Texture(ChunkLoadClass &cload);
+// Load_Texture at 0x0090EB00 returns one owning pointer through a hidden
+// result. Its emitted type is BFMEWaterTrackTextureHandle. Expose that
+// one slot as the context's existing handle so both assignments preserve
+// the +4 word increments and Release_Ref calls.
+class BFMEWaterTrackTextureHandle
+{
+public:
+    BfmeHandleCX texture;
+};
+BFMEWaterTrackTextureHandle Load_Texture(ChunkLoadClass &cload);
 
 class VertexMaterialClass {
 public:
@@ -157,9 +166,9 @@ bool MeshModelClass::read_vertex_materials(ChunkLoadClass &cload,MeshLoadContext
 // RET 8 at 0x0096ED58 ends before five INT3 bytes at 0x0096ED5B.
 bool MeshModelClass::read_textures(ChunkLoadClass &cload, MeshLoadContextClass *context)
 {
-    BfmeHandleCX newtex = ::Load_Texture(cload);
-    while (newtex.p != 0) {
-        context->Add_Texture(newtex);
+    BFMEWaterTrackTextureHandle newtex = ::Load_Texture(cload);
+    while (newtex.texture.p != 0) {
+        context->Add_Texture(newtex.texture);
         newtex = ::Load_Texture(cload);
     }
     return true;

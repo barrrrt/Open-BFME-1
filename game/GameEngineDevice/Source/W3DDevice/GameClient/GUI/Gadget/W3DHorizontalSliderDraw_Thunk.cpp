@@ -23,16 +23,6 @@
 // look like allocation noise rather than a source-level fact.  Same fix as
 // IMECandidateMainDraw 0x004C4AB0.
 
-// This unit's GameWindow view defines the winGet*Color accessors inline 4 bytes
-// past retail's slots (0x0047A260/0x0047A2A0/0x0047A2E0, 0x00484260, 0x0059E4A0,
-// 0x0078CF80) and emits those COMDAT copies; rename them so only retail-equal
-// copies carry the names. Inlined calls are unchanged.
-#define winGetEnabledColor winGetEnabledColor_LocalView
-#define winGetEnabledBorderColor winGetEnabledBorderColor_LocalView
-#define winGetDisabledColor winGetDisabledColor_LocalView
-#define winGetDisabledBorderColor winGetDisabledBorderColor_LocalView
-#define winGetHiliteColor winGetHiliteColor_LocalView
-#define winGetHiliteBorderColor winGetHiliteBorderColor_LocalView
 #include <wchar.h>
 #include "string_base.h"
 #include "Common/UnicodeString.h"
@@ -112,12 +102,7 @@ public:
 	const Image *winGetDisabledImage(Int index) { return m_disabledDrawData[index].image; }
 	const Image *winGetHiliteImage(Int index) { return m_hiliteDrawData[index].image; }
 
-	Color winGetEnabledColor(Int index) { return m_enabledDrawData[index].color; }
-	Color winGetEnabledBorderColor(Int index) { return m_enabledDrawData[index].borderColor; }
-	Color winGetDisabledColor(Int index) { return m_disabledDrawData[index].color; }
-	Color winGetDisabledBorderColor(Int index) { return m_disabledDrawData[index].borderColor; }
-	Color winGetHiliteColor(Int index) { return m_hiliteDrawData[index].color; }
-	Color winGetHiliteBorderColor(Int index) { return m_hiliteDrawData[index].borderColor; }
+	friend void W3DGadgetHorizontalSliderDraw( GameWindow *, WinInstanceData * );
 
 private:
 	unsigned char m_unreconstructed_00[0x48];
@@ -212,14 +197,6 @@ inline Int BitTest(UnsignedInt bits, UnsignedInt mask) { return (bits & mask) !=
 // upstream: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameClient/Gadget.h:65
 enum { HORIZONTAL_SLIDER_THUMB_WIDTH = 13 };
 
-// GadgetSlider.h header inlines, all over draw-data index 0.
-inline Color GadgetSliderGetEnabledColor( GameWindow *g ) { return g->winGetEnabledColor( 0 ); }
-inline Color GadgetSliderGetEnabledBorderColor( GameWindow *g ) { return g->winGetEnabledBorderColor( 0 ); }
-inline Color GadgetSliderGetDisabledColor( GameWindow *g ) { return g->winGetDisabledColor( 0 ); }
-inline Color GadgetSliderGetDisabledBorderColor( GameWindow *g ) { return g->winGetDisabledBorderColor( 0 ); }
-inline Color GadgetSliderGetHiliteColor( GameWindow *g ) { return g->winGetHiliteColor( 0 ); }
-inline Color GadgetSliderGetHiliteBorderColor( GameWindow *g ) { return g->winGetHiliteBorderColor( 0 ); }
-
 // ?W3DGadgetHorizontalSliderDraw@@YAXPAVGameWindow@@PAVWinInstanceData@@@Z
 void W3DGadgetHorizontalSliderDraw( GameWindow *window, WinInstanceData *instData )
 {
@@ -234,22 +211,22 @@ void W3DGadgetHorizontalSliderDraw( GameWindow *window, WinInstanceData *instDat
 	if( BitTest( window->winGetStatus(), WIN_STATUS_ENABLED ) == 0 )
 	{
 
-		backBorder		= GadgetSliderGetDisabledBorderColor( window );
-		backColor			= GadgetSliderGetDisabledColor( window );
+		backBorder		= window->m_disabledDrawData[0].borderColor;
+		backColor			= window->m_disabledDrawData[0].color;
 
 	}  // end if, disabled
 	else if( BitTest( instData->getState(), WIN_STATE_HILITED ) )
 	{
 
-		backBorder		= GadgetSliderGetHiliteBorderColor( window );
-		backColor			= GadgetSliderGetHiliteColor( window );
+		backBorder		= window->m_hiliteDrawData[0].borderColor;
+		backColor			= window->m_hiliteDrawData[0].color;
 
 	}  // end else if, hilited
 	else
 	{
 
-		backBorder		= GadgetSliderGetEnabledBorderColor( window );
-		backColor			= GadgetSliderGetEnabledColor( window );
+		backBorder		= window->m_enabledDrawData[0].borderColor;
+		backColor			= window->m_enabledDrawData[0].color;
 
 	}  // end else, enabled
 
@@ -364,13 +341,16 @@ void W3DGadgetHorizontalSliderImageDrawB( GameWindow *window,
 	yOffset = instData->m_imageOffset.y;
 
 	UnicodeString tooltip, tmp;
+	// Each append calls the wide buffer-and-length overload at 0x00888600.
+	StringBase<wchar_t> &text = reinterpret_cast<StringBase<wchar_t> &>(tooltip);
+	const StringBase<wchar_t> &line = reinterpret_cast<const StringBase<wchar_t> &>(tmp);
 	tooltip.format(UnicodeString(L"mult:%g/%g, img offset:%d,%d"), xMulti, yMulti, xOffset, yOffset);
 
 	tmp.format(UnicodeString(L"\norigin: %d,%d size:%d,%d"), origin.x, origin.y, size.x, size.y);
-	tooltip.concat(tmp);
+	text.concat(line.str(), line.getLength());
 
 	tmp.format(UnicodeString(L"\ns= %d <--> %d, numTicks=%g, pos = %d"), s->minVal, s->maxVal, s->numTicks, s->position);
-	tooltip.concat(tmp);
+	text.concat(line.str(), line.getLength());
 
 	if( instData->getState() & WIN_STATE_HILITED )
 	{
@@ -384,7 +364,7 @@ void W3DGadgetHorizontalSliderImageDrawB( GameWindow *window,
 		tmp.format(UnicodeString(L"\nHighlighted: (%d,%d) -> (%d,%d), step %d/%g, full %d/%d"), backgroundStart.x, backgroundStart.y,
 			backgroundEnd.x, backgroundEnd.y, highlightSquare->getImageWidth(), highlightSquare->getImageWidth() * xMulti,
 			origin.x, size.x);
-		tooltip.concat(tmp);
+		text.concat(line.str(), line.getLength());
 
 		while(backgroundStart.x < origin.x + size.x)
 		{
@@ -396,7 +376,7 @@ void W3DGadgetHorizontalSliderImageDrawB( GameWindow *window,
 		}
 		tmp.format(UnicodeString(L"\n  bsX = %d, beX = %d (%d < %d+%d or %d?)"), backgroundStart.x, backgroundEnd.x,
 			backgroundStart.x, origin.x, size.x, origin.x + size.x);
-		tooltip.concat(tmp);
+		text.concat(line.str(), line.getLength());
 	}
 
 	fillSquare = window->winGetDisabledImage( 0 );
@@ -406,7 +386,7 @@ void W3DGadgetHorizontalSliderImageDrawB( GameWindow *window,
 	end.x	= start.x + fillSquare->getImageWidth()* xMulti;
 
 	tmp.format(UnicodeString(L"\ntop: start=%d,%d, end=%d,%d"), start.x, start.y, end.x, end.y);
-	tooltip.concat(tmp);
+	text.concat(line.str(), line.getLength());
 
 	while(start.x <= origin.x + (s->numTicks * (s->position - s->minVal)) && end.x < origin.x + size.x && s->position != s->minVal)
 	{

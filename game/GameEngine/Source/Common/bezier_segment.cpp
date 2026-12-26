@@ -100,53 +100,14 @@ inline __declspec(noinline) BezierSegment::BezierSegment(const Coord3D& cp0, con
 
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
-void BezierSegment::splitSegmentAtT(Real tValue, BezierSegment &outSeg1, BezierSegment &outSeg2) const
+// BezierSegment::splitSegmentAtT (0x000B6FA0) is implemented in Bezier/BezierSegment.cpp.
+
+// Keeps the out-of-line Coord3D::add this unit owns.
+// ?forceCoord3DAdd@@YAPAXXZ absent-from-retail
+void *forceCoord3DAdd()
 {
-	// I think there are faster ways to do this. Could someone clue me in?
-
-	Coord3D p0p1 = { m_controlPoints[1].x - m_controlPoints[0].x,
-									 m_controlPoints[1].y - m_controlPoints[0].y,
-									 m_controlPoints[1].z - m_controlPoints[0].z, };
-
-	Coord3D p1p2 = { m_controlPoints[2].x - m_controlPoints[1].x,
-									 m_controlPoints[2].y - m_controlPoints[1].y,
-									 m_controlPoints[2].z - m_controlPoints[1].z, };
-
-	Coord3D p2p3 = { m_controlPoints[3].x - m_controlPoints[2].x,
-									 m_controlPoints[3].y - m_controlPoints[2].y,
-									 m_controlPoints[3].z - m_controlPoints[2].z, };
-
-	p0p1.scale(tValue);
-	p1p2.scale(tValue);
-	p2p3.scale(tValue);
-
-	p0p1.add(&m_controlPoints[0]);
-	p1p2.add(&m_controlPoints[1]);
-	p2p3.add(&m_controlPoints[2]);
-
-	Coord3D triLeft = { p1p2.x - p0p1.x, 
-											p1p2.y - p0p1.y, 
-											p1p2.z - p0p1.z, };
-
-	Coord3D triRight = { p2p3.x - p1p2.x, 
-											 p2p3.y - p1p2.y, 
-											 p2p3.z - p1p2.z, };
-
-	triLeft.scale(tValue);
-	triRight.scale(tValue);
-
-	triLeft.add(&p0p1);
-	triRight.add(&p1p2);
-
-	outSeg1.m_controlPoints[0] = m_controlPoints[0];
-	outSeg1.m_controlPoints[1] = p0p1;
-	outSeg1.m_controlPoints[2] = triLeft;
-	evaluateBezSegmentAtT(tValue, &outSeg1.m_controlPoints[3]);
-
-	outSeg2.m_controlPoints[0] = outSeg1.m_controlPoints[3];
-	outSeg2.m_controlPoints[1] = triRight;
-	outSeg2.m_controlPoints[2] = p2p3;
-	outSeg2.m_controlPoints[3] = m_controlPoints[3];	
+	void (Coord3D::*function)(const Coord3D *) = &Coord3D::add;
+	return *(void **)&function;
 }
 
 //-------------------------------------------------------------------------------------------------

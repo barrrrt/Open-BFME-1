@@ -58,9 +58,17 @@ private:
     bool m_zoomLimited;
 };
 
-unsigned int View::getID()
+// The View header defines getID in class, so its users emit the same four bytes;
+// this copy is inline too and the link keeps one of them.
+inline __declspec(noinline) unsigned int View::getID()
 {
     return m_id;
+}
+
+// ?forceViewGetID@@YAIPAVView@@@Z absent-from-retail
+unsigned int forceViewGetID(View *view)
+{
+    return view->View::getID();
 }
 
 bool View::isZoomLimited()

@@ -1491,23 +1491,7 @@ void OrCondition::WriteOrConditionDataChunk(DataChunkOutput &chunkWriter, OrCond
 *	Input: DataChunkInput 
 *		
 */
-Bool OrCondition::ParseOrConditionDataChunk(DataChunkInput &file, DataChunkInfo *info, void *userData)
-{
-	Script *pScript = (Script *)userData;
-	OrCondition *pOrCondition = newInstance(OrCondition);
-	OrCondition *pFirst = pScript->getOrCondition();
-	while (pFirst && pFirst->getNextOrCondition()) {
-		pFirst = pFirst->getNextOrCondition();
-	}
-	if (pFirst) {
-		pFirst->setNextOrCondition(pOrCondition);
-	} else {
-		pScript->setOrCondition(pOrCondition);
-	}
-	file.registerParser( AsciiString("Condition"), info->label, Condition::ParseConditionDataChunk );
-	return file.parse(pOrCondition);
-	
-}
+// Retail 0x0035B700 is implemented in OrCondition_ParseOrConditionDataChunk_Thunk.cpp.
 
 /**
 * OrCondition::findPreviousCondition - find the condition that immediately proceeds curCond.

@@ -303,75 +303,7 @@ void BridgeBehavior::onDelete( void )
 
 // ------------------------------------------------------------------------------------------------
 // ------------------------------------------------------------------------------------------------
-// ?resolveFX@BridgeBehavior@@IAEXXZ
-void BridgeBehavior::resolveFX( void )
-{
-	Object *us = getObject();
-	Bridge *bridge = TheTerrainLogic->findBridgeAt( us->getPosition() );
-
-	// sanity
-	if( bridge == NULL )
-		return;
-
-	// get the bridge template name
-	AsciiString bridgeTemplateName = bridge->getBridgeTemplateName();
-
-	// find the bridge template
-	TerrainRoadType *bridgeTemplate = TheTerrainRoads->findBridge( bridgeTemplateName );
-
-	// sanity
-	if( bridgeTemplate == NULL )
-		return;
-
-	// Retail keeps AsciiString::operator=(const AsciiString&) out of line; these
-	// seven copies are the unit's only ones, so spelling them as set() leaves the
-	// code identical and stops the unit emitting Zero Hour's inline 61-byte
-	// copy-assignment COMDAT.
-	AsciiString name;	
-	for( Int bodyState = BODY_PRISTINE; bodyState < BODYDAMAGETYPE_COUNT; ++bodyState )
-	{
-
-		// initialize the fx and ocl lists
-		for( Int i = 0; i < MAX_BRIDGE_BODY_FX; ++i )
-		{
-
-			name.set(bridgeTemplate->getDamageToOCLString( (BodyDamageType)bodyState, i ));
-			m_damageToOCL[ bodyState ][ i ] = TheObjectCreationListStore->findObjectCreationList( name.str() );
-			if( name.isEmpty() == FALSE && m_damageToOCL[ bodyState ][ i ] == NULL )
-				DEBUG_CRASH(( "OCL list '%s' not found\n", name.str() ));
-
-			name.set(bridgeTemplate->getDamageToFXString( (BodyDamageType)bodyState, i ));
-			m_damageToFX[ bodyState ][ i ] = TheFXListStore->findFXList( name.str() );
-			if( name.isEmpty() == FALSE && m_damageToFX[ bodyState ][ i ] == NULL )
-				DEBUG_CRASH(( "FX list '%s' not found\n", name.str() ));
-
-			name.set(bridgeTemplate->getRepairedToOCLString( (BodyDamageType)bodyState, i ));
-			m_repairToOCL[ bodyState ][ i ] = TheObjectCreationListStore->findObjectCreationList( name.str() );
-			if( name.isEmpty() == FALSE && m_repairToOCL[ bodyState ][ i ] == NULL )
-				DEBUG_CRASH(( "OCL list '%s' not found\n", name.str() ));
-
-			name.set(bridgeTemplate->getRepairedToFXString( (BodyDamageType)bodyState, i ));
-			m_repairToFX[ bodyState ][ i ] = TheFXListStore->findFXList( name.str() );;
-			if( name.isEmpty() == FALSE && m_repairToFX[ bodyState ][ i ] == NULL )
-				DEBUG_CRASH(( "FX list '%s' not found\n", name.str() ));
-
-		}  // end for i
-
-		// audio sounds
-		name.set(bridgeTemplate->getDamageToSoundString( (BodyDamageType)bodyState ));
-		m_damageToSound[ bodyState ].setEventName( name );
-		m_damageToSound[ bodyState ].setObjectID( us->getID() );
-
-		name.set(bridgeTemplate->getRepairedToSoundString( (BodyDamageType)bodyState ));
-		m_repairToSound[ bodyState ].setEventName( name );
-		m_repairToSound[ bodyState ].setObjectID( us->getID() );
-
-	}  // end for, bodyState
-
-	// fx are now "resolved"
-	m_fxResolved = TRUE;
-
-}  // end resolveFX
+// BridgeBehavior::resolveFX (0x001F2AF0) is implemented in BridgeBehaviorResolveFX.cpp.
 
 // ------------------------------------------------------------------------------------------------
 // ------------------------------------------------------------------------------------------------

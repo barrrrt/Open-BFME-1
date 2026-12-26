@@ -23,7 +23,15 @@ private:
 };
 
 // ?disconnected@GameSlot@@QBE_NXZ
-bool GameSlot::disconnected(void) const
+// UpdateOnlinePlayerStats.cpp emits the header's inline copy with the same bytes,
+// so this one is inline too and the link keeps one of them.
+inline __declspec(noinline) bool GameSlot::disconnected(void) const
 {
 	return isHuman() && m_disconnected;
+}
+
+// ?forceGameSlotDisconnected@@YA_NPBVGameSlot@@@Z absent-from-retail
+bool forceGameSlotDisconnected(const GameSlot *slot)
+{
+	return slot->disconnected();
 }

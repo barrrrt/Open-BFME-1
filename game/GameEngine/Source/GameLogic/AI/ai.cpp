@@ -693,12 +693,14 @@ static void priorityFunc(Object *obj, void *userData)
 /**
  * Return the closest enemy, according to the qualifiers.
  */
-// ?findClosestEnemy@AI@@QAEPAVObject@@PBV2@MIPBVAttackPriorityInfo@@PAVPartitionFilter@@@Z present-unmatched
-Object *AI::findClosestEnemy( const Object *me, Real range, UnsignedInt qualifiers, 
+// AI::findClosestEnemy (0x0014D120) is implemented in AIFindClosestEnemy.cpp. Zero
+// Hour's body stays as a helper: its filters emit three retail constructors.
+// ?forceFindClosestEnemyFilters@@YAPAVObject@@PBV1@MIPBVAttackPriorityInfo@@PAVPartitionFilter@@@Z absent-from-retail
+Object *forceFindClosestEnemyFilters( const Object *me, Real range, UnsignedInt qualifiers, 
 														 const AttackPriorityInfo *info, PartitionFilter *optionalFilter)
 {
 
-	if ((qualifiers & CAN_ATTACK) && !me->isAbleToAttack())
+	if ((qualifiers & AI::CAN_ATTACK) && !me->isAbleToAttack())
 	{
 		/*
 			PartitionFilterPossibleToAttack would filter out everything anyway,
@@ -755,22 +757,22 @@ Object *AI::findClosestEnemy( const Object *me, Real range, UnsignedInt qualifie
 
 	filters[numFilters++] = &filterObvious;	
 
-	if( !(qualifiers & ATTACK_BUILDINGS) )
+	if( !(qualifiers & AI::ATTACK_BUILDINGS) )
 		filters[numFilters++] = &filterBldgs;
 
-	if (qualifiers & WITHIN_ATTACK_RANGE)
+	if (qualifiers & AI::WITHIN_ATTACK_RANGE)
 		filters[numFilters++] = &filterWithinAttackRange;
 
-	if (qualifiers & CAN_SEE)
+	if (qualifiers & AI::CAN_SEE)
 		filters[numFilters++] = &filterLOS;
 
-	if (qualifiers & CAN_ATTACK)
+	if (qualifiers & AI::CAN_ATTACK)
 		filters[numFilters++] = &filterAttack;
 
-	if (qualifiers & UNFOGGED)
+	if (qualifiers & AI::UNFOGGED)
 		filters[numFilters++] = &filterFogged;
 
-	if (qualifiers & IGNORE_INSIGNIFICANT_BUILDINGS)
+	if (qualifiers & AI::IGNORE_INSIGNIFICANT_BUILDINGS)
 		filters[numFilters++] = &filterInsignificant;
 
 	filters[numFilters++] = &filterStealth;

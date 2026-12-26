@@ -98,12 +98,15 @@ extern ThingFactory *TheThingFactory;
 
 class Money { public: unsigned int withdraw( unsigned int amount, Bool playSound = true ); };
 
+// Retail ILT 0x0003AA8F is matched as ?j_0003aa8f@@YAXXZ.
+// Call through a free local helper (not a member function) so no COMDAT emits without /O2.
+extern "C" void __identifier("?j_0003aa8f@@YAXXZ")(void);
+
 class Player
 {
 public:
 	Team *getDefaultTeam() const { return m_defaultTeam; }
 	Money *getMoney() { return &m_money; }
-	void rva000D4770( Object *builder, Object *structure );
 private:
 	unsigned char m_pad000[0x48];
 	Money m_money;
@@ -307,7 +310,12 @@ oriented:
 	if( drawable )
 		( (Gen_00410d20 *)drawable )->m();
 
-	owningPlayer->rva000D4770( getObject(), object );
+	{
+		typedef void (Player::*Fn)( Object *, Object * );
+		union { void (*raw)(void); Fn fn; } u;
+		u.raw = __identifier("?j_0003aa8f@@YAXXZ");
+		(owningPlayer->*u.fn)( getObject(), object );
+	}
 
 	if( isRebuild )
 	{

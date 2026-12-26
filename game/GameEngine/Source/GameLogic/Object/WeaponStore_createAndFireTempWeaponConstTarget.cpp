@@ -22,14 +22,14 @@ class WeaponTemplate;
 
 
 
+// Retail ILT 0x00030A8A is matched as ?j_00030a8a@@YAXXZ.
+extern "C" void __identifier("?j_00030a8a@@YAXXZ")(void);
+
 class Weapon
 {
 public:
 	virtual ~Weapon();
 	void loadAmmoNow(const Object *source);
-	// Weapon::privateFireWeapon in Zero Hour's role, 0x001E9FD0 through ILT 0x00030A8A
-	bool rva001E9FD0(const Object *sourceObj, const Coord3D *sourcePos, Object *victimObj, int victimID,
-		const Coord3D *victimPos, bool ignoreRanges, bool special, unsigned int extraBonusFlags, int *projectileID);
 	void deleteInstance() { delete this; }
 
 	int m_pad04;
@@ -55,7 +55,13 @@ void WeaponStore::createAndFireTempWeapon(const WeaponTemplate *weaponTemplate,
 	if (source)
 		temporaryWeapon->m_sourceId = source->m_id;
 	temporaryWeapon->loadAmmoNow(source);
-	temporaryWeapon->rva001E9FD0(source, &source->m_position, const_cast<Object *>(target), target->m_id,
-		0, true, true, 0, 0);
+	{
+		// Weapon::privateFireWeapon in Zero Hour's role, 0x001E9FD0 through ILT 0x00030A8A.
+		typedef bool (Weapon::*Fn)(const Object *, const Coord3D *, Object *, int, const Coord3D *, bool, bool, unsigned int, int *);
+		union { void (*raw)(void); Fn fn; } u;
+		u.raw = __identifier("?j_00030a8a@@YAXXZ");
+		(temporaryWeapon->*u.fn)(source, &source->m_position, const_cast<Object *>(target), target->m_id,
+			0, true, true, 0, 0);
+	}
 	temporaryWeapon->deleteInstance();
 }

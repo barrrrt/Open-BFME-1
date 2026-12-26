@@ -1,4 +1,4 @@
-// cl: /O2 /Ob0
+// cl: /O2 /Ob1
 
 #include "../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
@@ -48,5 +48,5 @@ void Rva00386090::set(Rva0036CA00Str *a)
 		return;
 	}
 	m_6d = 0;
-	reinterpret_cast<AsciiString &>(m_70).clear();
+	reinterpret_cast<AsciiString &>(m_70).StringBase<char>::clear();
 }

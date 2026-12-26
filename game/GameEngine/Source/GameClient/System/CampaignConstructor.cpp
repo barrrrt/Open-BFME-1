@@ -34,7 +34,7 @@ private:
 Campaign::Campaign(void)
 {
 	m_missions.clear();
-	m_firstMission.clear();
-	m_name.clear();
-	m_finalMovieName.clear();
+	m_firstMission.StringBase<char>::clear();
+	m_name.StringBase<char>::clear();
+	m_finalMovieName.StringBase<char>::clear();
 }

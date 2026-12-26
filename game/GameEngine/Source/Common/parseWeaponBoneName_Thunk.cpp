@@ -30,7 +30,7 @@ void parseWeaponBoneName(INI *ini, void *instance, void *store, const void *)
 	bones[slot] = ini->getNextAsciiString();
 	bones[slot].StringBase<char>::toLower();
 	if (bones[slot].StringBase<char>::isNone())
-		bones[slot].clear();
+		bones[slot].StringBase<char>::clear();
 
 	if (self)
 		self->addPublicBone(bones[slot]);

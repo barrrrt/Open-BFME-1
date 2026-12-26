@@ -59,6 +59,6 @@ struct Rva003A35A0Element
 Rva003A35A0Element::Rva003A35A0Element()
     : m_tail(m_location.zero())
 {
-    m_name.clear();
+    m_name.StringBase<char>::clear();
     clear();
 }

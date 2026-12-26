@@ -140,7 +140,7 @@ Int UDP::Bind(const char *Host,UnsignedShort port)
   struct in_addr *hostNode;
 
   if (isdigit(Host[0]))
-    return ( Bind( ntohl(inet_addr(Host)), port) );
+    return ( Bind( htonl(inet_addr(Host)), port) );
 
   strcpy(hostName, Host);
 
@@ -148,7 +148,16 @@ Int UDP::Bind(const char *Host,UnsignedShort port)
   if (hostStruct == NULL)
     return (0);
   hostNode = (struct in_addr *) hostStruct->h_addr;
-  return ( Bind(ntohl(hostNode->s_addr),port) );
+  return ( Bind(htonl(hostNode->s_addr),port) );
+}
+
+// Win32 uses the same slot for each direction of a byte swap here.
+// Separate C declarations prevent VC7.1 from caching the two addresses
+// across bind and getsockname.
+namespace ReceivedAddress
+{
+  extern "C" __declspec(dllimport) unsigned long __stdcall htonl(unsigned long);
+  extern "C" __declspec(dllimport) unsigned short __stdcall ntohs(unsigned short);
 }
 
 // You must call bind, implicit binding is for sissies
@@ -164,9 +173,9 @@ Int UDP::Bind(UnsignedInt IP,UnsignedShort Port)
     return(UNKNOWN);
 
   // Retail converts straight into addr rather than through the reference's two
-  // temporaries: it calls htons, stores sin_port, then calls htonl.
+  // temporaries: it stores the converted port before converting the address.
   addr.sin_family=AF_INET;
-  addr.sin_port=htons(Port);
+  addr.sin_port=ntohs(Port);
   addr.sin_addr.s_addr=htonl(IP);
   fd=socket(AF_INET,SOCK_DGRAM,DEFAULT_PROTOCOL);
   #ifdef _WINDOWS
@@ -195,8 +204,8 @@ Int UDP::Bind(UnsignedInt IP,UnsignedShort Port)
   int namelen=sizeof(addr);
   getsockname(fd, (struct sockaddr *)&addr, &namelen); 
 
-  myIP=ntohl(addr.sin_addr.s_addr);
-  myPort=ntohs(addr.sin_port);
+  myIP=ReceivedAddress::htonl(addr.sin_addr.s_addr);
+  myPort=ReceivedAddress::ntohs(addr.sin_port);
 
   // Retail inlines this (/Ob2) and keeps only the ioctlsocket -- no test of the
   // result, so the reference's fprintf is not in the shipped source.
@@ -253,7 +262,7 @@ Int UDP::Write(const unsigned char *msg,UnsignedInt len,UnsignedInt IP,UnsignedS
 #ifdef _UNIX
   errno=0;
 #endif
-  to.sin_port=htons(port);
+  to.sin_port=ntohs(port);
   to.sin_addr.s_addr=htonl(IP);
   to.sin_family=AF_INET;
 

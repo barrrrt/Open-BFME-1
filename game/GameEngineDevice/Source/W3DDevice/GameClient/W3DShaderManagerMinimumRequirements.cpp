@@ -3,21 +3,7 @@
 
 #include "../../../../GameEngine/Include/Common/Enums/ChipsetType.h"
 #include "../../../../GameEngine/Include/Common/Enums/CpuType.h"
-
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib/cpudetect.h
-class CPUDetectClass
-{
-public:
-	enum ProcessorManufacturerType { MANUFACTURER_INTEL = 1, MANUFACTURER_AMD = 3 };
-	enum AMDProcessorType { AMD_PROCESSOR_ATHLON_025 = 15 };
-	enum IntelProcessorType { INTEL_PROCESSOR_PENTIUM_III_MODEL_7 = 22, INTEL_PROCESSOR_PENTIUM4 = 29 };
-
-	static ProcessorManufacturerType ProcessorManufacturer;
-	static AMDProcessorType AMDProcessor;
-	static IntelProcessorType IntelProcessor;
-	static int ProcessorSpeed;
-	static unsigned int TotalPhysicalMemory;
-};
+#include "../../../../Libraries/Source/WWVegas/WWLib/cpudetect.h"
 
 extern "C" void RunBenchmark(int, void *, float *, float *, float *);
 
@@ -49,21 +35,21 @@ bool W3DShaderManager::testMinimumRequirements(ChipsetType *videoChipType, CpuTy
 
 	if (cpuType) {
 		*cpuType = XX;
-		if (CPUDetectClass::ProcessorManufacturer == CPUDetectClass::MANUFACTURER_AMD &&
-			CPUDetectClass::AMDProcessor >= CPUDetectClass::AMD_PROCESSOR_ATHLON_025)
+		if (CPUDetectClass::Get_Processor_Manufacturer() == CPUDetectClass::MANUFACTURER_AMD &&
+			CPUDetectClass::Get_AMD_Processor() >= CPUDetectClass::AMD_PROCESSOR_ATHLON_025)
 			*cpuType = K7;
-		if (CPUDetectClass::ProcessorManufacturer == CPUDetectClass::MANUFACTURER_INTEL &&
-			CPUDetectClass::IntelProcessor >= CPUDetectClass::INTEL_PROCESSOR_PENTIUM_III_MODEL_7)
+		if (CPUDetectClass::Get_Processor_Manufacturer() == CPUDetectClass::MANUFACTURER_INTEL &&
+			CPUDetectClass::Get_Intel_Processor() >= CPUDetectClass::INTEL_PROCESSOR_PENTIUM_III_MODEL_7)
 			*cpuType = P3;
-		if (CPUDetectClass::ProcessorManufacturer == CPUDetectClass::MANUFACTURER_INTEL &&
-			CPUDetectClass::IntelProcessor >= CPUDetectClass::INTEL_PROCESSOR_PENTIUM4)
+		if (CPUDetectClass::Get_Processor_Manufacturer() == CPUDetectClass::MANUFACTURER_INTEL &&
+			CPUDetectClass::Get_Intel_Processor() >= CPUDetectClass::INTEL_PROCESSOR_PENTIUM4)
 			*cpuType = P4;
 	}
 
 	if (cpuFreq)
-		*cpuFreq = CPUDetectClass::ProcessorSpeed;
+		*cpuFreq = CPUDetectClass::Get_Processor_Speed();
 	if (numRAM)
-		*numRAM = CPUDetectClass::TotalPhysicalMemory;
+		*numRAM = CPUDetectClass::Get_Total_Physical_Memory();
 	if (intBenchIndex && floatBenchIndex && memBenchIndex)
 		RunBenchmark(0, 0, floatBenchIndex, intBenchIndex, memBenchIndex);
 

@@ -34,7 +34,6 @@ public:
 private:
 	static bool IsInitted;
 	static bool IsRendering;
-public:
 	static bool SnapshotActivated;
 	static int FrameCount;
 };

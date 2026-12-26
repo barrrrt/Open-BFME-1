@@ -53,7 +53,12 @@
 #include "Common/INI.h"
 #include "GameLogic/GameLogic.h"
 #include "GameLogic/PartitionManager.h"
+// Zero Hour's implicit assignment copies a 0xEC-byte layout. Declare
+// the public BFME operator beside validate() so newOverride calls the
+// existing 0x001B4250 provider for the 0x140-byte template.
+#define validate() validate(); LocomotorTemplate &operator=(const LocomotorTemplate &)
 #include "GameLogic/Locomotor.h"
+#undef validate
 #include "GameLogic/Object.h"
 #include "GameLogic/AI.h"
 #include "GameLogic/AIPathfind.h"

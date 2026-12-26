@@ -560,28 +560,28 @@ struct BFMEInvalidateDevice8
 // Retail sets this byte while releasing the current render-state buffers.
 extern unsigned char g_rva007A2330Flag;
 
+// Retail calls ILT 0x000261E3 in ExactStaticThunks.cpp for these six stage changes.
+extern "C" void __cdecl __identifier("?Set_DX8_Texture_Stage_State@DX8Wrapper@@SAXIKI@Z")(unsigned, unsigned long, unsigned);
+
 void DX8Wrapper::Set_Default_Global_Render_States(void)
 {
+	void (__cdecl &setTextureStageState)(unsigned, unsigned long, unsigned) =
+		__identifier("?Set_DX8_Texture_Stage_State@DX8Wrapper@@SAXIKI@Z");
 	DX8_THREAD_ASSERT();
 	const D3DCAPS8 &caps = Get_Current_Caps()->Get_DX8_Caps();
-
 	Set_DX8_Render_State(D3DRS_RANGEFOGENABLE, (caps.RasterCaps & D3DPRASTERCAPS_FOGRANGE) ? TRUE : FALSE);
 	Set_DX8_Render_State(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
 	Set_DX8_Render_State(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
 	Set_DX8_Render_State(D3DRS_SPECULARMATERIALSOURCE, D3DMCS_MATERIAL);
 	Set_DX8_Render_State(D3DRS_COLORVERTEX, TRUE);
-	// BFME calls the dedicated setter here: retail @0x9081A0 pushes a single
-	// argument and calls 0x905990, not the two-argument render-state helper.
+	// BFME calls the dedicated Z-bias setter at 0x905990 with one argument.
 	BFMEZBiasSetter::set(0.0f);
-	Set_DX8_Texture_Stage_State(1, D3DTSS_BUMPENVLSCALE, F2DW(1.0f));
-	Set_DX8_Texture_Stage_State(1, D3DTSS_BUMPENVLOFFSET, F2DW(0.0f));
-	Set_DX8_Texture_Stage_State(0, D3DTSS_BUMPENVMAT00,F2DW(1.0f));
-	Set_DX8_Texture_Stage_State(0, D3DTSS_BUMPENVMAT01,F2DW(0.0f));
-	Set_DX8_Texture_Stage_State(0, D3DTSS_BUMPENVMAT10,F2DW(0.0f));
-	Set_DX8_Texture_Stage_State(0, D3DTSS_BUMPENVMAT11,F2DW(1.0f));
-
-//	Set_DX8_Render_State(D3DRS_CULLMODE, D3DCULL_CW);
-	// Set dither mode here?
+	setTextureStageState(1, D3DTSS_BUMPENVLSCALE, F2DW(1.0f));
+	setTextureStageState(1, D3DTSS_BUMPENVLOFFSET, F2DW(0.0f));
+	setTextureStageState(0, D3DTSS_BUMPENVMAT00,F2DW(1.0f));
+	setTextureStageState(0, D3DTSS_BUMPENVMAT01,F2DW(0.0f));
+	setTextureStageState(0, D3DTSS_BUMPENVMAT10,F2DW(0.0f));
+	setTextureStageState(0, D3DTSS_BUMPENVMAT11,F2DW(1.0f));
 }
 
 //MW: I added this for 'Generals'.

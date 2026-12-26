@@ -52,15 +52,10 @@ class DX8Wrapper
 {
 public:
     __declspec(dllexport) static void Set_DX8_Texture_Stage_State(unsigned int, unsigned long, unsigned int);
-};
-
-class DX8TextureStageStateShim
-{
-public:
-    static void set(unsigned int, unsigned long, unsigned int);
+    static void Set_DX8_Texture_Stage_State_Body(unsigned int, unsigned long, unsigned int);
 };
 
 void DX8Wrapper::Set_DX8_Texture_Stage_State(unsigned int stage, unsigned long state, unsigned int value)
 {
-    DX8TextureStageStateShim::set(stage, state, value);
+    Set_DX8_Texture_Stage_State_Body(stage, state, value);
 }

@@ -2113,7 +2113,6 @@ functions	0x00213830	?getClassMemoryPool@HighlanderBody@@CAPAVMemoryPool@@XZ
 functions	0x00213A10	?getClassMemoryPool@ImmortalBody@@CAPAVMemoryPool@@XZ
 functions	0x00213AD0	?internalChangeHealth@ImmortalBody@@UAEXM_N@Z
 functions	0x00213D60	?getClassMemoryPool@InactiveBody@@CAPAVMemoryPool@@XZ
-functions	0x00213E10	??_GInactiveBody@@UAEPAXI@Z
 functions	0x00214470	??0PorcupineFormationBodyModuleModuleData@@QAE@XZ
 functions	0x00214490	??_GPorcupineFormationBodyModuleModuleData@@UAEPAXI@Z
 functions	0x002144D0	?apply@PorcupineDamageHelper@@QAEXPAVDamageInfo@@@Z
@@ -2496,7 +2495,6 @@ functions	0x00289BB0	??_GBroadcastStealthUpdate@@UAEPAXI@Z
 functions	0x00289BE0	?xfer@BroadcastStealthUpdate@@MAEXPAVXfer@@@Z
 functions	0x00289D40	?loadPostProcess@BroadcastStealthUpdate@@QAEXXZ
 functions	0x0028AC00	?getClassMemoryPool@CommandButtonHuntUpdate@@CAPAVMemoryPool@@XZ
-functions	0x0028AD70	??_GCommandButtonHuntUpdate@@UAEPAXI@Z
 functions	0x0028ADA0	?onObjectCreated@CommandButtonHuntUpdate@@UAEXPAVObject@@@Z
 functions	0x0028C2A0	??0BaseRegenerateUpdateModuleData@@QAE@XZ
 functions	0x0028C620	?getClassMemoryPool@DeletionUpdate@@CAPAVMemoryPool@@XZ
@@ -2508,9 +2506,7 @@ functions	0x0028DC60	??0PropagandaTowerBehaviorModuleData@@QAE@XZ
 functions	0x0028DCE0	??_GPropagandaTowerBehaviorModuleData@@UAEPAXI@Z
 functions	0x0028DD10	??1PropagandaTowerBehaviorModuleData@@UAE@XZ
 functions	0x0028E5A0	?getClassMemoryPool@DynamicShroudClearingRangeUpdate@@CAPAVMemoryPool@@XZ
-functions	0x0028E630	??1DynamicShroudClearingRangeUpdate@@UAE@XZ
 functions	0x0028E700	?createGridDecals@DynamicShroudClearingRangeUpdate@@QAEXABVRadiusDecalTemplate@@MABUCoord3D@@@Z
-functions	0x0028EBC0	??_GDynamicShroudClearingRangeUpdate@@UAEPAXI@Z
 functions	0x00290250	?xfer@EmotionTrackerUpdate@@MAEXPAVXfer@@@Z
 functions	0x00291950	??0HitReactionBehaviorModuleData@@QAE@XZ
 functions	0x00291E80	??_GHitReactionBehaviorModuleData@@UAEPAXI@Z
@@ -2518,9 +2514,7 @@ functions	0x00291EB0	??1HitReactionBehaviorModuleData@@UAE@XZ
 functions	0x002921F0	?setTargetObject@HijackerUpdate@@QAEXPBVObject@@@Z
 functions	0x002925C0	?allow@PartitionFilterFlammable@@UAE_NPAVObject@@@Z
 functions	0x00292780	?getClassMemoryPool@FireSpreadUpdate@@CAPAVMemoryPool@@XZ
-functions	0x00292B50	??1FireWeaponUpdate@@UAE@XZ
 functions	0x00292C10	?getClassMemoryPool@FireWeaponUpdate@@CAPAVMemoryPool@@XZ
-functions	0x00292DD0	??_GFireWeaponUpdate@@UAEPAXI@Z
 functions	0x002933B0	?getClassMemoryPool@FlammableUpdate@@CAPAVMemoryPool@@XZ
 functions	0x00293440	??1FlammableUpdate@@UAE@XZ
 functions	0x002937D0	??_GFlammableUpdate@@UAEPAXI@Z
@@ -6117,7 +6111,6 @@ pins	0x0000EBEC	?putNode@PlayTimeList@@QAEXPAU_List_node_base@_STL@@I@Z
 pins	0x0000EBFB	??$_Construct@ULevelUpFXInfo@@U1@@_STL@@YAXPAULevelUpFXInfo@@ABU1@@Z
 pins	0x0000ED2C	?insert_unique@?$_Rb_tree@HU?$pair@$$CBHPAU_SBServer@@@_STL@@U?$_Select1st@U?$pair@$$CBHPAU_SBServer@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHPAU_SBServer@@@_STL@@@2@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHPAU_SBServer@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHPAU_SBServer@@@_STL@@@2@@2@U32@ABU?$pair@$$CBHPAU_SBServer@@@2@@Z
 pins	0x0000ED77	?construct@AODHordeContainModuleDataBaseShim@@QAEXXZ
-pins	0x0000EF2A	??_GCommandButtonHuntUpdate@@UAEPAXI@Z
 pins	0x0000EF75	??1SlaughterHordeContainModuleData@@UAE@XZ
 pins	0x0000EFCF	?_M_insert@?$hashtable@U?$pair@$$CBW4NameKeyType@@P6APAVTransition@@XZ@_STL@@W4NameKeyType@@U?$hash@W4NameKeyType@@@rts@@U?$_Select1st@U?$pair@$$CBW4NameKeyType@@P6APAVTransition@@XZ@_STL@@@2@U?$equal_to@W4NameKeyType@@@5@V?$allocator@U?$pair@$$CBW4NameKeyType@@P6APAVTransition@@XZ@_STL@@@2@@_STL@@QAEAAU?$pair@$$CBW4NameKeyType@@P6APAVTransition@@XZ@2@ABU32@@Z
 pins	0x0000F03D	??$find@H@?$_Rb_tree@HU?$pair@$$CBHI@_STL@@U?$_Select1st@U?$pair@$$CBHI@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHI@_STL@@@2@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$CBHI@_STL@@U?$_Nonconst_traits@U?$pair@$$CBHI@_STL@@@2@@1@ABH@Z
@@ -6607,7 +6600,6 @@ pins	0x0001C0D0	?groupDoCommandButtonUsingWaypoints@AIGroup@@QAEXPBVCommandButto
 pins	0x0001C19D	??$_Destroy@PAUParticleSysBoneInfo@@@_STL@@YAXPAUParticleSysBoneInfo@@0@Z
 pins	0x0001C26A	?aiMoveToObject@AICommandInterface@@QAEXPAVObject@@W4CommandSourceType@@@Z
 pins	0x0001C292	??0GiantBirdGuardReturnState@@QAE@PAX@Z
-pins	0x0001C44A	??1CommandButtonHuntUpdate@@UAE@XZ
 pins	0x0001C4DB	??1SpyVisionUpdateModuleDataMemberF@@QAE@XZ
 pins	0x0001C58F	??$_M_allocate_and_copy@PBQAX@?$vector@PAXV?$allocator@PAX@_STL@@@_STL@@IAEPAPAXIPBQAX0@Z
 pins	0x0001C675	?getLayerForDestination@TerrainLogic@@QAE?AW4PathfindLayerEnum@@PAVObject@@PBUCoord3D@@@Z
@@ -7193,7 +7185,6 @@ pins	0x0002FF1D	?_M_push_back_aux_v@?$deque@PAVPartitionCell@@V?$allocator@PAVPa
 pins	0x0002FF1D	?_M_push_back_aux_v@?$deque@PAVSightingInfo@@V?$allocator@PAVSightingInfo@@@_STL@@@_STL@@IAEXABQAVSightingInfo@@@Z
 pins	0x0002FF31	??1W3DModelDraw@@MAE@XZ
 pins	0x0002FFB3	?getAttackRange@WeaponTemplate@@QBEMPBVObject@@ABVWeaponBonus@@PBUCoord3D@@@Z
-pins	0x00030111	??1FireWeaponUpdate@@UAE@XZ
 pins	0x0003018E	??1MoveAwayPanicState@@MAE@XZ
 pins	0x00030215	??$__find@PBW4ScienceType@@W41@@_STL@@YAPBW4ScienceType@@PBW41@0ABW41@ABUrandom_access_iterator_tag@0@@Z
 pins	0x0003025B	??0CountermeasuresBehaviorModuleData@@QAE@XZ
@@ -7517,7 +7508,6 @@ pins	0x0003C6DC	?construct@OutwardEmissionVelocityTemplateCopyCtorShim@FXParticl
 pins	0x0003C740	??1MemoryPool@@QAE@XZ
 pins	0x0003C7F9	??$fill@PAPAVObject@@PAV1@@_STL@@YAXPAPAVObject@@0ABQAV1@@Z
 pins	0x0003C84E	?construct_from@CategoryModuleTemplate07BaseCopyShim@FXParticleSystem@@QAEXPBX@Z
-pins	0x0003C867	??1InactiveBody@@UAE@XZ
 pins	0x0003C902	?dismissAlert@AptPalantir@@QAEXXZ
 pins	0x0003C966	?addBridge@Pathfinder@@QAE?AW4PathfindLayerEnum@@PAVBridge@@@Z
 pins	0x0003CA01	??0PointDefenseLaserUpdateModuleData@@QAE@XZ
@@ -7793,7 +7783,6 @@ pins	0x0004650B	?findAllyNear@AI@@QAEPAVObject@@PAV2@MH@Z
 pins	0x00046538	?winGetUserData@GameWindow@@QAEPAXXZ
 pins	0x000465A1	?finish@Open2Hub@@QAEXXZ
 pins	0x000465C9	?renderBuffer@W3DVolumetricShadow@@QAEXXZ
-pins	0x000465E7	??1DynamicShroudClearingRangeUpdate@@UAE@XZ
 pins	0x0004684E	??$__uninitialized_copy@PBUEvaMessageInfo@@PAU1@@_STL@@YAPAUEvaMessageInfo@@PBU1@0PAU1@ABU__false_type@0@@Z
 pins	0x00046876	?tryGroupSpecial@AIGroup@@QAE_NPBUCoord3D@@HHHH@Z
 pins	0x000468F8	?setTurretTargetPosition@TurretAI@@QAEXPBUCoord3D@@@Z

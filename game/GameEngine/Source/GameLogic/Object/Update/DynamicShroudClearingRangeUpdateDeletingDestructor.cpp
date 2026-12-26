@@ -7,8 +7,14 @@
 
 class DynamicShroudClearingRangeUpdate
 {
-public:
+protected:
 	virtual ~DynamicShroudClearingRangeUpdate();
+private:
+	// Retail's destructor is protected (ILT 0x000465E7 CONFIRMS @@MAE and
+	// contradicts @@UAE), so only a friend can instantiate the class to make
+	// MSVC emit the scalar-deleting destructor. A friend declaration changes
+	// no code; ilt_repair.py moves the declaration to protected: itself.
+	friend void forceDynamicShroudClearingRangeUpdateDeletingDestructor();
 };
 
 void forceDynamicShroudClearingRangeUpdateDeletingDestructor()

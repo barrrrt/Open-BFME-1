@@ -9,8 +9,14 @@
 
 class CommandButtonHuntUpdate
 {
-public:
+protected:
 	virtual ~CommandButtonHuntUpdate();
+private:
+	// Retail's destructor is protected (ILT 0x0001C44A CONFIRMS @@MAE and
+	// contradicts @@UAE), so only a friend can instantiate the class to make
+	// MSVC emit the scalar-deleting destructor. A friend declaration changes
+	// no code; ilt_repair.py moves the declaration to protected: itself.
+	friend void forceCommandButtonHuntUpdateDeletingDestructor();
 };
 
 void forceCommandButtonHuntUpdateDeletingDestructor()

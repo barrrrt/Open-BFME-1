@@ -95,6 +95,7 @@ class DynamicShroudClearingRangeUpdate : public UpdateModule
 {
 public:
 	DynamicShroudClearingRangeUpdate(Thing *, const ModuleData *);
+protected:
 	virtual ~DynamicShroudClearingRangeUpdate();
 
 private:

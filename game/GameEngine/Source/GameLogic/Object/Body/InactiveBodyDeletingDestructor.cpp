@@ -7,8 +7,14 @@
 
 class InactiveBody
 {
-public:
+protected:
 	virtual ~InactiveBody();
+private:
+	// Retail's destructor is protected (ILT 0x0003C867 CONFIRMS @@MAE and
+	// contradicts @@UAE), so only a friend can instantiate the class to make
+	// MSVC emit the scalar-deleting destructor. A friend declaration changes
+	// no code; ilt_repair.py moves the declaration to protected: itself.
+	friend void forceInactiveBodyDeletingDestructor();
 };
 
 void forceInactiveBodyDeletingDestructor()
@@ -17,4 +23,4 @@ void forceInactiveBodyDeletingDestructor()
 }
 
 // Link-Census: the callees below have a byte-matched retail body under another name.
-#pragma comment(linker, "/alternatename:??1InactiveBody@@UAE@XZ=??1Rva00213B70NestedDtor@@UAE@XZ")
+#pragma comment(linker, "/alternatename:??1InactiveBody@@MAE@XZ=??1Rva00213B70NestedDtor@@UAE@XZ")

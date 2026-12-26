@@ -63,8 +63,9 @@ class InactiveBody : public InactiveBodyBase,
 	public InactiveBodyIface2,
 	public InactiveBodyFields
 {
-public:
+protected:
 	virtual ~InactiveBody();
+public:
 	InactiveBody(Thing *thing, const ModuleData *moduleData);
 
 protected:

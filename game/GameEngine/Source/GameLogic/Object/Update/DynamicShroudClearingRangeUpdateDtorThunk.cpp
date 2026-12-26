@@ -70,7 +70,7 @@ private:
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/Module/DynamicShroudClearingRangeUpdate.h
 class DynamicShroudClearingRangeUpdate : public UpdateModule
 {
-public:
+protected:
 	virtual ~DynamicShroudClearingRangeUpdate();
 
 private:
@@ -78,7 +78,7 @@ private:
 	RadiusDecal m_gridDecal[30];
 };
 
-// ??1DynamicShroudClearingRangeUpdate@@UAE@XZ
+// ??1DynamicShroudClearingRangeUpdate@@MAE@XZ
 DynamicShroudClearingRangeUpdate::~DynamicShroudClearingRangeUpdate()
 {
 	for (int d = 0; d < 30; ++d)

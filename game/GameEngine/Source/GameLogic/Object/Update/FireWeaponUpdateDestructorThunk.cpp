@@ -59,14 +59,14 @@ public:
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/Module/FireWeaponUpdate.h
 class FireWeaponUpdate : public UpdateModule
 {
-public:
+protected:
 	virtual ~FireWeaponUpdate();
 
 private:
 	Weapon *m_weapon;
 };
 
-// ??1FireWeaponUpdate@@UAE@XZ
+// ??1FireWeaponUpdate@@MAE@XZ
 FireWeaponUpdate::~FireWeaponUpdate()
 {
 	delete m_weapon;

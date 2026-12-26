@@ -24,6 +24,7 @@
 #include "sphere.h"
 #include "sortingrenderer.h"
 #include "mempool.h"
+#include "rendobj.h"
 extern DX8MeshRendererClass *TheDX8MeshRenderer;
 bool g_Va0134B0EC = false; // DX8TextureCategoryClass::m_gForceMultiply in Zero Hour
 
@@ -181,7 +182,6 @@ public:
     virtual void slot00(); virtual void slot04(); virtual int slot08() const;
     char pad04[0x14-4]; Vector2 field14; Vector2 field1c; unsigned field24;
 };
-struct Rva00948BD0MaterialOverride { int tag; Vector2 field04; };
 class Rva00948BD0RenderState : public DX8Wrapper {
 public:
     static __forceinline RenderStateStruct &RS() { return render_state; }
@@ -306,16 +306,22 @@ void DX8TextureCategoryClass::Render()
         if((mesh->Peek_Model()->Get_Flag(0x10)) && WW3D::Is_Sorting_Enabled()) {
             renderer->Render_Sorted(mesh->Get_Base_Vertex_Offset(),mesh->slot100());
         } else {
-            if(mesh->Get_Alpha_Override()!=1.0 || (mesh->slot158() && *(int*)mesh->slot158()==0x1234567)) {
+            if (mesh->Get_Alpha_Override() != 1.0 ||
+                (mesh->slot158() && *static_cast<const int *>(mesh->slot158()) ==
+                    RenderObjClass::USER_DATA_MATERIAL_OVERRIDE)) {
                 Vector2 oldUVOffset;
                 unsigned oldUVOffsetSyncTime=0;
                 Rva00948BD0Mapper *oldMapper=*(Rva00948BD0Mapper**)((char*)vmaterial+0x20);
-                if(mesh->slot158() && *(int*)mesh->slot158()==0x1234567 && oldMapper && oldMapper->slot08()==1) {
-                    Rva00948BD0MaterialOverride *matOverride=(Rva00948BD0MaterialOverride*)mesh->slot158();
+                if (mesh->slot158() &&
+                    *static_cast<const int *>(mesh->slot158()) ==
+                        RenderObjClass::USER_DATA_MATERIAL_OVERRIDE &&
+                    oldMapper && oldMapper->slot08() == 1) {
+                    const RenderObjClass::Material_Override *matOverride =
+                        static_cast<const RenderObjClass::Material_Override *>(mesh->slot158());
                     oldUVOffsetSyncTime=oldMapper->field24;
                     oldMapper->field24=WW3D::Get_Sync_Time();
                     oldUVOffset=oldMapper->field14;
-                    oldMapper->field14=matOverride->field04;
+                    oldMapper->field14=matOverride->customUVOffset;
                 } else oldMapper=0;
                 if(mesh->Get_Alpha_Override()!=1.0) {
                     ShaderClass theAlphaShader=theShader;

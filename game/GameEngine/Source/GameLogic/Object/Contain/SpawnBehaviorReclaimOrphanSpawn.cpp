@@ -2,64 +2,18 @@
 // BFME's SpawnBehavior keeps its primary object/module pointers at +0x08 and
 // +0x04.  This TU-local view leaves the shared behavior headers untouched.
 
-#include <string.h>
-
-#pragma intrinsic(memcmp)
-
 #include "../../../../Include/Common/ScalarTypes.h"
+#include "../../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
-
-
-template <typename T> class StringBase
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
 {
-	friend class AsciiString;
-
-public:
-	struct Header
-	{
-		int refCount;
-		unsigned short length;
-		unsigned short capacity;
-		T data[1];
-	};
-
-private:
-	StringBase(const T *text);
-	void releaseBuffer();
-	void set(const StringBase<T> &source);
-
-	Header *m_data;
-};
-
-class AsciiString : private StringBase<char>
-{
-public:
-	AsciiString(const char *text) : StringBase<char>(text) {}
-
-	~AsciiString() { releaseBuffer(); }
-
-	int compare(const AsciiString &right) const
-	{
-		const StringBase<char> *self = (const StringBase<char> *)this;
-		const StringBase<char> *that = (const StringBase<char> *)&right;
-		int thatLength = that->m_data ? that->m_data->length : 0;
-		const char *thatData = that->m_data ? &that->m_data->data[0] : "";
-		int thisLength = self->m_data ? self->m_data->length : 0;
-		const char *thisData = self->m_data ? &self->m_data->data[0] : "";
-		int length = thisLength < thatLength ? thisLength : thatLength;
-		int result = memcmp(thisData, thatData, length);
-		if (result != 0)
-			return result;
-		return thisLength - thatLength;
-	}
-
-	AsciiString &operator=(const AsciiString &source)
-	{
-		((StringBase<char> *)this)->set(
-			*(const StringBase<char> *)&source);
-		return *this;
-	}
-};
+	const int len = other.m_data ? other.m_data->length : 0;
+	const char *data = other.m_data ? other.m_data->data : "";
+	const int myLen = m_data ? m_data->length : 0;
+	const char *myData = m_data ? m_data->data : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
 
 class Object;
 
@@ -159,7 +113,7 @@ Object *SpawnBehavior::reclaimOrphanSpawn()
 	for (AsciiString *tempName = md->m_spawnTemplateNameData.begin();
 		tempName != md->m_spawnTemplateNameData.end(); ++tempName)
 	{
-		if (prevName.compare(*tempName))
+		if (prevName.StringBase<char>::compare(*tempName))
 			continue;
 		orphanData.m_matchTemplate = TheThingFactory->findTemplate(*tempName);
 		orphanData.m_source = getObject();

@@ -10,10 +10,20 @@ inline AsciiString::~AsciiString()
     ((StringBase<char> *)this)->releaseBuffer();
 }
 
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
+{
+	const int len = other.m_data ? other.m_data->length : 0;
+	const char *data = other.m_data ? other.m_data->data : "";
+	const int myLen = m_data ? m_data->length : 0;
+	const char *myData = m_data ? m_data->data : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
+
 namespace _STL {
 template <> struct less<AsciiString> {
     bool operator()(const AsciiString &a, const AsciiString &b) const {
-        return a.compare(b) < 0;
+        return ((const StringBase<char> &)a).compare((const StringBase<char> &)b) < 0;
     }
 };
 }

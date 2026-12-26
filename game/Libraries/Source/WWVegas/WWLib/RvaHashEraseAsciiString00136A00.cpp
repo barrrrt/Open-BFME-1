@@ -14,29 +14,26 @@
 extern "C" int __cdecl memcmp(const void *buf1, const void *buf2, unsigned int count);
 #pragma intrinsic(memcmp)
 
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
+{
+	const int len = other.m_data ? other.m_data->length : 0;
+	const char *data = other.m_data ? other.m_data->data : "";
+	const int myLen = m_data ? m_data->length : 0;
+	const char *myData = m_data ? m_data->data : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
+
 class AsciiString
 {
 public:
 	AsciiString(const AsciiString &other) : m_data(other.m_data) {}
-
-	int compare(const AsciiString &str) const
-	{
-		const int len = str.m_data.m_data ? str.m_data.m_data->length : 0;
-		const char *data = str.m_data.m_data ? &str.m_data.m_data->data[0] : "";
-		const int myLen = m_data.m_data ? m_data.m_data->length : 0;
-		const char *myData = m_data.m_data ? &m_data.m_data->data[0] : "";
-		const int result = memcmp(myData, data, myLen < len ? myLen : len);
-		if (result != 0)
-			return result;
-		return myLen - len;
-	}
-
 	StringBase<char> m_data;
 };
 
 static bool operator==(const AsciiString &left, const AsciiString &right)
 {
-	return left.compare(right) == 0;
+	return left.m_data.compare(right.m_data) == 0;
 }
 
 class ThingTemplate;

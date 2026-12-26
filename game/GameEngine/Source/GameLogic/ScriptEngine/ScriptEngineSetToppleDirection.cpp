@@ -12,12 +12,7 @@
 #include <list>
 
 #include "../../../Include/Common/ScalarTypes.h"
-
-
-
-
-extern "C" int __cdecl memcmp(const void *left, const void *right,
-	unsigned int count);
+#include "../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
 struct Coord3D
 {
@@ -28,73 +23,20 @@ struct Coord3D
 	Real z;
 };
 
-struct BfmeAsciiStringData
+template <> inline bool StringBase<char>::isEmpty() const
 {
-	Int m_refCount;
-	UnsignedShort m_len;
-	UnsignedShort m_numCharsAllocated;
-};
+	return m_data == 0 || m_data->length == 0;
+}
 
-template <class T> class StringBase
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
 {
-	friend class AsciiString;
-
-private:
-	StringBase(const StringBase &);
-	~StringBase();
-	void set(const StringBase &);
-	void releaseBuffer();
-};
-
-// This is the one-pointer narrow StringBase view used by the neighboring
-// ScriptEngine list/vector bodies.  The copy, assignment, and release calls
-// resolve to the existing retail StringBase<char> bodies; no new helper pin is
-// introduced here.
-class AsciiString
-{
-public:
-	AsciiString(void) : m_data(0) {}
-	AsciiString(const AsciiString &that)
-	{
-		((StringBase<char> *)this)->StringBase<char>::StringBase(
-			*(const StringBase<char> *)&that);
-	}
-
-	~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
-	AsciiString &operator=(const AsciiString &that)
-	{
-		((StringBase<char> *)this)->set(*(const StringBase<char> *)&that);
-		return *this;
-	}
-
-	Int getLength(void) const { return m_data ? m_data->m_len : 0; }
-	Bool isEmpty(void) const { return m_data == 0 || m_data->m_len == 0; }
-	const char *str(void) const
-	{
-		return m_data ? (const char *)(m_data + 1) : "";
-	}
-
-	Int compare(const AsciiString &other) const
-	{
-		Int otherLength = other.getLength();
-		const char *otherText = other.str();
-		Int thisLength = getLength();
-		const char *thisText = str();
-		Int shorter = thisLength < otherLength ? thisLength : otherLength;
-		Int difference = memcmp(thisText, otherText, shorter);
-		if (difference != 0)
-			return difference;
-		return thisLength - otherLength;
-	}
-
-	Bool operator==(const AsciiString &right) const
-	{
-		return compare(right) == 0;
-	}
-
-private:
-	BfmeAsciiStringData *m_data;
-};
+	const int len = other.m_data ? other.m_data->length : 0;
+	const char *data = other.m_data ? other.m_data->data : "";
+	const int myLen = m_data ? m_data->length : 0;
+	const char *myData = m_data ? m_data->data : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
 
 typedef std::pair<AsciiString, Coord3D> AsciiStringCoord3DPair;
 typedef std::list<AsciiStringCoord3DPair> ListAsciiStringCoord3D;
@@ -121,7 +63,7 @@ void ScriptEngine::setToppleDirection(const AsciiString &objectName,
 
 	ListAsciiStringCoord3DIt it;
 	for (it = m_toppleDirections.begin(); it != m_toppleDirections.end(); ++it) {
-		if (it->first == objectName) {
+		if (it->first.StringBase<char>::compare(objectName) == 0) {
 			if (direction) {
 				it->second = *direction;
 			} else {

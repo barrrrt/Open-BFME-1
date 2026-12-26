@@ -15,83 +15,36 @@
 
 #include "../../../../../Include/Common/ScalarTypes.h"
 
-extern "C" int __cdecl memcmp( const void *left, const void *right, unsigned int count );
-#pragma intrinsic( memcmp )
+#include "../../../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
 typedef unsigned int Color;
 
-// The empty AsciiString fallback, retail 0x0107388B
-// (targets/game/reverse/symbols.csv: ?g_bfmeEmptyAscii@@3QBDB).
-extern const char g_bfmeEmptyAscii[];
-
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/AsciiString.h
-struct AsciiStringData
+template <> inline void StringBase<char>::set(const char *text)
 {
-	int m_refCount;
-	unsigned short m_length;
-	unsigned short m_capacity;
-	char m_text[1];
-};
+	set(text, text ? strlen(text) : 0);
+}
 
-template <typename T> class StringBase
+template <> inline void StringBase<char>::concat(const char *text)
 {
-	friend class AsciiString;
-	friend class UnicodeString;
+	concat(text, text ? strlen(text) : 0);
+}
 
-public:
-	void set( const T *text, Int length );
-	void concat( const T *text, Int length );
-
-private:
-	StringBase() : m_data( 0 ) {}
-	StringBase( const T *text );
-	StringBase( const StringBase<T> &other );
-	~StringBase() { releaseBuffer(); }
-	void releaseBuffer();
-
-	void *m_data;
-};
-
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/AsciiString.h
-class AsciiString : private StringBase<char>
+template <> inline void StringBase<char>::concat(const StringBase<char> &s)
 {
-public:
-	AsciiString() : StringBase<char>() {}
-	AsciiString( const char *text ) : StringBase<char>( text ) {}
-	AsciiString( const AsciiString &other ) : StringBase<char>( other ) {}
-	~AsciiString() {}
-	void format( AsciiString format, ... );
-	const char *str( void ) const
-	{
-		return m_data ? (const char *)m_data + 8 : g_bfmeEmptyAscii;
-	}
-	Int getLength( void ) const { return m_data ? ( (const AsciiStringData *)m_data )->m_length : 0; }
-	void set( const char *text )
-	{
-		StringBase<char>::set( text, text ? strlen( text ) : 0 );
-	}
-	void concat( const char *text )
-	{
-		StringBase<char>::concat( text, text ? strlen( text ) : 0 );
-	}
-	void concat( const AsciiString &other )
-	{
-		Int length = other.getLength();
-		StringBase<char>::concat( other.str(), length );
-	}
-	Int compare( const AsciiString &other ) const
-	{
-		Int selfLength = getLength();
-		const char *selfText = str();
-		Int sourceLength = other.getLength();
-		const char *sourceText = other.str();
-		Int length = sourceLength < selfLength ? sourceLength : selfLength;
-		Int result = memcmp( sourceText, selfText, length );
-		if( result != 0 )
-			return result;
-		return sourceLength - selfLength;
-	}
-};
+	const int length = s.m_data ? s.m_data->length : 0;
+	const char *data = s.m_data ? s.m_data->data : "";
+	concat(data, length);
+}
+
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
+{
+	const int len = other.m_data ? other.m_data->length : 0;
+	const char *data = other.m_data ? other.m_data->data : "";
+	const int myLen = m_data ? m_data->length : 0;
+	const char *myData = m_data ? m_data->data : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/UnicodeString.h
 class UnicodeString : private StringBase<unsigned short>
@@ -492,17 +445,17 @@ void grabSinglePlayerInfo()
 		case USA_ENEMY:
 			isFriend = false;
 		case USA_FRIEND:
-			side.set("America");
+			side.StringBase<char>::set("America");
 			break;
 		case CHINA_ENEMY:
 			isFriend = false;
 		case CHINA_FRIEND:
-			side.set("China");
+			side.StringBase<char>::set("China");
 			break;
 		case GLA_ENEMY:
 			isFriend = false;
 		case GLA_FRIEND:
-			side.set("GLA");
+			side.StringBase<char>::set("GLA");
 			break;
 		}
 
@@ -522,7 +475,7 @@ void grabSinglePlayerInfo()
 		for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
 		{
 			player = ThePlayerList->getNthPlayer(i);
-			if (player && player != localPlayer && side.compare(player->getBaseSide()) == 0)
+			if (player && player != localPlayer && player->getBaseSide().StringBase<char>::compare(side) == 0)
 			{
 				if ((TheGameLogic->isInSinglePlayerGame() == false) ||
 					(player->getListInScoreScreen() == true))
@@ -550,12 +503,12 @@ void grabSinglePlayerInfo()
 		if (populate)
 		{
 			AsciiString label;
-			label.set("GUI:");
-			label.concat(side);
+			label.StringBase<char>::set("GUI:");
+			label.StringBase<char>::concat(side);
 			if (isFriend)
-				label.concat("Allies");
+				label.StringBase<char>::concat("Allies");
 			else
-				label.concat("Enemies");
+				label.StringBase<char>::concat("Enemies");
 			populateSideInfo(TheGameText->fetch(label), &sg, playerCount, color);
 			++playerCount;
 		}

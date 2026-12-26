@@ -3,58 +3,24 @@
 // Open-BFME5: LargeGroupAudioKeyMap key-string builder, retail 0x003D37E0,
 // 264 bytes. The xfer method at 0x003D3930 calls this helper while saving.
 
-template <typename T>
-class StringBase
+#include "../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
+
+template <> inline bool StringBase<char>::isEmpty() const
 {
-	friend class AsciiString;
+	return m_data == 0 || m_data->length == 0;
+}
 
-private:
-	struct Header
-	{
-		int ref_count;
-		unsigned short length;
-		unsigned short capacity;
-		T data[1];
-	};
-
-public:
-	int getLength() const { return m_data ? m_data->length : 0; }
-	const T *str() const
-	{
-		return m_data ? &m_data->data[0] : (const T *)"";
-	}
-	bool isNotEmpty() const
-	{
-		return m_data != 0 && m_data->length != 0;
-	}
-	void concat(const T *text, int length);
-
-private:
-	StringBase() : m_data(0) {}
-	StringBase(const StringBase<T> &other);
-	~StringBase() { releaseBuffer(); }
-	void releaseBuffer();
-
-	Header *m_data;
-};
-
-class AsciiString : private StringBase<char>
+template <> inline void StringBase<char>::concat(char c)
 {
-public:
-	AsciiString() : StringBase<char>() {}
-	AsciiString(const AsciiString &other) : StringBase<char>(other) {}
-	~AsciiString() {}
+	concat(&c, 1);
+}
 
-	int getLength() const { return StringBase<char>::getLength(); }
-	const char *str() const { return StringBase<char>::str(); }
-	bool isNotEmpty() const { return StringBase<char>::isNotEmpty(); }
-	void concat(char source) { StringBase<char>::concat(&source, 1); }
-	void concat(const AsciiString &source)
-	{
-		StringBase<char>::concat(source.str(), source.getLength());
-	}
-	void concat(const char *source, int length);
-};
+template <> inline void StringBase<char>::concat(const StringBase<char> &s)
+{
+	const int length = s.m_data ? s.m_data->length : 0;
+	const char *data = s.m_data ? s.m_data->data : "";
+	concat(data, length);
+}
 
 namespace _STL
 {
@@ -116,9 +82,9 @@ AsciiString LargeGroupAudioKeyMap::bfmeBuildKeyString()
 		if (m_wordsEnd - m_wordsBegin > word &&
 			(m_wordsBegin[word] & mask) != 0)
 		{
-			if (result.isNotEmpty())
-				result.concat(' ');
-			result.concat(record->m_name);
+			if (!result.isEmpty())
+				result.StringBase<char>::concat(' ');
+			result.StringBase<char>::concat(record->m_name);
 		}
 
 		record = (LargeGroupAudioKeyRecord *)

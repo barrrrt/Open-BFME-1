@@ -12,16 +12,14 @@
 // retail STLport pointer-list push_back/size/pop_front operations.
 #include <list>
 extern "C" __declspec(dllimport) void __cdecl free(void*);
-class BfmeByteStream
-{
-	public: void *takeBuffer(int*);
-};
-class BFMECRCStreamList: public _STL::list<BfmeByteStream*>
-{
-	public: void push_back(BfmeByteStream* const&);
-	unsigned int size()const;
-	void pop_front();
-};
+class BfmeByteStream;
+class BfmeThingEC { public: int bfmeTakeEC(int *size); };
+
+void j_0001debc(); // push_back, 0x00387F20
+void j_0002b571(); // size, 0x00387F00
+void j_000042aa(); // pop_front, 0x003872B0
+typedef _STL::list<BfmeByteStream *> BFMECRCStreamList;
+
 struct CRCRecord
 {
 	unsigned frame,crc,count,mask;
@@ -121,18 +119,24 @@ void GameLogic::bfme_processLogicCRC(unsigned crc,int player,unsigned frame,Game
 			entry->stream=stream;
 			entry->count = 0;
 			entry->mask = 0;
-			streams.push_back(entry->stream);
+			typedef void (BFMECRCStreamList::*Append)(BfmeByteStream *const &);
+			typedef unsigned (BFMECRCStreamList::*Count)() const;
+			union { void (*entry)(); Append call; } append = { j_0001debc };
+			union { void (*entry)(); Count call; } count = { j_0002b571 };
+			(streams.*append.call)(entry->stream);
 			// Keep the diagnostic stream window aligned with network slack plus three.
-			if (streams.size()>((const Rva012ED5C8GlobalData *)TheWritableGlobalData)->networkRunAheadSlack+3)
+			if ((streams.*count.call)()>((const Rva012ED5C8GlobalData *)TheWritableGlobalData)->networkRunAheadSlack+3)
 			{
 				streamIt=streams.begin();
 				BfmeByteStream *oldStream = *streamIt;
 				if (oldStream)
 				{
 					int byteCount;
-					free(oldStream->takeBuffer(&byteCount));
+					free((void *)((BfmeThingEC *)oldStream)->bfmeTakeEC(&byteCount));
 				}
-				streams.pop_front();
+				typedef void (BFMECRCStreamList::*PopFront)();
+				union { void (*entry)(); PopFront call; } pop = { j_000042aa };
+				(streams.*pop.call)();
 			}
 		}
 		else

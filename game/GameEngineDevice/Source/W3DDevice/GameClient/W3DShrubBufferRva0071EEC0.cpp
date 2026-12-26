@@ -171,8 +171,8 @@ struct Rva012F8048State
 	Rva0071EEC0Coord fieldd4;
 	float fielde0;
 };
-extern Rva012F8048State *Rva012F8048StateInstance;
-#define Eec0State Rva012F8048StateInstance
+// The global word returned by get_00710fb0 stores this state pointer.
+extern int g_get_00710fb0;
 
 struct IDirect3DDevice8;
 struct Rva0071EEC0DeviceVtable
@@ -207,16 +207,17 @@ class W3DShaderManager
   public:
 	static int setShroudTex(int);
 };
-// Retail 0x012BAF40: the fixed-function fog ShaderClass handed to
-// DX8Wrapper::Set_Shader. Not recorded in dir32_addresses.csv, so it keeps an
-// address-derived name.
-extern const ShaderClass g_Va012BAF40;
+// Retail passes the 4-byte shader at VA 0x012BAF40 to Set_Shader.
+// The preset identity is unknown, so retain the address-derived name.
+extern const ShaderClass g_Va012BAF40(0x0015581B);
 extern unsigned number_of_DX8_calls;
 class DX8Wrapper
 {
 	friend class W3DShrubBuffer;
+
+  protected:
 	static IDirect3DDevice8 *D3DDevice;
-	static Vector4 Vertex_Shader_Constants[256], Pixel_Shader_Constants[8];
+	static Vector4 Vertex_Shader_Constants[96], Pixel_Shader_Constants[8];
 
   public:
 	static void Set_Shader(const ShaderClass &);
@@ -491,7 +492,7 @@ void W3DShrubBuffer::rva0071EEC0(CameraClass *camera, RefMultiListIterator<Rende
 			int kind = reinterpret_cast<BfmeGlobCC0 *>(TheCloudEffectSystem)->fielda8;
 			if ((kind == 1 || kind == 2) && shaderAC)
 			{
-				Rva0071EEC0Matrix matrix = Eec0State->matrix;
+				Rva0071EEC0Matrix matrix = reinterpret_cast<Rva012F8048State *>(g_get_00710fb0)->matrix;
 				D3DXMatrixTranspose(&matrix, &matrix);
 				DX8Wrapper::VertexConstant(34, &matrix, 4);
 				float v = g_bfmeA1087->map->field8 * 5.0f - 20.0f;
@@ -507,8 +508,8 @@ void W3DShrubBuffer::rva0071EEC0(CameraClass *camera, RefMultiListIterator<Rende
 				Rva0071EEC0Coord vec = reinterpret_cast<BfmeGlobCC0 *>(TheCloudEffectSystem)->getField2c();
 				Vector4 factor(vec.x, 1.0f - vec.x, 0, 0);
 				DX8Wrapper::VertexConstant(39, &factor, 1);
-				Rva0071EEC0Coord pos = Eec0State->fieldd4;
-				float value = Eec0State->fielde0;
+				Rva0071EEC0Coord pos = reinterpret_cast<Rva012F8048State *>(g_get_00710fb0)->fieldd4;
+				float value = reinterpret_cast<Rva012F8048State *>(g_get_00710fb0)->fielde0;
 				Vector4 position(pos.x, pos.y, pos.z, 1);
 				DX8Wrapper::VertexConstant(34, &position, 1);
 				DX8Wrapper::VertexConstant(35, &Vector4(value, 0, 0, 0), 1);

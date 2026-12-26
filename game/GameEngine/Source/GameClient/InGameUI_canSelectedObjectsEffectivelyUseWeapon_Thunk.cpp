@@ -56,7 +56,6 @@ private:
 	Object *m_object;
 
 public:
-	Object *getObject() { return m_object; }
 	const Object *getObject() const { return m_object; }
 };
 
@@ -143,7 +142,7 @@ Bool InGameUI::canSelectedObjectsEffectivelyUseWeapon( const CommandButton *comm
 	Int qualify = 0;
 
 	// loop through all the selected drawables
-	Drawable *other;
+	const Drawable *other;
 	for( DrawableListCIt it = selected->begin(); it != selected->end(); ++it )
 	{
 		// get this drawable

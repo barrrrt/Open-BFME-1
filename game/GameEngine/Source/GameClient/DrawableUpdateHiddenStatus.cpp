@@ -198,7 +198,6 @@ class Drawable
 {
 public:
 	DrawModule **getDrawModules() { return m_modules; }
-	Object *getObject() { return m_object; }
 
 protected:
 	void updateHiddenStatus();
@@ -224,13 +223,13 @@ void Drawable::updateHiddenStatus()
 	Bool hidden = m_hidden || m_hiddenByStealth;
 	if (hidden)
 	{
-		if (m_selected && getObject())
+		if (m_selected && m_object)
 		{
 			Player *localPlayer = ThePlayerList->getLocalPlayer();
-			if (getObject()->getControllingPlayer() == localPlayer)
+			if (m_object->getControllingPlayer() == localPlayer)
 			{
 				GameMessage *msg = TheMessageStream->appendMessage(0x3EC);
-				msg->appendObjectIDArgument(getObject()->getID());
+				msg->appendObjectIDArgument(m_object->getID());
 				TheInGameUI->deselectDrawable(this);
 			}
 		}

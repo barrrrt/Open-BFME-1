@@ -23,9 +23,13 @@ template <typename T> struct StringInlineData
 	T m_text[ 1 ];
 };
 
+// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 template <typename T> class StringBase
 {
 	friend class AsciiString;
+
+public:
+	int compare( const StringBase<T> &other ) const;
 
 private:
 	StringBase() : m_data( 0 ) {}
@@ -43,8 +47,13 @@ public:
 	AsciiString( const AsciiString &other ) : StringBase<char>( other ) {}
 	~AsciiString() {}
 	const char *str( void ) const { return m_data ? m_data->m_text : ""; }
-	int compare( const AsciiString &other ) const;
 };
+
+static __forceinline int compareAscii_LocalView( const AsciiString &a, const AsciiString &b )
+{
+	return reinterpret_cast<const StringBase<char> *>(&a)->compare(
+		*reinterpret_cast<const StringBase<char> *>(&b) );
+}
 
 struct Rva0034DEB0Elem
 {
@@ -122,7 +131,7 @@ bool ScriptEngine::isSpecialPowerTriggered( int playerIndex, const AsciiString &
 	{
 		Rva0034DEB0Elem elem = *it;
 		register int elemExtra = elem.m_extra;
-		if( elem.m_name.compare( completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
+		if( compareAscii_LocalView( elem.m_name, completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
 		{
 			if( removeFromList )
 			{
@@ -144,7 +153,7 @@ bool ScriptEngine::isSpecialPowerMidway( int playerIndex, const AsciiString &com
 	{
 		Rva0034DEB0Elem elem = *it;
 		register int elemExtra = elem.m_extra;
-		if( elem.m_name.compare( completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
+		if( compareAscii_LocalView( elem.m_name, completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
 		{
 			if( removeFromList )
 			{
@@ -166,7 +175,7 @@ bool ScriptEngine::isSpecialPowerComplete( int playerIndex, const AsciiString &c
 	{
 		Rva0034DEB0Elem elem = *it;
 		register int elemExtra = elem.m_extra;
-		if( elem.m_name.compare( completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
+		if( compareAscii_LocalView( elem.m_name, completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
 		{
 			if( removeFromList )
 			{
@@ -188,7 +197,7 @@ bool ScriptEngine::isUpgradeComplete( int playerIndex, const AsciiString &comple
 	{
 		Rva0034DEB0Elem elem = *it;
 		register int elemExtra = elem.m_extra;
-		if( elem.m_name.compare( completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
+		if( compareAscii_LocalView( elem.m_name, completedPower ) == 0 && ( sourceObj == 0 || sourceObj == elemExtra ) )
 		{
 			if( removeFromList )
 			{

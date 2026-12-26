@@ -21,12 +21,16 @@
 #include "../../../../Include/Common/ScalarTypes.h"
 
 
+// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
+template <typename T> class StringBase
+{
+public:
+	Int compare( const StringBase<T> &other ) const;
+};
+
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/AsciiString.h
 class AsciiString
 {
-public:
-	Int compare( const AsciiString &other ) const;		///< ILT thunk at 0x000220C5 -> 0x0005FEB0
-
 private:
 	void *m_bfmeData;
 };
@@ -97,7 +101,8 @@ Bool BfmeHordeContainRoster::bfmeMemberNameMatches( Object *member, const AsciiS
 
 		if ( slotKey == entry->m_bfmeKey )
 		{
-			if ( entry->m_name.compare( name ) == 0 )
+			if ( reinterpret_cast<const StringBase<char> *>(&entry->m_name)->compare(
+				*reinterpret_cast<const StringBase<char> *>(&name) ) == 0 )
 				return true;
 
 			break;

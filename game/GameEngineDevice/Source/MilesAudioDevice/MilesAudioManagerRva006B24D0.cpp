@@ -206,6 +206,21 @@ private:
 
 typedef char Rva006B24D0QueueSize[(sizeof(PlayingAudioQueue) == 0x28) ? 1 : -1];
 
+// ascii_string.h defines AsciiString::compare inline, which emits a COMDAT
+// symbol (?compare@AsciiString@@QBEHABV1@@Z) whose census winner is non-retail.
+// Loop 1 calls StringBase<char>::compare (0x0005FEB0) out-of-line; loops 2-5
+// inline repe cmpsb.
+static __forceinline int compareAscii_LocalView(const AsciiString &a, const AsciiString &b)
+{
+	int thatLen = static_cast<const StringBase<char> &>(b).getLength();
+	const char *thatData = static_cast<const StringBase<char> &>(b).str();
+	int thisLen = static_cast<const StringBase<char> &>(a).getLength();
+	const char *thisData = static_cast<const StringBase<char> &>(a).str();
+	int n = thisLen < thatLen ? thisLen : thatLen;
+	int c = memcmp(thisData, thatData, n);
+	return c != 0 ? c : thisLen - thatLen;
+}
+
 // ?rva006B24D0@MilesAudioManager@@QAEXABVAsciiString@@MH@Z
 void MilesAudioManager::rva006B24D0(const AsciiString &eventName, Real unused, int category)
 {
@@ -223,7 +238,7 @@ void MilesAudioManager::rva006B24D0(const AsciiString &eventName, Real unused, i
 		{
 			AudioEventRTS *event = playing->m_audioEventRTS.ptr;
 			const AsciiString &candidateName = event->m_eventInfo->getName();
-			if (candidateName.compare(eventName) != 0)
+			if (static_cast<const StringBase<char> &>(candidateName).compare(eventName) != 0)
 				continue;
 		}
 		if (playing->m_audioEventRTS->getCategory() != category)
@@ -250,7 +265,7 @@ void MilesAudioManager::rva006B24D0(const AsciiString &eventName, Real unused, i
 		{
 			AudioEventRTS *event = playing->m_audioEventRTS.ptr;
 			const AsciiString &candidateName = event->m_eventInfo->getName();
-			if (candidateName.compare(eventName) != 0)
+			if (compareAscii_LocalView(candidateName, eventName) != 0)
 				continue;
 		}
 		if (!playing->m_audioEventRTS->isCategory(category))
@@ -290,7 +305,7 @@ void MilesAudioManager::rva006B24D0(const AsciiString &eventName, Real unused, i
 		{
 			AudioEventRTS *event = playing->m_audioEventRTS.ptr;
 			const AsciiString &candidateName = event->m_eventInfo->getName();
-			if (candidateName.compare(eventName) != 0)
+			if (compareAscii_LocalView(candidateName, eventName) != 0)
 				continue;
 		}
 		if (playing->m_audioEventRTS->getCategory() != category)
@@ -322,7 +337,7 @@ void MilesAudioManager::rva006B24D0(const AsciiString &eventName, Real unused, i
 			if (!playing)
 				continue;
 			if (name.isSet() &&
-				playing->m_audioEventRTS->m_eventInfo->getName().compare(eventName) != 0)
+				compareAscii_LocalView(playing->m_audioEventRTS->m_eventInfo->getName(), eventName) != 0)
 				continue;
 			if (playing->m_audioEventRTS->getCategory() != category)
 				continue;
@@ -334,7 +349,7 @@ void MilesAudioManager::rva006B24D0(const AsciiString &eventName, Real unused, i
 	Rva006B24D0EventVector::iterator event = m_pendingEvents[category].begin();
 	for (; event != end; ++event)
 	{
-		if (name.isSet() && event->m_eventInfo->getName().compare(eventName) != 0)
+		if (name.isSet() && compareAscii_LocalView(event->m_eventInfo->getName(), eventName) != 0)
 			continue;
 		AudioEventRTS *adjustedEvent = playing->m_audioEventRTS.ptr;
 		((Rva006AD590Owner *)this)->bfmeAdjustPriorityAndVolume(adjustedEvent);

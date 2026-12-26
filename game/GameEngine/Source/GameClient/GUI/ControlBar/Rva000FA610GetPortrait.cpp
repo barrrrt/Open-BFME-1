@@ -14,9 +14,12 @@ extern void j_00016fae();
 // Buffer internals are owned by the existing StringBase implementation.
 template <typename T> struct StringInlineData;
 
+// Retail 0x0005FEB0 is matched as StringBase<char>::compare (ILT 0x000220C5).
 template <typename T> class StringBase
 {
 	friend class AsciiString;
+public:
+	int compare( const StringBase<T> &other ) const;
 private:
 	StringBase() : m_data( 0 ) {}
 	StringBase( const T *text );
@@ -35,8 +38,13 @@ public:
 	AsciiString( const char *text ) : StringBase<char>( text ) {}
 	AsciiString( const AsciiString &other ) : StringBase<char>( other ) {}
 	~AsciiString() {}
-	int compare( const AsciiString &other ) const;
 };
+
+static __forceinline int compareAscii_LocalView( const AsciiString &a, const AsciiString &b )
+{
+	return reinterpret_cast<const StringBase<char> *>(&a)->compare(
+		*reinterpret_cast<const StringBase<char> *>(&b) );
+}
 
 class Image;
 class Player;
@@ -182,7 +190,7 @@ const Image *Rva000FA610::getPortrait(Player *player)
 	if (TheGameLogicView()->isInMultiplayerOrSkirmishGame())
 	{
 		static AsciiString gondor("GondorGandalf");
-		if (m_name.compare(gondor) == 0)
+		if (compareAscii_LocalView(m_name, gondor) == 0)
 		{
 			static AsciiString scienceName("SCIENCE_GandalftheWhite");
 			ScienceType st = TheScienceStore->getScienceFromInternalName(scienceName);

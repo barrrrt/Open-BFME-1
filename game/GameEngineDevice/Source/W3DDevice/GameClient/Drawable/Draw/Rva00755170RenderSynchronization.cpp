@@ -7,12 +7,12 @@
 // witnesses the list at +0x0c and retained-pointer vectors at +0x10/+0x1c.
 // The two 28-byte records copy only their +4/+8 words, not their whole storage.
 //
-// Container names Object and Gen_t_00715d40_p4pod preserve EXISTING callee ABIs:
+// Container names Object and the two Gen_t_*_m4pod preserve EXISTING callee ABIs:
 // these are storage/transport views, not claims that render objects are game
 // Object instances. Object stays incomplete and is never dereferenced.
 // 0x00037D21 -> 0x00754260: vector<Object*>::_M_fill_insert.
-// 0x000486BC -> 0x00754110: vector<Object*>::_M_insert_overflow.
-// 0x00012625 -> 0x00715770: vector<Gen_t_00715d40_p4pod> overflow.
+// 0x000486BC -> 0x00754110: vector<Gen_t_00754110_m4pod>::_M_insert_overflow.
+// 0x00012625 -> 0x00715770: vector<Gen_t_00715770_m4pod>::_M_insert_overflow.
 //
 // List00754E70::insertDefault is independently decoded at 0x00754E70:
 // allocate 20 bytes; copy a zeroed 12-byte vector into node+8; link before
@@ -191,7 +191,25 @@ virtual int slot26();
 class GameClient;
 extern GameClient *TheGameClient;
 class Object;
-struct Gen_t_00715d40_p4pod { int a[1]; };
+struct Gen_t_00754110_m4pod { int a[1]; };
+struct Gen_t_00715770_m4pod { int a[1]; };
+namespace _STL {
+// Retail grows both vectors through the trivial-copy overload.
+template<> struct __type_traits<Gen_t_00754110_m4pod> : public __type_traits<int> {};
+template<> struct __type_traits<Gen_t_00715770_m4pod> : public __type_traits<int> {};
+// Matched in GameLogic.cpp, retail 0x00754260.
+template<> void vector<Object *>::_M_fill_insert(Object **, size_t, Object *const &);
+}
+
+// ?forceObjectPointerFillHelpers@@YAPAPAVObject@@PAPAV1@0I@Z absent-from-retail
+// Emits the two copy helpers whose rows (0x0018B400, 0x0018B440) this file owns.
+Object **forceObjectPointerFillHelpers(Object **first, Object **last, unsigned count)
+{
+ Object *value=0;
+ Object **(*volatile copy)(Object **, Object **, Object **, const _STL::__true_type &)=&_STL::__copy_ptrs<Object **, Object **>;
+ Object **(*volatile fill)(Object **, unsigned, Object *const &)=&_STL::fill_n<Object **, unsigned, Object *>;
+ return fill(copy(first,last,first,_STL::__true_type()),count,value);
+}
 struct Node00754E70 { Node00754E70 *next,*prev; _STL::vector<Object *> data; };
 struct Iter00754E70 { Node00754E70 *node; Iter00754E70(Node00754E70 *p):node(p) {} Iter00754E70(const Iter00754E70 &p):node(p.node) {} };
 struct List00754E70 { Node00754E70 *node; Iter00754E70 insertDefault(Iter00754E70 pos); };
@@ -200,8 +218,8 @@ public:
  void apply(Entry00755170 **first, Entry00755170 **last);
  char pad000[12];
  List00754E70 list;
- _STL::vector<Object *> children;
- _STL::vector<Gen_t_00715d40_p4pod> models;
+ _STL::vector<Gen_t_00754110_m4pod> children;
+ _STL::vector<Gen_t_00715770_m4pod> models;
 };
 void Synchronize00755170::apply(Entry00755170 **first, Entry00755170 **last)
 {
@@ -248,7 +266,7 @@ selected_ready:
   Module00755170 *module=(*it)->module;
   Flags00755170 *flags=module->field008;
   if (!flags->field3b1 || (char)((Drawable*)flags)->isDrawableEffectivelyHidden() || flags->field3b0) continue;
-  Gen_t_00715d40_p4pod trackedModel = { (int)module->slot46() };
+  Gen_t_00715770_m4pod trackedModel = { (int)module->slot46() };
   Render00755170 *model=(Render00755170*)trackedModel.a[0];
   if (!model) continue;
   module->field284=module->field014;
@@ -265,7 +283,7 @@ selected_ready:
    Object *mesh=(Object*)child;
    if (!(char)((Rva0092D660*)mesh)->test()) { child->release(); continue; }
    ((Render00755170*)mesh)->retain(); child->release();
-   children.push_back(mesh);
+   children.push_back((const Gen_t_00754110_m4pod &)mesh);
    ((Render00755170*)mesh)->field314=slot;
    *slot=0;
    ++slot;

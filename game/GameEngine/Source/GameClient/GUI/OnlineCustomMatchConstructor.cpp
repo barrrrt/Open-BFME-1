@@ -27,7 +27,10 @@ public:
 		: m_f04( 0 ), m_f08( 0 ), m_f0c( 0 ), m_f10( 0 ), m_f14( 0 ),
 		m_f18( 0 ), m_f1c( 0 ), m_f20( 0 ), m_f24( 0 ), m_f28( 0 ),
 		m_f2c( 0 ), m_f30( 0 ), m_context( context ) {}
-	virtual ~BfmeAptGameWindow();
+	// The same inline destructor as in OnlineCustomMatchDestructor.cpp, so that
+	// the deleting destructor copies are equal.
+	virtual ~BfmeAptGameWindow() { bfmeDestroy(); }
+	void bfmeDestroy();
 
 private:
 	int m_f04;
@@ -435,3 +438,6 @@ BfmeAptScreenOnlineCustomMatch::BfmeAptScreenOnlineCustomMatch( int a )
 			TheGameSpyGame->m_flag43C = false;
 	}
 }
+
+// Retail 0x0000B42E jumps to the matched destructor at 0x00529110.
+#pragma comment(linker, "/alternatename:??1BfmeCustomMatchMember40@@QAE@XZ=?j_0000b42e@@YAXXZ")

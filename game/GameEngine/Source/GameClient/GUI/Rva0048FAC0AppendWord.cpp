@@ -20,8 +20,9 @@ inline UnicodeString::UnicodeString() : m_text(0) {}
 inline UnicodeString::UnicodeString(const UnicodeString &s) { ((StringBase<unsigned short>*)this)->StringBase<unsigned short>::StringBase(*(const StringBase<unsigned short>*)&s); }
 inline UnicodeString::~UnicodeString() { ((StringBase<unsigned short>*)this)->~StringBase<unsigned short>(); }
 inline UnicodeString &UnicodeString::operator=(const UnicodeString &s) { ((StringBase<unsigned short>*)this)->set(*(const StringBase<unsigned short>*)&s); return *this; }
-inline UnicodeString &UnicodeString::operator+=(wchar_t c) { ((StringBase<unsigned short>*)this)->concat((const unsigned short*)&c, 1); return *this; }
-inline UnicodeString &UnicodeString::operator+=(const UnicodeString &s) { ((StringBase<unsigned short>*)this)->concat((const unsigned short*)s.str(), s.getLength()); return *this; }
+// Retail inlines the one-character append here; operator+=(wchar_t) itself stays with unicode_string.cpp.
+static __forceinline void appendChar(UnicodeString &s, wchar_t c) { ((StringBase<unsigned short>*)&s)->concat((const unsigned short*)&c, 1); }
+inline UnicodeString &UnicodeString::operator+=(const UnicodeString &s) { ((StringBase<unsigned short>*)this)->concat((const unsigned short*)s.str(), ((const StringBase<unsigned short> *)&s)->getLength()); return *this; }
 
 class GameFont;
 
@@ -100,7 +101,7 @@ private:
 // time the width passes the context's limit.
 Rva0048F5C0Entry::Rva0048F5C0Entry(const UnicodeString &text, Rva0048F5C0Context *context)
 {
-	int length = text.getLength();
+	int length = ((const StringBase<unsigned short> *)&text)->getLength();
 	if (length == 0)
 		return;
 	DisplayString *measure = ((Rva0048F5C0StringManagerView *)TheDisplayStringManager)->create();
@@ -111,7 +112,7 @@ Rva0048F5C0Entry::Rva0048F5C0Entry(const UnicodeString &text, Rva0048F5C0Context
 	int width = maxWidth;
 	int index = 0;
 	while (length > 0) {
-		wchar_t c = text.getCharAt(index++);
+		wchar_t c = ((const StringBase<unsigned short> *)&text)->getCharAt(index++);
 		measure->slot58(c);
 		int textWidth, textHeight;
 		measure->getSize(&textWidth, &textHeight);
@@ -121,15 +122,15 @@ Rva0048F5C0Entry::Rva0048F5C0Entry(const UnicodeString &text, Rva0048F5C0Context
 				(Rva0048EC80Descriptor *)context, width));
 			width = textWidth - width;
 			((StringBase<unsigned short> *)&segment)->clear();
-			segment += c;
+			appendChar(segment, c);
 			measure->setText(segment);
 		} else {
 			width = textWidth;
-			segment += c;
+			appendChar(segment, c);
 		}
 		--length;
 	}
-	if (segment.getLength() != 0)
+	if (((const StringBase<unsigned short> *)&segment)->getLength() != 0)
 		m_segments.push_back(new Rva0048EC80ResourceOwner(
 			*(const Rva0048EC80UnicodeString *)&segment,
 			(Rva0048EC80Descriptor *)context, width));
@@ -160,7 +161,7 @@ void Rva0048FAC0Owner::appendWord(Rva0048FAC0Line *line, int spaces, const Unico
 {
 	UnicodeString text(line->m_text);
 	for (int i = 0; i < spaces; ++i)
-		text += L' ';
+		appendChar(text, L' ');
 	text += word;
 	line->m_displayString->setText(text);
 	int width, height;

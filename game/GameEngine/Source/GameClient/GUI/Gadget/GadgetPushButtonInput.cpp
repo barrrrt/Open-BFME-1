@@ -7,6 +7,8 @@
 // Unknown button-data members and global aliases retain this caller's RVA.
 // The final 0x3c bytes are the compiler switch tables, not executable code;
 // the complete extent ends at 0x004BC564 before alignment padding.
+// Retail 0x01336E50 is AsciiString::TheEmptyString.
+#pragma comment(linker, "/alternatename:?rva004BBFC0_emptyString@@3VAsciiString@@B=?TheEmptyString@AsciiString@@2V1@A")
 #include "ascii_string.h"
 #include "../../../../Include/Common/ScalarTypes.h"
 typedef unsigned int WindowMsgData;

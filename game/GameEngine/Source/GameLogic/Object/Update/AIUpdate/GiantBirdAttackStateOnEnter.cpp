@@ -341,6 +341,14 @@ public:
 	void setMatrix(const Matrix3D *matrix) { rva00132200(matrix); }
 };
 
+// AsciiString::set(const AsciiString &) inlined to StringBase<char>::set
+// (0x00887C90) without leaving an out-of-line copy of the forwarder here.
+class AsciiStringSetView : public AsciiString
+{
+public:
+	__forceinline void setInline(const AsciiString &s) { StringBase<char>::set(s); }
+};
+
 class Rva001BE220Receiver
 {
 public:
@@ -480,7 +488,7 @@ StateReturnType GiantBirdAttackState::onEnter()
 			static NameKeyType key = TheNameKeyGenerator->nameToKey("CreateObjectDie");
 			Module *module = victim->findModule(key);
 			if (module != 0)
-				name.set(*(AsciiString *)((char *)*(void **)((char *)module + 4) + 0x38));
+				((AsciiStringSetView &)name).setInline(*(AsciiString *)((char *)*(void **)((char *)module + 4) + 0x38));
 			const ThingTemplate *tmplate =
 				((BfmeThingFactory *)TheThingFactory)->findTemplate(name);
 			if (tmplate != 0)
@@ -515,3 +523,6 @@ StateReturnType GiantBirdAttackState::onEnter()
 	}
 	return STATE_SUCCESS;
 }
+
+// 0x001BE220: the tail-jump body has its row under this name.
+#pragma comment(linker, "/alternatename:?dispatch@Rva001BE220Receiver@@QAEXHI@Z=?invoke@Rva001BE220@@QAEXXZ")

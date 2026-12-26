@@ -89,7 +89,8 @@ class TaintManager;
 extern TaintManager *TheTaintManager;
 
 struct T_008f8c30 { void m(int,void (*)(int,int,int)); };
-__declspec(noinline) void ShroudManager::m_008F7380(int tag,void (*refresh)(int,int,int))
+// Select-any: PlayerListSetLocalPlayer.cpp owns an equal copy.
+inline __declspec(noinline) void ShroudManager::m_008F7380(int tag,void (*refresh)(int,int,int))
 { ((T_008f8c30*)*(void**)((char*)this+12))->m(tag,refresh); }
 
 class PlayerList
@@ -117,7 +118,7 @@ private:
 
 // BFME extension independently witnessed by PlayerListSetLocalPlayer.cpp and
 // retail 0xDF3C0; the compiler inlines only the fallback selection call.
-void PlayerList::setLocalPlayer(Player *player)
+inline void PlayerList::setLocalPlayer(Player *player)
 {
     if (player == 0) player = getNeutralPlayer();
     if (player != m_local)

@@ -54,6 +54,9 @@ public:
 	bool m_rva30;
 };
 extern BfmeSinkBOE *g_bfmeSinkBOE;
+// Retail VA 0x012F1260 is TheCredits; retail 0x004675F0 is the builder below.
+#pragma comment(linker, "/alternatename:?g_bfmeSinkBOE@@3PAVBfmeSinkBOE@@A=?TheCredits@@3PAVCreditsManager@@A")
+#pragma comment(linker, "/alternatename:?_bfme_callAptFunction@WindowManager@@QAEPAXIPBDH00000@Z=?bfmeBuildAN@BfmeLevelAN@@QAEPADIHHHHHHH@Z")
 
 class WindowManager
 {

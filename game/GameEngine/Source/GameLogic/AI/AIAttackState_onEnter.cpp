@@ -136,7 +136,7 @@ StateReturnType AIAttackState::onEnter() {
  if(weapon->m_field04->m_continueAttackRange>0) source->setStatusBit(27,true);
  if(((Rva001BEF30*)source)->has() && source->getCurrentWeapon(0)) {
   assignString(m_lockedWeaponOnEnter, (source->getCurrentWeapon(0)->*valueMethod0016F740())());
- }else m_lockedWeaponOnEnter.clear();
+ }else m_lockedWeaponOnEnter.StringBase<char>::clear();
  StateReturnType ret=m_attackMachine->initDefaultState();
  if(ret==CONTINUE) {
   if(m_attackMachine->getCurrentStateID()==0xe4) {
@@ -151,3 +151,6 @@ StateReturnType AIAttackState::onEnter() {
  }else source->setStatusBit(22,false);
  return ret;
 }
+
+// 0x0000E462 (ILT, body 0x001BE9D0): the matched body is declared with an int result.
+#pragma comment(linker, "/alternatename:?bfmeIsGiantBird@Object@@QBE_NXZ=?bfmeIsGiantBird@Object@@QBEHXZ")

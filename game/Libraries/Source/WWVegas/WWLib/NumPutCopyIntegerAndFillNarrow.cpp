@@ -76,7 +76,7 @@ __forceinline OutputIter copy_inlined_random_access(InputIter first,
 }
 
 template <class OutputIter, class Size, class Value>
-__forceinline OutputIter fill_n(OutputIter output, Size count,
+__forceinline OutputIter fill_n_inlined(OutputIter output, Size count,
 	const Value &value)
 {
 	for (; count > 0; --count, ++output)
@@ -98,13 +98,13 @@ OutputIter __cdecl __copy_integer_and_fill(const CharT *buffer,
 	if (direction == ios_base::left)
 	{
 		output = copy(buffer, buffer + length, output);
-		return fill_n(output, padding, fill);
+		return fill_n_inlined(output, padding, fill);
 	}
 	else if (direction == ios_base::internal && length != 0 &&
 		(buffer[0] == plus || buffer[0] == minus))
 	{
 		*output++ = buffer[0];
-		output = fill_n(output, padding, fill);
+		output = fill_n_inlined(output, padding, fill);
 		return copy_through_random_access_helper(buffer + 1,
 			buffer + length, output);
 	}
@@ -114,13 +114,13 @@ OutputIter __cdecl __copy_integer_and_fill(const CharT *buffer,
 	{
 		*output++ = buffer[0];
 		*output++ = buffer[1];
-		output = fill_n(output, padding, fill);
+		output = fill_n_inlined(output, padding, fill);
 		return copy_inlined_random_access(buffer + 2,
 			buffer + length, output);
 	}
 	else
 	{
-		output = fill_n(output, padding, fill);
+		output = fill_n_inlined(output, padding, fill);
 		return copy_inlined_random_access(buffer,
 			buffer + length, output);
 	}

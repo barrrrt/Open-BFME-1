@@ -87,7 +87,7 @@ public:
 			: "";
 	}
 
-	Int getLength(void) const
+	Int length(void) const
 	{
 		return m_data ? *(const UnsignedShort *)((const UnsignedByte *)m_data + 4)
 			: 0;
@@ -311,7 +311,7 @@ void LANAPI::RequestHasMap(void)
 		reinterpret_cast<GameInfo *>(m_currentGame)->getMap());
 	msg.MapStatus.mapCRC = BFMEComputeCRC(
 		reinterpret_cast<const UnsignedByte *>(portableMapName.str()),
-		portableMapName.getLength(), 0);
+		portableMapName.length(), 0);
 	sendMessage(&msg, 0);
 	// symbols.csv pins Transport::update to 0x00001EC4, the rowed five-byte
 	// incremental-link thunk ?j_00001ec4 (target 0x00684420).

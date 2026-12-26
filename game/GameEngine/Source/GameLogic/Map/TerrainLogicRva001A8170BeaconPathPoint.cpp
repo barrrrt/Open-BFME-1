@@ -13,13 +13,20 @@ inline Coord3D::~Coord3D() {}
 inline Coord3D::Coord3D(const Coord3D &v) { x = v.x; y = v.y; z = v.z; }
 inline Coord3D &Coord3D::operator=(const Coord3D &v) { struct Raw { unsigned x, y, z; }; *(Raw *)this = *(const Raw *)&v; return *this; }
 inline float Coord3D::GetLength() const { float xv = x; float yv = y; float zv = z; return (float)sqrt(xv * xv + yv * yv + zv * zv); }
-inline float Coord3D::GetLength2D() const { float yv = y; float xv = x; return (float)sqrt(xv * xv + yv * yv); }
+// This view keeps the inlined length and difference off the names of the retail
+// Coord3D::GetLength2D and Coord3D::sub bodies in coord3d.cpp.
+struct BeaconPathCoord3D : public Coord3D
+{
+	// ?beaconLength2D@BeaconPathCoord3D@@QBEMXZ absent-from-retail
+	float beaconLength2D() const { float yv = y; float xv = x; return (float)sqrt(xv * xv + yv * yv); }
+	// ?beaconSub@BeaconPathCoord3D@@QAEXPBUCoord3DBase@@@Z absent-from-retail
+	void beaconSub(const Coord3DBase *v) { x -= v->x; y -= v->y; z -= v->z; }
+};
 inline float Coord3D::GetLengthSqrd2D() const { float xv = x; float yv = y; return xv * xv + yv * yv; }
 inline float Coord3D::lengthSqr() const { return z * z + y * y + x * x; }
 inline float Coord3D::operator*(const Coord3DBase &v) const { return x * v.x + y * v.y + z * v.z; }
 inline Coord3D &Coord3D::operator-=(const Coord3DBase &v) { x -= v.x; y -= v.y; z -= v.z; return *this; }
 inline float Coord3D::Normalize() { float len = GetLength(); float s = 1.0f / len; x *= s; y *= s; z *= s; return len; }
-inline void Coord3D::sub(const Coord3DBase *v) { x -= v->x; y -= v->y; z -= v->z; }
 inline void Coord3D::add(const Coord3DBase *v) { x += v->x; y += v->y; z += v->z; }
 inline void Coord3D::scale(float s) { x *= s; y *= s; z *= s; }
 
@@ -53,7 +60,7 @@ static Coord3D rva001A6A10NearestPointOnSegment(const Coord3D &start, const Coor
 	Coord3D dir = end;
 	dir -= start;
 	dir.z = 0.0f;
-	Real len = dir.GetLength2D();
+	Real len = static_cast<const BeaconPathCoord3D &>(dir).beaconLength2D();
 	dir.Normalize();
 
 	Coord3D offset = point;
@@ -131,9 +138,9 @@ Bool TerrainLogic::rva001A8170NearestBeaconPathPoint(Coord3D *result, const Coor
 	{
 		Coord3D delta[2];
 		delta[0] = segment[0];
-		delta[0].sub(endpointRef);
+		static_cast<BeaconPathCoord3D &>(delta[0]).beaconSub(endpointRef);
 		delta[1] = segment[1];
-		delta[1].sub(endpointRef);
+		static_cast<BeaconPathCoord3D &>(delta[1]).beaconSub(endpointRef);
 		*result = delta[0].lengthSqr() < delta[1].lengthSqr() ? segment[0] : segment[1];
 	}
 	return true;

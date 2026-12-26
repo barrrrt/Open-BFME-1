@@ -111,7 +111,7 @@ public:
     UnsignedByte getArgumentCount() const { return m_argCount; }
 
     const GameMessageArgumentType *getArgument(Int index) const;      ///< ILT 0x00045AE3
-    int getArgumentDataType(Int index);                               ///< ILT 0x0001A3D4
+    GameMessageArgumentDataType getArgumentDataType(Int index);                               ///< ILT 0x0001A3D4
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/AsciiString.h
@@ -122,7 +122,7 @@ public:
     AsciiString(const char *str) { base()->StringBase<char>::StringBase(str); }
     ~AsciiString() { base()->releaseBuffer(); }
 
-    void concat(const char *str)
+    void append(const char *str)
     {
         base()->concat(str, strlen(str));
     }
@@ -175,7 +175,7 @@ AsciiString RecorderClass::getReplayDir()
 {
     const char *dir = replayDir;
     AsciiString tmp = TheGlobalData->getPath_UserData();
-    tmp.concat(dir);
+    tmp.append(dir);
     return tmp;
 }
 
@@ -236,7 +236,7 @@ void RecorderClass::writeToFile(GameMessage *msg)
 
     Int numArgs = msg->getArgumentCount();
     for (Int i = 0; i < numArgs; ++i) {
-        writeArgument((GameMessageArgumentDataType)msg->getArgumentDataType(i), *(msg->getArgument(i)));
+        writeArgument(msg->getArgumentDataType(i), *(msg->getArgument(i)));
     }
 
     delete parser;

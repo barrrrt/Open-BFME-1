@@ -17,11 +17,37 @@ template <class T> class allocator
 {
 };
 
+template <bool Threads, int Inst> class __node_alloc
+{
+	template <class T, class Alloc> friend class list;
+	static void *__cdecl _M_allocate(unsigned int bytes);
+};
+
 template <class T, class Alloc = allocator<T> > class list
 {
+	struct Node
+	{
+		Node *m_next;
+		Node *m_prev;
+		T m_value;
+	};
+
 public:
 	void push_front(const T &value);
-	void push_back(const T &value);
+	// Retail 0x006F91A0 for the floor elements.
+	__declspec(noinline) void push_back(const T &value)
+	{
+		Node *head = (Node *)m_node;
+		Node *node = (Node *)__node_alloc<true, 0>::_M_allocate(sizeof(Node));
+		T *slot = &node->m_value;
+		if (slot)
+			*slot = value;
+		Node *prev = head->m_prev;
+		node->m_next = head;
+		node->m_prev = prev;
+		prev->m_next = node;
+		head->m_prev = node;
+	}
 	unsigned int size() const;
 
 private:
@@ -64,6 +90,9 @@ public:
 private:
 	unsigned char m_body[0x94];
 };
+
+// Retail 0x006F8340.
+#pragma comment(linker, "/alternatename:?apply006F8340@BaseHeightMapFloorElement@@QAEXPAVDrawable@@VAsciiString@@EE@Z=?apply@Rva006F8340Obj@@QAEXPAVRva006F8340KindSrc@@VRva006F8340String@@EE@Z")
 
 class Rva006F9900Entry;
 

@@ -37,6 +37,8 @@ private:
 	StringBase(const T *text);
 	StringBase(const StringBase<T> &other);
 	~StringBase() { releaseBuffer(); }
+public:
+	void concat(const T *text, Int len);
 private:
 	void releaseBuffer();
 
@@ -51,6 +53,9 @@ private:
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/AsciiString.h
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
 class AsciiString : private StringBase<char>
 {
 public:
@@ -61,7 +66,7 @@ public:
 
 	void __cdecl format(AsciiString fmt, ...);
 	void set(const char *text, Int len);
-	void concat(const char *text, Int len);
+	using StringBase<char>::concat;	// 0x00887D60
 
 	const char *str() const { return m_data ? m_data->m_text : ""; }
 	Int getLength() const { return m_data ? m_data->m_length : 0; }
@@ -157,3 +162,6 @@ void MapCache::loadStandardMaps()
 	{
 	}
 }
+
+// 0x00853CB0: the callback loader; the row spells the last two arguments by their types.
+#pragma comment(linker, "/alternatename:?load@INI@@QAEXVAsciiString@@HHPAX@Z=?load@INI@@QAEXVAsciiString@@HPAVXfer@@P6AXPAV1@@Z@Z")

@@ -200,7 +200,7 @@ class DX8Wrapper { public: static void Invalidate_Cached_Render_States(); };
 extern char g_rva007A2330Flag;
 extern void *ApplicationHWnd;
 static Bool pauseWaves;
-WaterTracksObj *WaterTracksRenderSystem::bindTrack(waveType type)
+inline __declspec(noinline) WaterTracksObj *WaterTracksRenderSystem::bindTrack(waveType type)
 {
 	WaterTracksObj *mod,*nextmod,*prevmod;
 
@@ -466,3 +466,6 @@ void TestWaterUpdate(void)
 		}
 	}
 }
+
+// One byte at VA 0x012D6DFC, defined in Shadow/Rva007BB060.cpp.
+#pragma comment(linker, "/alternatename:?g_rva007A2330Flag@@3DA=?Rva012D6DFCShaderDirty@@3_NA")

@@ -156,3 +156,8 @@ void vector<Type, Allocator>::_M_insert_overflow(
 
 template class vector<WeaponTemplateSet, allocator<WeaponTemplateSet> >;
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x002E2FD0
+#pragma comment(linker, "/alternatename:?BfmeWeaponTemplateSetUninitializedCopy@_STL@@YAPAVWeaponTemplateSet@@PAV2@00ABU__false_type@1@@Z=??$__uninitialized_copy@PAVWeaponTemplateSet@@PAV1@@_STL@@YAPAVWeaponTemplateSet@@PAV1@00ABU__false_type@0@@Z")

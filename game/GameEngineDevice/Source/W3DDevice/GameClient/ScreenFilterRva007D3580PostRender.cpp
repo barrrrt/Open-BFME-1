@@ -226,3 +226,10 @@ Bool Rva007D3580::postRender(FilterModes mode, Coord2D &scrollDelta,
 	reset();
 	return true;
 }
+
+// Retail 0x000173C3 jumps to the matched DX8Wrapper::Set_Shader at 0x006C5AC0.
+#pragma comment(linker, "/alternatename:?BaseHeightMapScorchSetShader@@YAXABVShaderClass@@@Z=?j_000173c3@@YAXXZ")
+// Retail 0x0003FAC6 jumps to the matched W3DShaderManager::endRenderToTexture at 0x00717420.
+#pragma comment(linker, "/alternatename:?bfmeEndRenderToTexture@@YAPAXXZ=?j_0003fac6@@YAXXZ")
+// One byte at VA 0x012D6DFC, defined in Shadow/Rva007BB060.cpp.
+#pragma comment(linker, "/alternatename:?g_rva007A2330Flag@@3DA=?Rva012D6DFCShaderDirty@@3_NA")

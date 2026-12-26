@@ -13,7 +13,9 @@ struct Coord3D
 	Real y;
 	Real z;
 
-	void set(Real nx, Real ny, Real nz)
+	// Retail inlines the store; ?set@Coord3D@@QAEXMMM@Z is coord3d.cpp's body.
+	// ?setInline@Coord3D@@QAEXMMM@Z absent-from-retail
+	void setInline(Real nx, Real ny, Real nz)
 	{
 		x = nx;
 		y = ny;
@@ -59,16 +61,30 @@ struct GeometryRecord
 	~GeometryRecord();
 };
 
-class Snapshot
+#include "../../../../GameEngine/Source/Common/System/snapshot.h"
+
+// Shared spelling of the member destructors with TerrainRecordScan001AEFF0.cpp,
+// so every ??1GeometryInfo@@UAE@XZ copy (0x000FFCA0) is the same COMDAT:
+// ILT 0x000187D2 -> 0x000FF7D0 and ILT 0x0000AC2C -> 0x000FF700.
+extern void j_000187d2();
+extern void j_0000ac2c();
+struct ShapeVector001AEFF0
 {
-public:
-	virtual ~Snapshot() {}
-	virtual void unknown();
+	char bytes[12];
+	~ShapeVector001AEFF0() { typedef void (__fastcall *Call)(void *); ((Call)j_0000ac2c)(this); }
+};
+struct RecordVector001AEFF0
+{
+	char bytes[12];
+	~RecordVector001AEFF0() { typedef void (__fastcall *Call)(void *); ((Call)j_000187d2)(this); }
 };
 
 class GeometryInfo : public Snapshot
 {
 public:
+	virtual const char *GetSnapshotName();
+	virtual void LoadPostProcess();
+	virtual void DoXfer(Xfer &);
 	GeometryInfo(GeometryType type, Bool is_small, Real height,
 		Real major_radius, Real minor_radius);
 
@@ -87,8 +103,8 @@ private:
 	int m_scalar20;
 	int m_scalar24;
 	int m_scalar28;
-	std::vector<GeometryShape> m_shapes;
-	std::vector<GeometryRecord> m_records;
+	ShapeVector001AEFF0 m_shapes;
+	RecordVector001AEFF0 m_records;
 	int m_cached44;
 	int m_cached48;
 	int m_cached4c;
@@ -129,7 +145,7 @@ void W3DShrubBuffer::removeTreesForConstruction(const Coord3D *pos,
 		GeometryInfo info(GEOMETRY_CYLINDER, false,
 			5 * 7.0f, 2 * 7.0f, 2 * 7.0f);
 		Coord3D treePos;
-		treePos.set(m_trees[i].m_location.x,
+		treePos.setInline(m_trees[i].m_location.x,
 			m_trees[i].m_location.y, m_trees[i].m_location.z);
 		if (geom.bfmeIntersects(*pos, angle, info, treePos, 0.0f))
 		{

@@ -12,6 +12,8 @@
 void* __cdecl operator new(unsigned);
 void __cdecl operator delete(void*) throw();
 class LoadScreen {};
+// Retail calls ILT 0x0003C849, which jumps to 0x0051B690.
+#pragma comment(linker, "/alternatename:??0Gen_0051b690@@QAE@XZ=?j_0003c849@@YAXXZ")
 struct Gen_0051b690 { char storage[0x10]; Gen_0051b690(); };
 class AsciiStringVX;
 class Gen_00491580 {char storage[0x18];public:Gen_00491580(const AsciiStringVX&,const AsciiStringVX&);};
@@ -30,6 +32,8 @@ extern BfmeAptScreenLanLobby *g_rva012F4998LanLobby;
 class BfmeAptScreenOnlineShell;
 extern BfmeAptScreenOnlineShell *g_obj12F4ACC;
 extern const AsciiString Rva01336E50EmptyAscii;
+// The same empty string, VA 0x01336E50.
+#pragma comment(linker, "/alternatename:?Rva01336E50EmptyAscii@@3VAsciiString@@B=?TheEmptyString@AsciiString@@2V1@A")
 void j_00016473();
 inline void still00386190(AsciiString* p) { ((void (__cdecl*)(AsciiString*))j_00016473)(p); }
 class GameLogic {

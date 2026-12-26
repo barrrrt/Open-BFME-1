@@ -13,10 +13,16 @@ class KindOfMask { public: std::bitset<181> m_bits; KindOfMask() {} };
 template<int N> class BitFlags { public: unsigned int m_bits[(N + 31) / 32]; };
 extern const BitFlags<192> KINDOFMASK_NONE;
 static inline const KindOfMask *kindOfMaskNoneView() { return (const KindOfMask *)&KINDOFMASK_NONE; }
+// 0x0039FBA0 (ILT 0x0000D3E1) is matched as RespawnPolicyMember's setter; both
+// arguments are the same 24 bytes by value.
+#pragma comment(linker, "/alternatename:?setPoliciesRva0039FBA0@EmotionTrackerUpdateName@@QAEXVKindOfMask@@0@Z=?setPoliciesRva0039FBA0@RespawnPolicyMember@@QAEXURespawnPolicy@@0@Z")
 class EmotionTrackerUpdateName { public: void setPoliciesRva0039FBA0(KindOfMask, KindOfMask); };
 struct BfmeAttributePlainBlock { unsigned int m_values[6]; };
 class BfmeSecondPlainMember { public: void setSecondPlain(BfmeAttributePlainBlock); };
-class Gen003A0410 { public: Gen003A0410(); ~Gen003A0410(); int m_value; };
+// The handle is constructed at 0x003A0410 (ILT 0x0003747A) and released at
+// 0x0039D550 (ILT 0x0001A401), matched under the names below.
+#pragma comment(linker, "/alternatename:??0AttributeHandleStandIn@@QAE@XZ=??0Gen003A0410@@QAE@XZ")
+class AttributeHandleStandIn { public: AttributeHandleStandIn(); ~AttributeHandleStandIn(); int m_value; };
 class OpenContainModuleData { public: OpenContainModuleData(); virtual ~OpenContainModuleData(); char m_before168[0x168 - 4]; };
 struct SiegeLink { void *m_first, *m_second; };
 class HordeSiegeEngineContainModuleDataBase : public OpenContainModuleData {
@@ -35,7 +41,7 @@ private:
  unsigned char m_flag204;
  unsigned char m_pad205[3];
  int m_word208;
- Gen003A0410 m_attribute;
+ AttributeHandleStandIn m_attribute;
  unsigned char m_flag210, m_flag211;
  unsigned char m_pad212[2];
  int m_word214,m_word218;

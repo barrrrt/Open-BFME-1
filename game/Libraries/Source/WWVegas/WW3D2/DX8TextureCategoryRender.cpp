@@ -25,7 +25,7 @@
 #include "sortingrenderer.h"
 #include "mempool.h"
 extern DX8MeshRendererClass *TheDX8MeshRenderer;
-extern bool g_Va0134B0EC; // DX8TextureCategoryClass::m_gForceMultiply in Zero Hour
+bool g_Va0134B0EC = false; // DX8TextureCategoryClass::m_gForceMultiply in Zero Hour
 
 class BfmeHandleCX {
 public:

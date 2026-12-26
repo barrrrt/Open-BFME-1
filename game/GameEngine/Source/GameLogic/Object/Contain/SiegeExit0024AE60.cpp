@@ -15,9 +15,12 @@
 #include "Lib/BaseType.h"
 #include <vector>
 namespace _STL {
-template <> __declspec(noinline) void vector<Coord3D>::push_back(const Coord3D &);
 template <> __declspec(noinline) vector<Coord3D>::~vector();
 }
+// vector<Coord3D>::push_back (ILT 0x00035F8F -> 0x00156BF0) under its pinned view
+// name: the copies most units emit of the template are not the retail body.
+class PathVector { public: void push_back(const Coord3D &); };
+#pragma comment(linker, "/alternatename:?push_back@PathVector@@QAEXABUCoord3D@@@Z=?j_00035f8f@@YAXXZ")
 class Player;
 class Module;
 class Object;
@@ -128,8 +131,8 @@ void SiegeExit0024AE60::release(Object *rider,void *argument)
             ai->ignoreUntil0024AE60(TheGameLogic0024AE60View()->frame+5);
             TheAI->pathfinder()->adjustToPossibleDestination(rider,ai->getLocomotorSet(),&destination);
             std::vector<Coord3D> path;
-            path.push_back(destination);
-            path.push_back(destination);
+            ((PathVector &)path).push_back(destination);
+            ((PathVector &)path).push_back(destination);
             ((AICommandInterface *)((char *)ai+0x20))->aiBfmeCommand9FollowPath(&path,me,CMD_FROM_AI);
             TheAI->pathfinder()->updateGoal003E9720(rider,&destination,
                 TheTerrainLogic->getLayerForDestination(rider,&destination),

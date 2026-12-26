@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB
+// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB /D_STLP_NO_EXCEPTIONS
 // stlport
 // Open-BFME: 0x009013A0 parses a '#' descriptor for its sole caller 0x00901F80,
 // which calls it only when the model name starts with '#'. 0x00901160 splits
@@ -10,6 +10,11 @@
 #include <string.h>
 #include <string>
 #include <vector>
+
+// The basic_string and vector<string> members have their own files; keep this
+// one from emitting further copies of them.
+extern template class _STL::basic_string<char, _STL::char_traits<char>, _STL::allocator<char> >;
+extern template class _STL::vector<_STL::string, _STL::allocator<_STL::string> >;
 
 typedef _STL::vector<_STL::string> Rva009013A0StringVector;
 

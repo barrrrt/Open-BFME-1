@@ -183,7 +183,8 @@ __declspec(noinline) void BfmeThing926A::bfmeGo926A(void* a,void* b) {
         GadgetListBoxSetItemData(list,b,(int)a,0);
     }
 }
-__declspec(noinline) int BfmeC1040::bfmeGo1040C() {
+// Helper copy: the retail body (0x004B5BC0) lives in BfmeConv1040.cpp; inline keeps this one a COMDAT.
+inline __declspec(noinline) int BfmeC1040::bfmeGo1040C() {
     GameWindow* window=*(GameWindow**)this;
     if(!window) return -1;
     int value=-1;
@@ -191,7 +192,8 @@ __declspec(noinline) int BfmeC1040::bfmeGo1040C() {
     GadgetListBoxGetSelected(list,&value);
     return value;
 }
-__declspec(noinline) int BfmeThingCCH::bfmeGoCCH(void* what) {
+// Helper copy: the retail body (0x004B5C30) lives in BfmeConv579.cpp; inline keeps this one a COMDAT.
+inline __declspec(noinline) int BfmeThingCCH::bfmeGoCCH(void* what) {
     GameWindow* window=*(GameWindow**)this;
     if(!window) return 0;
     GameWindow* list=((Rva004B6190Data*)window->winGetUserData())->m_08;

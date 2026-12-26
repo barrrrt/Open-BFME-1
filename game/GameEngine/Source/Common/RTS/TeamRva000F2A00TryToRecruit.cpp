@@ -106,7 +106,7 @@ public:
 		return m_buildVariations;
 	}
 
-	const ModuleInfo &getBehaviorModuleInfo() const { return m_behaviorModuleInfo; }
+	const ModuleInfo &getBehaviorModuleInfo_LocalView() const { return m_behaviorModuleInfo; }
 
 	Bool isEquivalentTo(const ThingTemplate *) const;
 
@@ -253,7 +253,8 @@ public:
 	Bool isDestroyed() const { return (m_status & 1) != 0; }
 	void *getContain() const { return m_contain; }
 	void *unidentified_001BFE20() const;
-	void rva001CD540(const BitFlags<86> &mask, Bool set);
+	// 0x001CD540 is defined with a volatile pointer parameter (ObjectRva001CD540PropagateStatus.cpp).
+	void rva001CD540(const BitFlags<86> * volatile mask, Bool set);
 };
 
 class GameLogic { public: Object *getFirstObject(); };
@@ -351,7 +352,7 @@ Object *Team::tryToRecruit(const ThingTemplate *tTemplate, const Coord3D *teamHo
 	Bool isHorde = false;
 	Object *recruit0 = 0;
 	Object *recruit1 = 0;
-	const ModuleInfo &mi = tTemplate->getBehaviorModuleInfo();
+	const ModuleInfo &mi = tTemplate->getBehaviorModuleInfo_LocalView();
 	Int count = mi.getCount();
 	for (Int i = 0; i < count; i++)
 	{
@@ -390,7 +391,7 @@ Object *Team::tryToRecruit(const ThingTemplate *tTemplate, const Coord3D *teamHo
 	{
 		if (recruit != 0 && (distSqr < distSqr0 || distSqr < distSqr1))
 		{
-			recruit->rva001CD540(BitFlags<86>(OBJECT_STATUS_BIT_67), false);
+			recruit->rva001CD540(&BitFlags<86>(OBJECT_STATUS_BIT_67), false);
 			return recruit;
 		}
 		if (distSqr0 < distSqr1)
@@ -409,6 +410,6 @@ Object *Team::tryToRecruit(const ThingTemplate *tTemplate, const Coord3D *teamHo
 		}
 	}
 	if (recruit)
-		recruit->rva001CD540(BitFlags<86>(OBJECT_STATUS_BIT_67), false);
+		recruit->rva001CD540(&BitFlags<86>(OBJECT_STATUS_BIT_67), false);
 	return recruit;
 }

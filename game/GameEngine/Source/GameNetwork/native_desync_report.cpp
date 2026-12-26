@@ -61,6 +61,9 @@ private:
     Header *m_data;
 };
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
 class AsciiString : private StringBase<char>
 {
 public:
@@ -188,3 +191,6 @@ void BFMEDesyncCheck::writeReportIfMismatched()
         fclose(file);
     }
 }
+
+// 0x0000B532 (ILT, body 0x00383150): GameLogic::getCRC; the row spells the argument as a stream pointer.
+#pragma comment(linker, "/alternatename:?getCRC@GameLogicBFMEShim@@QAEIH@Z=?getCRC@GameLogic@@QAEIPAVBfmeByteStream@@@Z")

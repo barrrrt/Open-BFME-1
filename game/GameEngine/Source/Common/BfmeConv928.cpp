@@ -5,6 +5,9 @@
 #include <list>
 
 extern char g_bfme928Handler[];
+// Retail 0x0044975B is the ILT thunk ?j_0004975b@@YAXXZ (body 0x0078FA30);
+// nothing defines this local spelling of the callback address.
+#pragma comment(linker, "/alternatename:?g_bfme928Handler@@3PADA=?j_0004975b@@YAXXZ")
 
 struct BfmeObj928A
 {
@@ -15,6 +18,8 @@ struct BfmeObj928A
 };
 
 void __stdcall bfmeTail928A(BfmeObj928A *a);
+// The call target is ILT 0x00016AA4; nothing defines this local spelling.
+#pragma comment(linker, "/alternatename:?bfmeTail928A@@YGXPAUBfmeObj928A@@@Z=?j_00016aa4@@YAXXZ")
 
 void __stdcall bfmeGo928A(BfmeObj928A *a)
 {
@@ -108,6 +113,9 @@ BfmeThing928D *BfmeThing928D::bfmeGo928D(void **src)
 
 class BfmeThing928E;
 void bfmeCall928E(BfmeThing928E *t, void *a, void *b, void *c);
+// The call target is ILT 0x00028033 (body 0x004BEBD0, GadgetTextEntryInput);
+// nothing defines this local spelling.
+#pragma comment(linker, "/alternatename:?bfmeCall928E@@YAXPAVBfmeThing928E@@PAX11@Z=?j_00028033@@YAXXZ")
 
 class BfmeThing928E
 {

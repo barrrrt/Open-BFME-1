@@ -10,10 +10,6 @@
 inline UnicodeString::UnicodeString(const UnicodeString &that) { ((StringBase<unsigned short> *)this)->StringBase<unsigned short>::StringBase(*(const StringBase<unsigned short> *)&that); }
 inline UnicodeString::UnicodeString() { m_text = 0; }
 inline UnicodeString::~UnicodeString() { ((StringBase<unsigned short> *)this)->releaseBuffer(); }
-// Retail expands UnicodeString assignment and calls
-// StringBase<unsigned short>::set (0x00888530) directly, never the
-// 0x000680A0 body the out-of-line declaration would bind to.
-inline UnicodeString &UnicodeString::operator=(const UnicodeString &that) { ((StringBase<unsigned short> *)this)->set(*(const StringBase<unsigned short> *)&that); return *this; }
 
 
 class Rva005672C0Map
@@ -23,6 +19,8 @@ public:
 	void *m_head;
 	Rva005672C0Map &operator=( const Rva005672C0Map &other );
 };
+// ILT 0x00013403 -> 0x005672C0.
+#pragma comment(linker, "/alternatename:??4Rva005672C0Map@@QAEAAV0@ABV0@@Z=?j_00013403@@YAXXZ")
 
 struct SkirmishBattleHonorsValues
 {
@@ -91,8 +89,9 @@ void BfmeAptScreenSkirmish::reloadHonors()
 		SkirmishBattleHonors honors( m_preferences.getUserName() );
 		Rva005672C0Map &currentMap = currentHonors->m_map;
 		currentMap = honors.m_map;
-		UnicodeString &currentName = currentHonors->m_userName;
-		currentName = honors.m_userName;
+		// Retail calls StringBase<unsigned short>::set (0x00888530) directly.
+		StringBase<unsigned short> *currentName = (StringBase<unsigned short> *)&currentHonors->m_userName;
+		currentName->set( *(const StringBase<unsigned short> *)&honors.m_userName );
 		currentHonors->m_values = honors.m_values;
 	}
 	m_preferences.write();

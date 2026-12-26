@@ -33,6 +33,8 @@ public:
 	static void *operator new( unsigned int size );
 };
 
+// 0x007E86B0 installs VA 0x01129358 and clears +4; SnapshotEnergyDupThunk.cpp owns it.
+#pragma comment(linker, "/alternatename:??0Rva007E86B0Base@@QAE@XZ=??0SnapshotDupReplica@@QAE@XZ")
 class Rva007E86B0Base : public Gen007F0130
 {
 public:
@@ -87,7 +89,7 @@ Rva007EB810Diag *Rva007EB810Get();
 class Rva007EA650FieldAddress
 {
 public:
-	char *get();
+	char *get(); // 0x007EA650; Rva0080A940OwnerFinish.cpp emits it
 };
 
 struct Rva00808CB0Browser

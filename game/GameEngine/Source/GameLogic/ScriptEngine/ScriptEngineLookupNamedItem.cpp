@@ -45,7 +45,7 @@ BfmeNamedItem0033c340 *BFMEScriptEngineFlagLookup::lookupNamedItemA(
 		BfmeNamedItem0033c340 *item = container->findByNameA(name);
 		if (item) {
 			if (outCanonical)
-				outCanonical->set(canonical);
+				outCanonical->StringBase<char>::set(canonical);
 		}
 		return item;
 	}
@@ -63,9 +63,12 @@ BfmeNamedItem0033c340 *BFMEScriptEngineFlagLookup::lookupNamedItemB(
 		BfmeNamedItem0033c340 *item = container->findByNameB(name);
 		if (item) {
 			if (outCanonical)
-				outCanonical->set(canonical);
+				outCanonical->StringBase<char>::set(canonical);
 		}
 		return item;
 	}
 	return 0;
 }
+
+// 0x000485BD (ILT, body 0x0033C290): the container probe has its row under this name.
+#pragma comment(linker, "/alternatename:?findNamedContainer@BFMEScriptEngineFlagLookup@@AAEPAVBfmeNamedContainer0033c340@@ABVAsciiString@@@Z=?bfmeLookupERJ@@YGPAXPAVBfmeStrERJ@@@Z")

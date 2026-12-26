@@ -103,7 +103,9 @@ __forceinline RenderStateStruct& RenderStateStruct::operator= (const RenderState
 }
 class DX8Wrapper {
 public:
- static RenderStateStruct render_state;
+protected:
+ static RenderStateStruct render_state; // protected as in dx8wrapper.h, VA 0x01340EC0
+public:
  static __forceinline void Get_Render_State(RenderStateStruct& state) { state=render_state; }
  static void Draw_Triangles(unsigned short,unsigned short,unsigned short,unsigned short);
 };

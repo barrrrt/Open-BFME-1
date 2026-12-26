@@ -25,8 +25,30 @@ extern "C" void * __cdecl memmove( void *dest, const void *src, unsigned int cou
 extern "C" int __cdecl memcmp( const void *left, const void *right, unsigned int count );
 extern "C" void * __cdecl memcpy( void *dest, const void *src, unsigned int count );
 
-extern unsigned char g_Va011295B0[];
-extern char g_Va012C37EE;
+// Character classes, retail VA 0x011295B0: 1 for the separators ':' and '=',
+// the folded letter, digit or '_' for name characters, 0 for the rest.
+extern unsigned char g_Va011295B0[ 256 ];
+unsigned char g_Va011295B0[ 256 ] =
+{
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 1, 0, 0, 1, 0, 0,
+	0, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+	80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 0, 0, 0, 0, 95,
+	0, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+	80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+// Record separator, retail VA 0x012C37EE.
+char g_Va012C37EE = '\n';
 
 // ?Rva007E8B00@@YAHPAEHPBD@Z
 int __cdecl Rva007E8B00( unsigned char *buffer, int size, const char *field )

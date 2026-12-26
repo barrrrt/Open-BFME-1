@@ -92,6 +92,9 @@ public:
 };
 
 class Object;
+// The inline getName views here are not the retail Team::getName, 0x000EC5E0.
+#define getName getName_ReinforceLocalView
+
 class Team;
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/ThingTemplate.h
@@ -288,7 +291,10 @@ private:
 	PlayerTeamList m_playerTeamPrototypes;				// +0x288
 };
 
-extern int Gen01096964;
+extern int Gen01096964; // defined in TeamInQueueXfer.cpp
+
+// The inline constructor of this view has no retail body of its own.
+#define WorkOrder WorkOrder_LocalView
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/AIPlayer.h
 class WorkOrder

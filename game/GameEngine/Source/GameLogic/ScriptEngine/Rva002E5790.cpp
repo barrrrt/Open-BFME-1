@@ -18,8 +18,10 @@ extern "C" int lua_type(lua_State *state, int index);
 extern "C" void lua_call(lua_State *state, int arguments, int results);
 extern "C" void lua_settop(lua_State *state, int index);
 
-extern void *g_activeObj12F0610;
+void *g_activeObj12F0610 = 0;		// 0x012F0610
 extern void bfmeGo1039E(BfmeQ1039 *q, int value);
+// Retail calls ILT 0x0003EBAD (body 0x002E5090) here.
+#pragma comment(linker, "/alternatename:?bfmePrintTGD@@YAXPBD@Z=?j_0003ebad@@YAXXZ")
 extern void bfmePrintTGD(const char *message);
 
 class SortedStrings2E1F80

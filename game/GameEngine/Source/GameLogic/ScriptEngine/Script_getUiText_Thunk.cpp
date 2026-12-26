@@ -61,12 +61,12 @@ public:
 		return ((const StringBase<char> *)this)->compareNoCase(
 			*(const StringBase<char> *)&that);
 	}
-	void concat(const AsciiString &that)
+	void concatInline(const AsciiString &that)
 	{
 		((StringBase<char> *)this)->concat(that.str(), that.getLength());
 	}
 
-	void concat(const char *text)
+	void concatInline(const char *text)
 	{
 		((StringBase<char> *)this)->concat(text, text ? (int)strlen(text) : 0);
 	}
@@ -107,36 +107,36 @@ AsciiString Script::getUiText(void)
 
 	while (pOr) {
 		Condition *pCond = pOr->getFirstAndCondition();
-		if (count>0) uiText.concat("  *** OR ***\r\n");
+		if (count>0) uiText.concatInline("  *** OR ***\r\n");
 		count = 0;
 		while (pCond) {
 			if (count>0) {
-				uiText.concat("    *AND* ");
+				uiText.concatInline("    *AND* ");
 			} else {
-				uiText.concat("    ");
+				uiText.concatInline("    ");
 			}
-			uiText.concat(pCond->getUiText());
-			uiText.concat("\r\n");
+			uiText.concatInline(pCond->getUiText());
+			uiText.concatInline("\r\n");
 			pCond = pCond->getNext();
 			count++;
 		}
 		pOr = pOr->getNextOrCondition();
 	}
-	uiText.concat("*** THEN ***\r\n");
+	uiText.concatInline("*** THEN ***\r\n");
 	ScriptAction *pAction = m_action;
 	while (pAction) {
-		uiText.concat("  ");
-		uiText.concat(pAction->getUiText());
-		uiText.concat("\r\n");
+		uiText.concatInline("  ");
+		uiText.concatInline(pAction->getUiText());
+		uiText.concatInline("\r\n");
 		pAction = pAction->getNext();
 	}
 	pAction = m_actionFalse;
 	if (pAction) {
-		uiText.concat("*** ELSE ***\r\n");
+		uiText.concatInline("*** ELSE ***\r\n");
 		while (pAction) {
-			uiText.concat("  ");
-			uiText.concat(pAction->getUiText());
-			uiText.concat("\r\n");
+			uiText.concatInline("  ");
+			uiText.concatInline(pAction->getUiText());
+			uiText.concatInline("\r\n");
 			pAction = pAction->getNext();
 		}
 	}

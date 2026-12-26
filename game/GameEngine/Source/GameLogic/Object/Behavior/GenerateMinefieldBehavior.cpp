@@ -35,6 +35,12 @@
 
 // INCLUDES ///////////////////////////////////////////////////////////////////////////////////////
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
+
+// Declare GeometryInfo's copy constructor only: retail's body is 0x000FFD10 in
+// GeometryInfoCopyConstructor.cpp, the implicit Zero Hour copy differs.
+#define GeometryInfo(a, b, c, d, e) GeometryInfo(const GeometryInfo &); GeometryInfo(a, b, c, d, e)
+#include "Common/Geometry.h"
+#undef GeometryInfo
 #define DEFINE_SLOWDEATHPHASE_NAMES
 
 #include "Common/GlobalData.h"

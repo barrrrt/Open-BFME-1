@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /DWIN32 /MD /EHsc /Oi /Iinputs/reference/shims/iniexception
+// cl: /DNDEBUG /DWIN32 /MD /EHsc /Oi /D_STLP_USE_STATIC_LIB /Iinputs/reference/shims/iniexception
 // stlport
 // Open-BFME5: HordeContain split-result INI field parser, retail 0x0023E420.
 
@@ -12,7 +12,7 @@ class AsciiString
 {
 public:
 	AsciiString( void ) { m_data = 0; }
-	void set( const char *s );
+	AsciiString &operator=( const char *s );	// 0x00062040
 
 private:
 	void *m_data;
@@ -41,6 +41,13 @@ struct Gen_t_0023da60_p4pod
 
 #include <vector>
 
+// The retail element is a plain pointer: 0x0023AF30 copies the elements as raw
+// memory, which the library does only for types marked trivial.
+namespace _STL
+{
+template <> struct __type_traits<Gen_t_0023da60_p4pod> : __type_traits<int> {};
+}
+
 typedef _STL::vector<Gen_t_0023da60_p4pod> BfmeSplitEntryVector;
 
 class HordeContainSplitEntry
@@ -63,13 +70,13 @@ void parseHordeContainSplitResult( INI *ini, void *instance, void *store,
 	if ( token == 0 || strcmp( token, "SplitResult" ) != 0 )
 		throw INIException( 3, "'Target' expected" );
 
-	entry->m_splitResult.set( ini->getNextToken( ini->getSepsColon() ) );
+	entry->m_splitResult = ini->getNextToken( ini->getSepsColon() );
 
 	token = ini->getNextTokenOrNull( ini->getSepsColon() );
 	if ( token == 0 || strcmp( token, "UnitType" ) != 0 )
 		throw INIException( 3, "'Result' expected" );
 
-	entry->m_unitType.set( ini->getNextToken( ini->getSepsColon() ) );
+	entry->m_unitType = ini->getNextToken( ini->getSepsColon() );
 
 	token = ini->getNextTokenOrNull( ini->getSepsColon() );
 	if ( token != 0 && strcmp( token, "RankNumber" ) == 0 )

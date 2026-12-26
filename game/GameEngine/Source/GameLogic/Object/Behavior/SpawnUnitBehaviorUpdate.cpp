@@ -170,6 +170,13 @@ private:
 	unsigned char m_24;
 };
 
+// The header's operator==(AsciiString, AsciiString), inlined to StringBase's
+// (0x0007FFF0) without leaving an out-of-line copy of it here.
+static __forceinline bool sameString(const AsciiString &left, const AsciiString &right)
+{
+	return (const StringBase<char> &)left == (const StringBase<char> &)right;
+}
+
 // ?update@SpawnUnitBehavior@@UAE?AW4UpdateSleepTime@@XZ
 UpdateSleepTime SpawnUnitBehavior::update()
 {
@@ -192,7 +199,7 @@ UpdateSleepTime SpawnUnitBehavior::update()
 		{
 			ProductionEntryRva0020D310 *entry = production->vslot18();
 			const unsigned char *item = entry->m_08;
-			if (item != 0 && *(const AsciiString *)(item + 0x20) == rva0020D280())
+			if (item != 0 && sameString(*(const AsciiString *)(item + 0x20), rva0020D280()))
 				production->vslot08(entry->m_10);
 		}
 		return UPDATE_SLEEP_5;
@@ -213,3 +220,6 @@ UpdateSleepTime SpawnUnitBehavior::update()
 	m_24 = 0;
 	return UPDATE_SLEEP_5;
 }
+
+// 0x000063CF (ILT, body 0x001D1020): the row spells the last two arguments as an enum and a bool.
+#pragma comment(linker, "/alternatename:?doCommandButton@Object@@QAEXPBVCommandButton@@HH@Z=?doCommandButton@Object@@QAEXPBVCommandButton@@W4CommandSourceType@@_N@Z")

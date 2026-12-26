@@ -27,6 +27,13 @@ private:
 };
 
 // ??1Gen_000F9C60@@QAE@XZ
-Gen_000F9C60::~Gen_000F9C60()
+// Pick-any: UnitRevivalTrackerRevive000FAB10.cpp needs its own visible copy.
+inline __declspec(noinline) Gen_000F9C60::~Gen_000F9C60()
 {
+}
+
+// ?forceGen_000F9C60Dtor@@YAXPAVGen_000F9C60@@@Z absent-from-retail
+void forceGen_000F9C60Dtor(Gen_000F9C60 *object)
+{
+    object->Gen_000F9C60::~Gen_000F9C60();
 }

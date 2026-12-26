@@ -30,16 +30,21 @@ public:
 	}
 };
 
+// Retail calls StringBase<char>::releaseBuffer 0x00887940 for this destructor.
+#pragma comment(linker, "/alternatename:??1BfmeStringPresenceValue@@QAE@XZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
+// Same body, StringBase<char>::releaseBuffer 0x00887940.
+#pragma comment(linker, "/alternatename:?releaseBuffer@AsciiString@@QAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
+// ILT 0x0002FF6D leads to Dict::getAsciiString at 0x00068580.
+#pragma comment(linker, "/alternatename:?getAsciiString@BfmeStringPresenceDict@@QBE?AVBfmeStringPresenceValue@@HPA_N@Z=?getAsciiString@Dict@@QBE?AVAsciiString@@W4NameKeyType@@PA_N@Z")
+// ILT 0x00009304 leads to StaticNameKey::key at 0x00090290.
+#pragma comment(linker, "/alternatename:?key@StaticNameKey@@QBEHXZ=?key@StaticNameKey@@QBE?AW4NameKeyType@@XZ")
 class BfmeStringPresenceValue
 {
 private:
 	BfmeAsciiStringHeader *m_data;
 
 public:
-	~BfmeStringPresenceValue(void)
-	{
-		reinterpret_cast<AsciiString *>(this)->releaseBuffer();
-	}
+	~BfmeStringPresenceValue(void);
 
 	int compare(const AsciiString &other) const
 	{

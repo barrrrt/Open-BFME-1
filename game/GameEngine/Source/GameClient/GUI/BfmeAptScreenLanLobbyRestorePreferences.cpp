@@ -27,7 +27,8 @@ public:
  AsciiString(const char *s):StringBase<char>(s){}
  AsciiString(const AsciiString &s):StringBase<char>(s){}
  ~AsciiString(){}
- void set(const AsciiString &other) { StringBase<char>::set(other); }
+ // Local name: the inline forwarder is not a retail body; 0x00887C90 is called.
+ void set_LocalView(const AsciiString &other) { StringBase<char>::set(other); }
  // Inline shape of the recovered StringBase<char>::compare(const char*)
  // in Libraries/Source/WWVegas/WWLib/string_base.cpp. A null source has
  // length zero; the intrinsic comparison receives the original zero bound.
@@ -83,38 +84,38 @@ void BfmeAptScreenLanLobby::restorePreferencesRva005195B0()
   AsciiString sourceKey("PlayerTemplate");
   AsciiString destinationKey("PlayerTemplate");
   AsciiString &value=saved.m_values[sourceKey];
-  m_preferences.m_values[destinationKey].set(value);
+  m_preferences.m_values[destinationKey].set_LocalView(value);
  }
  {
   AsciiString sourceKey("Color");
   AsciiString destinationKey("Color");
   AsciiString &value=saved.m_values[sourceKey];
-  m_preferences.m_values[destinationKey].set(value);
+  m_preferences.m_values[destinationKey].set_LocalView(value);
  }
  {
   AsciiString sourceKey("Map");
   AsciiString destinationKey("Map");
   AsciiString &value=saved.m_values[sourceKey];
-  m_preferences.m_values[destinationKey].set(value);
+  m_preferences.m_values[destinationKey].set_LocalView(value);
  }
  if(m_preferences.m_values["UserName"].compare((const char *)0)==0)
   {
   AsciiString sourceKey("UserName");
   AsciiString destinationKey("UserName");
   AsciiString &value=saved.m_values[sourceKey];
-  m_preferences.m_values[destinationKey].set(value);
+  m_preferences.m_values[destinationKey].set_LocalView(value);
  }
  {
   AsciiString sourceKey("StartingSupplies");
   AsciiString destinationKey("StartingSupplies");
   AsciiString &value=saved.m_values[sourceKey];
-  m_preferences.m_values[destinationKey].set(value);
+  m_preferences.m_values[destinationKey].set_LocalView(value);
  }
  {
   AsciiString sourceKey("NumRemoteIPs");
   AsciiString destinationKey("NumRemoteIPs");
   AsciiString &value=saved.m_values[sourceKey];
-  m_preferences.m_values[destinationKey].set(value);
+  m_preferences.m_values[destinationKey].set_LocalView(value);
  }
 }
 

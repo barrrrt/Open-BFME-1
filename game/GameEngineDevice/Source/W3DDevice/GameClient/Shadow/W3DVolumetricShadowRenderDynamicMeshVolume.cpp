@@ -310,3 +310,6 @@ void W3DVolumetricShadow::RenderDynamicMeshVolume(int meshIndex,int lightIndex,c
  nShadowVertsInBuf+=numVerts; nShadowStartBatchVertex=nShadowVertsInBuf;
  nShadowIndicesInBuf+=numIndex; nShadowStartBatchIndex=nShadowIndicesInBuf;
 }
+
+// Both names are the datum at 0x01336E5C.
+#pragma comment(linker, "/alternatename:?g_Va01336E5C@@3PAVVDispatch@@A=?g_Rva00F36E5C@@3PAXA")

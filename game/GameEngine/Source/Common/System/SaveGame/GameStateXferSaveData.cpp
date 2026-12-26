@@ -35,7 +35,7 @@ template <typename T> class StringBase
 {
 	friend class AsciiString;
 
-protected:
+private:
 	StringBase() : m_data(0) {}
 	StringBase(const StringBase<T> &other);
 	~StringBase() { releaseBuffer(); }
@@ -43,7 +43,9 @@ protected:
 
 	private:
 	StringBase(const T *text);
+public:
 	void set(const StringBase<T> &other);
+private:
 	BfmeStringData<T> *m_data;
 
 private:
@@ -58,10 +60,7 @@ public:
 	AsciiString(const AsciiString &other) : StringBase<char>(other) {}
 	~AsciiString() {}
 
-	void set(const AsciiString &other)
-	{
-		StringBase<char>::set(other);
-	}
+	using StringBase<char>::set;	// 0x00887C90
 
 	int compareNoCase(const char *text) const;
 };

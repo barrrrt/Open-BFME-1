@@ -16,6 +16,27 @@
 
 struct BfmeRbTreeInsertAnchorHelper;
 
+struct Rva00667D40Value
+{
+	char m_body[ 6 ];
+};
+
+struct Rva00668730Value
+{
+	char m_body[ 6 ];
+};
+
+struct Rva0093FD80Value
+{
+	char m_body[ 6 ];
+};
+
+// The three value copies retail reaches: ILT 0x0002AB80 -> 0x00665260, ILT
+// 0x0002E145 -> 0x00666FF0, and 0x0093DD20 directly.
+void j_0002ab80();
+void j_0002e145();
+void Rva0093DD20Copy(unsigned char *destination, const unsigned char *source);
+
 namespace _STL
 {
 
@@ -52,6 +73,27 @@ struct pair
 	T1 first;
 	T2 second;
 };
+
+template <class T>
+__forceinline void constructNodeValue(T *p, const T &value) { _Construct(p, value); }
+
+__forceinline void constructNodeValue(pair<const unsigned short, Rva00667D40Value> *p,
+	const pair<const unsigned short, Rva00667D40Value> &value)
+{
+	((void (__cdecl *)(void *, const void *))j_0002ab80)(p, &value);
+}
+
+__forceinline void constructNodeValue(pair<const unsigned short, Rva00668730Value> *p,
+	const pair<const unsigned short, Rva00668730Value> &value)
+{
+	((void (__cdecl *)(void *, const void *))j_0002e145)(p, &value);
+}
+
+__forceinline void constructNodeValue(pair<const unsigned short, Rva0093FD80Value> *p,
+	const pair<const unsigned short, Rva0093FD80Value> &value)
+{
+	Rva0093DD20Copy((unsigned char *)p, (const unsigned char *)&value);
+}
 
 template <class T>
 struct _Select1st
@@ -137,7 +179,7 @@ private:
 	_Link_type _M_create_node(const Value &v)
 	{
 		_Link_type tmp = (_Link_type)BfmeNodeAllocate(sizeof(_Node));
-		_Construct(&tmp->_M_value_field, v);
+		constructNodeValue(&tmp->_M_value_field, v);
 		return tmp;
 	}
 
@@ -221,11 +263,6 @@ struct BfmeRbTreeInsertAnchorHelper
 	}
 };
 
-struct Rva00667D40Value
-{
-	char m_body[ 6 ];
-};
-
 typedef _STL::pair<const unsigned short, Rva00667D40Value> Rva00667D40Pair;
 
 typedef _STL::_Rb_tree<unsigned short, Rva00667D40Pair, _STL::_Select1st<Rva00667D40Pair>,
@@ -239,11 +276,6 @@ Rva00667D40Tree::iterator BfmeRbTreeInsertAnchor00667D40( Rva00667D40Tree *tree,
 	return BfmeRbTreeInsertAnchorHelper::run( tree, x, y, v, w );
 }
 
-struct Rva00668730Value
-{
-	char m_body[ 6 ];
-};
-
 typedef _STL::pair<const unsigned short, Rva00668730Value> Rva00668730Pair;
 
 typedef _STL::_Rb_tree<unsigned short, Rva00668730Pair, _STL::_Select1st<Rva00668730Pair>,
@@ -256,11 +288,6 @@ Rva00668730Tree::iterator BfmeRbTreeInsertAnchor00668730( Rva00668730Tree *tree,
 {
 	return BfmeRbTreeInsertAnchorHelper::run( tree, x, y, v, w );
 }
-
-struct Rva0093FD80Value
-{
-	char m_body[ 6 ];
-};
 
 typedef _STL::pair<const unsigned short, Rva0093FD80Value> Rva0093FD80Pair;
 

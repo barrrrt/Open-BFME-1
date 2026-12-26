@@ -20,6 +20,11 @@
 class Object;
 class Player;
 class Team;
+
+// Retail grows the pointer vector here through the thunk 0x0001F6CC of the body
+// at 0x0018B700, which is matched under this element name.  The body stays visible: it decides the
+// registers of rva00247FD0.
+class Rva00261F40Subject;
 class Matrix3D;
 enum WeaponSetType { WEAPONSET_NONE = 0 };
 class WeaponSetFlags : public _STL::bitset<32>
@@ -744,7 +749,7 @@ void HordeContain::rva00247FD0(_STL::vector<Object *> &out)
 					{
 						Object *member = *m;
 						member->getAI()->aiIdle((CommandSourceType)2);
-						out.push_back(member);
+						((_STL::vector<Rva00261F40Subject *> &)out).push_back((Rva00261F40Subject *const &)member);
 					}
 				}
 				break;
@@ -755,7 +760,7 @@ void HordeContain::rva00247FD0(_STL::vector<Object *> &out)
 			replacement->rva00132200(&transform);
 			replacement->getAI()->aiIdle((CommandSourceType)2);
 			TheAI->pathfinder()->addObjectToPathfindMap(replacement);
-			out.push_back(replacement);
+			((_STL::vector<Rva00261F40Subject *> &)out).push_back((Rva00261F40Subject *const &)replacement);
 		}
 		else if (replacement)
 			TheGameLogic->destroyObject(replacement);

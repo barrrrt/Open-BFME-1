@@ -73,8 +73,9 @@ public:
 
 // Retail 0x012F12CC: use the existing data owner; retain the local pointee view.
 extern class DisplayStringManager *TheDisplayStringManager;
-extern BfmeItemKA **g_bfmeBegKA;
-extern const WideChar BFMEEmptyString[];
+// The vector at 0x012F146C is defined by Rva00C6B6C0StaticInit.cpp under this name.
+class Gen_00C6FFC0Target;
+extern Gen_00C6FFC0Target TheBfmeObject_00C6FFC0;
 
 // The constructor passes the sample string by value through DisplayString.
 #include "../../../Libraries/Source/WWVegas/WWLib/string_base.h"
@@ -160,7 +161,7 @@ Gen0000D33C::Gen0000D33C(GameFont *font, float width, float height,
 		m_34[i]->setFont(m_04);
 	}
 
-	m_34[0]->setText(UnicodeString(BFMEEmptyString));
+	m_34[0]->setText(UnicodeString(L" "));
 	Int textWidth;
 	Int textHeight;
 	m_34[0]->getSize(&textHeight, &textWidth);
@@ -181,8 +182,13 @@ Gen0000D33C::Gen0000D33C(GameFont *font, float width, float height,
 	m_64 = (float)m_20 - (float)textWidth + widthWithHalf;
 	m_68 = (float)earlierRowWidth + m_60;
 
-	((_STL::vector<BfmeItemKA *> *)&g_bfmeBegKA)->push_back(this);
+	((_STL::vector<BfmeItemKA *> *)&TheBfmeObject_00C6FFC0)->push_back(this);
 
 	m_00 = reinterpret_cast<Rva0048EC80Manager *>(TheDisplayStringManager)->newDisplayString();
 	m_00->setFont(font);
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x008881D0
+#pragma comment(linker, "/alternatename:??1Gen_t_004353c0_p8cd@@QAE@XZ=?releaseBuffer@?$StringBase@G@@AAEXXZ")

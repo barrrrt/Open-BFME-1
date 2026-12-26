@@ -216,8 +216,13 @@ public:
  ~Rva009095A0TextureHandle() { if (value) value->Release_Ref(); }
  operator TextureBaseClass *&() { return value; }
 };
-extern TextureBaseClass *TheBoxTextures[];
-extern unsigned TheBoxTextureDirtyMask;
+// The slots are DX8Wrapper::render_state.Textures (VA 0x01340EC8, eight bytes
+// into the state at 0x01340EC0); the mask is render_state_changed (0x0133F49C).
+class Rva009095A0StateAccess : public DX8Wrapper {
+public:
+ static __forceinline TextureBaseClass *&texture(unsigned index) { return render_state.Textures[index]; }
+ static __forceinline unsigned &changed() { return render_state_changed; }
+};
 // The assignment boundary is significant: it retains the independently witnessed
 // release-null check after the outer slot-change comparison.
 static __forceinline void AssignDefaultTexture(TextureBaseClass *&slot, TextureBaseClass *texture) {
@@ -227,9 +232,9 @@ static __forceinline void AssignDefaultTexture(TextureBaseClass *&slot, TextureB
 }
 
 static __forceinline void BoxSetTexture(unsigned index, TextureBaseClass *&texture) {
- if (texture != TheBoxTextures[index]) {
-  AssignDefaultTexture(TheBoxTextures[index], texture);
-  TheBoxTextureDirtyMask |= 0x40 << index;
+ if (texture != Rva009095A0StateAccess::texture(index)) {
+  AssignDefaultTexture(Rva009095A0StateAccess::texture(index), texture);
+  Rva009095A0StateAccess::changed() |= 0x40 << index;
  }
 }
 

@@ -11,7 +11,7 @@ void bfmeCopyOneV50(void *a, void *b);
 void *bfmeBigAllocPR(unsigned n);
 void *bfmeNodeAllocV46(unsigned n);
 void bfmeFreeV46(void *p, unsigned n);
-extern "C" void *(__cdecl *bfme_memmove_ptr)(void *, const void *, unsigned int);
+extern "C" void *(__cdecl *_imp__memmove)(void *, const void *, unsigned int);
 
 class BfmeStrV50
 {
@@ -93,7 +93,7 @@ void __stdcall bfmeInsertRangeV50(char *pos, char *first, char *last, char *tag)
 		push eax
 		mov ecx, dword ptr [ebp-0x34]
 		push ecx
-		call dword ptr [bfme_memmove_ptr]
+		call dword ptr [_imp__memmove]
 		add esp, 12
 		mov dword ptr [ebp-0x88], eax
 	L2:
@@ -298,3 +298,8 @@ void __stdcall bfmeInsertRangeV50(char *pos, char *first, char *last, char *tag)
 	done:
 	}
 }
+
+// Both names are the body at 0x000A3FF0.
+#pragma comment(linker, "/alternatename:?bfmeCopyTrivialV46@@YAPAXPAX00@Z=?j_00038eab@@YAXXZ")
+// Both names are the body at 0x000A3C40.
+#pragma comment(linker, "/alternatename:?bfmeDeallocV50@BfmeStrV50@@QAEXXZ=?j_0001eace@@YAXXZ")

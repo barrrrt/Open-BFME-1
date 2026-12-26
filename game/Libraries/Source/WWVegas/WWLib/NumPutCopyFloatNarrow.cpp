@@ -48,7 +48,7 @@ __forceinline OutputIter copy(InputIter first, InputIter last,
 }
 
 template <class OutputIter, class Size, class Value>
-__forceinline OutputIter fill_n(OutputIter output, Size count,
+__forceinline OutputIter fill_n_inlined(OutputIter output, Size count,
 	const Value &value)
 {
 	for (; count > 0; --count, ++output)
@@ -71,19 +71,19 @@ OutputIter __cdecl __copy_float_and_fill(
 		if (direction == ios_base::left)
 		{
 			OutputIter result = copy(first, last, output);
-			return fill_n(result, padding, fill);
+			return fill_n_inlined(result, padding, fill);
 		}
 		else if (direction == ios_base::internal && first != last &&
 			(*first == plus || *first == minus))
 		{
 			*output++ = *first++;
 			OutputIter result = output;
-			result = fill_n(result, padding, fill);
+			result = fill_n_inlined(result, padding, fill);
 			return copy(first, last, result);
 		}
 		else
 		{
-			OutputIter result = fill_n(output, padding, fill);
+			OutputIter result = fill_n_inlined(output, padding, fill);
 			return copy(first, last, result);
 		}
 	}

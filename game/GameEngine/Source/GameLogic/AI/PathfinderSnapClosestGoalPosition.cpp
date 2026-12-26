@@ -109,7 +109,9 @@ public:
 class PathfindCell
 {
 public:
-	ObjectID getGoalUnit(void) const { return m_info ? m_info->m_goalUnitID : INVALID_ID; }
+	// Reads +0x14. Retail's getGoalUnit at 0x003D4A60 reads +0x1C, so this inline
+	// getter must not share its name (see PathfinderFindAttackPath.cpp).
+	ObjectID getGoalUnit14(void) const { return m_info ? m_info->m_goalUnitID : INVALID_ID; }
 	Int getType(void) const { return m_packed & 7; }
 	Int getFlags(void) const { return (m_packed >> 3) & 7; }
 
@@ -343,7 +345,7 @@ void Pathfinder::snapClosestGoalPositionRva003EB1F0(Object *obj, Coord3D *pos)
 				PathfindCell *newCell = getCell(layer, i, j);
 				if (newCell)
 				{
-					if (newCell->getGoalUnit() == INVALID_ID || newCell->getGoalUnit() == obj->getID())
+					if (newCell->getGoalUnit14() == INVALID_ID || newCell->getGoalUnit14() == obj->getID())
 					{
 						adjustCoordToCellInline(i, j, center, *pos, layer);
 						CRITTER_DESYNC_LOG((

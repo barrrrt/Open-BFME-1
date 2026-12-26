@@ -30,7 +30,8 @@
 class TerrainRoadType
 {
 public:
-	AsciiString getName( void );
+	// Out of line in retail at 0x000C2D40, so this copy is too.
+	__declspec(noinline) AsciiString getName( void ) { return m_name; }
 	// Inline: retail reads the byte where the call would be -- mov cl,[eax+8]
 	// then test cl,cl -- so the kind flag is not behind a call.
 	Bool isBridge( void ) const { return m_isBridge; }
@@ -42,7 +43,8 @@ protected:
 	static const FieldParse m_terrainBridgeFieldParseTable[];	// protected, as TerrainRoads.cpp emits it
 
 private:
-	char m_unknown00[ 0x08 ];
+	char m_unknown00[ 0x04 ];
+	AsciiString m_name;			// 0x04
 	Bool m_isBridge;			// 0x08
 };
 

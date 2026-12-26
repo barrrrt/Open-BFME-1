@@ -70,6 +70,10 @@ public:
 	}
 };
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
+#define getCharAt getCharAt_LocalView
 class UnicodeString : private StringBase<unsigned short>
 {
 public:

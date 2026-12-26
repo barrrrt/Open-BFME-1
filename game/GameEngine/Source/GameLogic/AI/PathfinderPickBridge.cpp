@@ -143,6 +143,14 @@ private:
 	Real m_bridgeHeights[1];              // +0x243fc
 };
 
+// Emits the separate lookup copy at 0x003FBB20.
+// ?forcePathfindLayerRva003FBB20@@YAPAXXZ absent-from-retail
+void *forcePathfindLayerRva003FBB20()
+{
+	PathfindCell *(PathfindLayer::*function)(Int, Int) = &PathfindLayer::rva003FBB20;
+	return *(void **)&function;
+}
+
 Bool Pathfinder::bfmePickBridge(const Vector3 &from, const Vector3 &to, Vector3 *pos)
 {
 	Real bestDist = 3.402823466e+38f;

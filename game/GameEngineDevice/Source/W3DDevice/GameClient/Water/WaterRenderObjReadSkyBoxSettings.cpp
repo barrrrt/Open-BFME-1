@@ -188,7 +188,7 @@ void WaterSkyBoxSettingsOwner::setSkyBoxTexture007A58C0(
 		AsciiString *oldTexture = &m_skyBoxTextureNames[index];
 		AsciiString *newTexture = &skyBoxTextures[index];
 		if (!oldTexture->isEmpty() &&
-			oldTexture->compareNoCase(*newTexture) != 0) {
+			((const StringBase<char> *)oldTexture)->compareNoCase(*(const StringBase<char> *)newTexture) != 0) {
 			reinterpret_cast<WaterRenderObjClass *>(this)->replaceSkyboxTexture(
 				*oldTexture, *newTexture);
 			((StringBase<char> *)oldTexture)->set(

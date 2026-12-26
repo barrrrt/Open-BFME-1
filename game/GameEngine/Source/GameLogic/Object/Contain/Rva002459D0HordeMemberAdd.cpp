@@ -57,6 +57,21 @@ public:
 	int m_18;
 };
 
+// Retail's copy (0x00234780, thunk 0x000128DC) is a frameless field copy.
+template<> inline __declspec(noinline) void _STL::_Construct( Rva00244A80Element *place, const Rva00244A80Element &value )
+{
+	if( place != 0 )
+	{
+		place->m_00 = value.m_00;
+		place->m_04 = value.m_04;
+		place->m_08 = value.m_08;
+		place->m_0c = value.m_0c;
+		place->m_10 = value.m_10;
+		place->m_14 = value.m_14;
+		place->m_18 = value.m_18;
+	}
+}
+
 class Rva002459D0Base
 {
 public:

@@ -48,6 +48,8 @@ struct NetPacketAddress {
 // retail's 0x000C8DB0 (+0x2C) and emits that COMDAT copy; rename it so only
 // retail-equal copies carry the name. Inlined calls are unchanged.
 #define setIP setIP_LocalView
+// Same for getIP, whose retail body is 0x000C8F40.
+#define getIP getIP_ConnectionUpdateView
 class GameSlot {
 public:
     UnicodeString getName() const;

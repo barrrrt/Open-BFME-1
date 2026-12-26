@@ -2,6 +2,10 @@
 // partial score=1.0 date=2026-10-09
 // cl: /O2 /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB /Igame/Libraries/Source/WWVegas/WWLib /Igame/GameEngine/Source/Common/System
 // stlport
+// Retail calls the ILT entry 0x000249C4 (body 0x004C3340).
+// The import thunk 0x009F6D00, defined by game/gen_small/imports_000.cpp.
+#pragma comment(linker, "/alternatename:?_CxxThrowException@@YGXPAX0@Z=?ji_009f6d00@@YAXXZ")
+#pragma comment(linker, "/alternatename:?GetBriefingTextList@@YAPAV?$list@VUnicodeString@@V?$allocator@VUnicodeString@@@_STL@@@_STL@@XZ=?j_000249c4@@YAXXZ")
 #include "xfer.h"
 #include <list>
 #include "ascii_string.h"
@@ -113,7 +117,7 @@ protected:
 private:
     void xferDrawableTOC(Xfer *);
     DrawableTOCEntry *findTOCEntryByName(AsciiString);
-    DrawableTOCEntry *findTOCEntryById(unsigned short);
+    DrawableTOCEntry *findTOCEntryById_LocalView(unsigned short);
 };
 extern GameClient *TheGameClient;
 #include "../../Include/Common/NameKeyType.h"
@@ -122,8 +126,9 @@ class Dict { public: float getReal(NameKeyType, bool *) const; void setReal(Name
 class MapObject { public: static Dict TheWorldDict; };
 typedef std::list<UnicodeString> BriefingList;
 BriefingList *GetBriefingTextList();
-// ?findTOCEntryById@GameClient@@AAEPAUDrawableTOCEntry@1@G@Z absent-from-retail
-inline GameClient::DrawableTOCEntry *GameClient::findTOCEntryById(unsigned short id)
+// Inlined in retail; GameClient.cpp defines the shared name.
+// ?findTOCEntryById_LocalView@GameClient@@AAEPAUDrawableTOCEntry@1@G@Z absent-from-retail
+inline GameClient::DrawableTOCEntry *GameClient::findTOCEntryById_LocalView(unsigned short id)
 {
     for (DrawableTOCListIterator it = m_drawableTOC.begin(); it != m_drawableTOC.end(); ++it)
         if ((*it).id == id)
@@ -249,6 +254,17 @@ public:
 	char *text;
 	int tag;
 };
+// The ThrowInfo at 0x011DFE5C is recorded as ?g_guardTargetTypeThrowInfo@@3HA, so
+// the exception is built in POD storage and thrown through that name.
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+#define THROW_XFER_EXCEPTION(tag, format) \
+	do \
+	{ \
+		BfmeXferException error; \
+		((XferException *)&error)->XferException::XferException(tag, format); \
+		_CxxThrowException(&error, &g_guardTargetTypeThrowInfo); \
+	} while (0)
 // ?DoXfer@GameClient@@MAEXAAVXfer@@@Z
 void GameClient::DoXfer( Xfer &xfer )
 {
@@ -293,7 +309,7 @@ void GameClient::DoXfer( Xfer &xfer )
 			tocEntry = findTOCEntryByName( retailTemplateName(draw) );
 			if( tocEntry == NULL )
 			{
-				throw XferException(5, 0);
+				THROW_XFER_EXCEPTION(5, 0);
 			}
 
 			xfer == tocEntry->id;
@@ -320,10 +336,10 @@ void GameClient::DoXfer( Xfer &xfer )
 
 			xfer == tocID;
 
-			tocEntry = findTOCEntryById( tocID );
+			tocEntry = findTOCEntryById_LocalView( tocID );
 			if( tocEntry == NULL )
 			{
-				throw XferException(5, 0);
+				THROW_XFER_EXCEPTION(5, 0);
 			}
 
 			thingTemplate = ((BfmeThingFactory *)TheThingFactory)->findTemplate( tocEntry->name );
@@ -344,13 +360,13 @@ void GameClient::DoXfer( Xfer &xfer )
 
 				if( object == NULL )
 				{
-					throw XferException(5, 0);
+					THROW_XFER_EXCEPTION(5, 0);
 				}
 
 				draw = object->getDrawable();
 				if( draw == NULL )
 				{
-					throw XferException(5, 0);
+					THROW_XFER_EXCEPTION(5, 0);
 				}
 
 				const ThingTemplate* drawTemplate = retailTemplate(draw);
@@ -368,7 +384,7 @@ void GameClient::DoXfer( Xfer &xfer )
 
 				if( draw == NULL )
 				{
-					throw XferException(5, 0);
+					THROW_XFER_EXCEPTION(5, 0);
 				}
 			}
 

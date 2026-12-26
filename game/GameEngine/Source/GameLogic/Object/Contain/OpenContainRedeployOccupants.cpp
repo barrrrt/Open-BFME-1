@@ -12,6 +12,10 @@
 // below, and with it the map<ObjectID, int> parameter. BFME 1 differs: bone
 // numbers and conditions sit at other offsets, the turret flag is at +0x155,
 // and the last test reads the object status instead of the contain status.
+// These inline views are expanded in place here; keep their out-of-line copies
+// off the names whose retail bodies other sources own.
+#define setTransformMatrix setTransformMatrix_LocalView
+
 #define _STLP_NO_EXCEPTIONS 1
 #define __PLACEMENT_VEC_NEW_INLINE 1
 #include <bitset>

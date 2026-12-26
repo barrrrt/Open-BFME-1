@@ -14,6 +14,9 @@
 //
 // class-gate: allow UnicodeString retail inlines str() with its null test here; the canonical header calls StringBase<unsigned short>::str out of line
 
+// Retail pushes 0x0041D98A here, the thunk 0x0001D98A of d_001072f0.
+#pragma comment(linker, "/alternatename:?d_001072f0@@YAXXZ=?j_0001d98a@@YAXXZ")
+
 typedef int Int;
 typedef bool Bool;
 typedef unsigned short WideChar;
@@ -280,3 +283,6 @@ void PlayerList::observeNextPlayer(Bool forward)
 		reinterpret_cast<Gen_012ED5C0 *>(TheTaintManager)->m_00880E10(d_001072f0);
 	reinterpret_cast<Rva000DF8A0 *>(this)->destroyNotifyMember(player);
 }
+
+// Retail 0x00880E10 is matched under this name in fun_005.cpp.
+#pragma comment(linker, "/alternatename:?m_00880E10@Gen_012ED5C0@@QAEXP6AXXZ@Z=?m@Gen_00880e10@@QAEXXZ")

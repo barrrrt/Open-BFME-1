@@ -21,7 +21,18 @@
 #include "ascii_string.h"
 
 // Retail inlines isEmpty (0x0005E4C0) at both argument tests.
-template<> inline bool StringBase<char>::isEmpty() const { return m_data == 0 || m_data->length == 0; }
+// A file-local helper: a second isEmpty@StringBase<char> body would sit beside
+// the one StringBase.cpp owns.
+struct AssetStringData
+{
+	int refCount;
+	unsigned short length;
+};
+static __forceinline bool isEmptyPath(const AsciiString &s)
+{
+	const AssetStringData *data = *(const AssetStringData *const *)&s;
+	return data == 0 || data->length == 0;
+}
 
 #define CREATE_NO_WINDOW 0x08000000
 extern "C" __declspec(dllimport) BOOL WINAPI GetExitCodeProcess(HANDLE process, DWORD *exitCode);
@@ -30,8 +41,8 @@ extern "C" __declspec(dllimport) unsigned long __stdcall htonl(unsigned long val
 
 // Retail .data pointers to the two .big signatures the archive header is
 // compared against: 0x012D719C -> "BIGF", 0x012D71A0 -> "BIG4".
-extern char *g_Va012D719C;
-extern char *g_Va012D71A0;
+char *g_Va012D719C = "BIGF";		// 0x012D719C
+char *g_Va012D71A0 = "BIG4";		// 0x012D71A0
 
 void Create_Rva00972880_Prototype(void);
 bool Load_Asset_Catalog(void *stream);
@@ -64,7 +75,7 @@ bool Rva00938620(AsciiString assetPath, AsciiString bigFile)
 		CloseHandle(processInfo.hThread);
 	}
 
-	if (!bigFile.isEmpty()) {
+	if (!isEmptyPath(bigFile)) {
 		FILE *fp = fopen(bigFile.str(), "rb");
 		if (fp != NULL) {
 			char name[MAX_PATH];
@@ -107,7 +118,7 @@ bool Rva00938620(AsciiString assetPath, AsciiString bigFile)
 		}
 	}
 
-	if (!assetPath.isEmpty()) {
+	if (!isEmptyPath(assetPath)) {
 		assetPath.StringBase<char>::concat("\\asset.dat", 10);
 		FILE *fp = fopen(assetPath.str(), "rb");
 		if (fp != NULL) {

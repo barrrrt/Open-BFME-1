@@ -52,8 +52,12 @@ inline void _Construct( Rva0076CEE0Element *destination, const Rva0076CEE0Elemen
 }
 #include <list>
 
-extern const char *const g_rva012BB55C[];	// NONE CATAPULT_ROCK TREBUCHET_ROCK
-extern const char *const g_rva012BB548[];	// NONE HOLD KILL SPAWN
+extern const char *const g_rva012BB55C[];
+extern const char *const g_rva012BB548[];
+
+// Null-terminated name tables at VA 0x012BB548 (20 bytes) and 0x012BB55C (16 bytes).
+extern const char *const g_rva012BB548[] = { "NONE", "HOLD", "KILL", "SPAWN", 0 };
+extern const char *const g_rva012BB55C[] = { "NONE", "CATAPULT_ROCK", "TREBUCHET_ROCK", 0 };
 
 struct BfmeThingEMA;
 struct BfmeSubEMA;

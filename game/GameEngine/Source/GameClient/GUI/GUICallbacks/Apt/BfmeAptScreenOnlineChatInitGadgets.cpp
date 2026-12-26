@@ -128,11 +128,17 @@ void *g_obj12F49F4;
 
 // Layout witnessed by OnlineChatListButtons.cpp, which writes the same list
 // mode at +0xA4.
+// OnlineChatRva0052E990.cpp matches retail 0x0052E990 under this class view.
+class Rva0052E990BfmeAptScreenOnlineChat
+{
+public:
+	void rva0052E990();
+};
+
 class BfmeAptScreenOnlineChat
 {
 public:
 	void _bfme_initGadgets( const char *name, void *userData, GameWindow *window );
-	void rva0052E990( void );
 	void Rva005337E0( void );
 	void Rva00534380( void );
 
@@ -192,7 +198,7 @@ void BfmeAptScreenOnlineChat::_bfme_initGadgets( const char *name, void *userDat
 		{
 			reinterpret_cast<GameSpyInfo *>(TheGameSpyInfo)->slot09( 2 );
 		}
-		rva0052E990();
+		reinterpret_cast<Rva0052E990BfmeAptScreenOnlineChat *>(this)->rva0052E990();
 	}
 	else if ( strcmp( name, "OnlineChat::PlayersList" ) == 0 )
 	{

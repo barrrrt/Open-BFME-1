@@ -48,7 +48,6 @@
 
 // The three-base implicit destructor inlines the head's, which needs the node's
 // inline destructor; this TU emits it out of line and no ledger row claims it here.
-// ??1GenNode_006fa270@@QAE@XZ present-unmatched
 
 struct GenOwner_006fa270;
 
@@ -60,7 +59,9 @@ struct GenNode_006fa270
 
 	void unlink(void);
 
-	~GenNode_006fa270(void) { unlink(); }
+	// Declared only: retail jumps to 0x001DA440, which is the whole destructor.
+	// An inline body here would emit a second, different copy of it.
+	~GenNode_006fa270(void) throw();
 };
 
 // first base -- vftable 0x0111126C, 0x14 bytes wide

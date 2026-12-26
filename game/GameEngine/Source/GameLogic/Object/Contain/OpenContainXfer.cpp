@@ -43,7 +43,13 @@ struct Rva00228310Less : std::less<int> {};
 namespace _STL {
 // out of line in retail (0x00227110, plain map<int,int> pin); call it, do not emit a copy
 template <> int &map<int, int, less<int>, allocator<pair<const int, int> > >::operator[](const int &key);
+// out of line in retail (0x00228310 behind ILT 0x0004352C); call it, do not emit a copy
+template <> AsciiString &map<int, AsciiString, Rva00228310Less, allocator<pair<const int, AsciiString> > >::operator[](const int &key);
 }
+
+// The body at 0x00228310 is matched in OpenContainStringMap.cpp under the generic
+// map name, so bind this address-qualified name to its ILT.
+#pragma comment(linker, "/alternatename:??A?$map@HVAsciiString@@URva00228310Less@@V?$allocator@U?$pair@$$CBHVAsciiString@@@_STL@@@_STL@@@_STL@@QAEAAVAsciiString@@ABH@Z=?j_0004352c@@YAXXZ")
 
 class EmotionMap : public _STL::map<int, int>
 {
@@ -65,6 +71,11 @@ public:
 	char *text;
 	int tag;
 };
+
+struct _s__ThrowInfo;
+extern "C" void __stdcall _CxxThrowException(void *, const _s__ThrowInfo *);
+// The XferException ThrowInfo at 0x011DFE5C, under the name the ledger records.
+extern int g_guardTargetTypeThrowInfo;
 
 class FlagPairTarget;
 class Gen002B2080 { public: void handle(FlagPairTarget *target); };
@@ -233,7 +244,11 @@ void OpenContain::DoXfer(Xfer &xfer)
 	else
 	{
 		if (m_unk58.size() != 0)
-			throw XferException(5, 0);
+		{
+			char error[sizeof(XferException)];
+			((XferException *)error)->XferException::XferException(5, 0);
+			_CxxThrowException(error, (const _s__ThrowInfo *)&g_guardTargetTypeThrowInfo);
+		}
 		for (unsigned short i = 0; i < enterExitCount; ++i)
 		{
 			Rva0010C3C0((MidVirtualSlot90Receiver *)&xfer, &objectID);

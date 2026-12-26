@@ -79,6 +79,13 @@ public:
 	}
 };
 
+// The list clear at 0x0009F2F0 calls the string destructor out of line, which this
+// view inlines; UpdateDiplomacyBriefingUnicodeText.cpp owns the matching copy.
+namespace _STL
+{
+template <> void _List_base<UnicodeString, allocator<UnicodeString> >::clear();
+}
+
 class ProfileList : public std::list<UnicodeString>
 {
 };
@@ -179,3 +186,8 @@ void BfmeAptScreenSkirmish::_bfme_refreshProfile()
 	GadgetComboBoxAddEntry(
 		m_profileCombo, TheGameText->fetch( "APT:DeleteProfile" ), -1 );
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x00888400
+#pragma comment(linker, "/alternatename:??0?$StringBase@G@@QAE@ABV0@@Z=??0?$StringBase@G@@AAE@ABV0@@Z")

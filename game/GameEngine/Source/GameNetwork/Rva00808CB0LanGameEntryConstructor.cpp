@@ -31,11 +31,19 @@ public:
 	char m_tail18[8];
 };
 
-Rva00808CB0LanGameEntry::Rva00808CB0LanGameEntry(int sequence)
+// inline: Y4FeslLanGameApply.cpp and Rva00809050LanGameEntry.cpp emit the same
+// bytes as a pick-any copy, and a strong definition here would collide.
+inline __declspec(noinline) Rva00808CB0LanGameEntry::Rva00808CB0LanGameEntry(int sequence)
 {
 	m_field08 = 0;
 	m_field0c = 0;
 	m_field04 = 0;
 	m_sequence = sequence;
 	m_field14 = 0;
+}
+
+// ?forceRva00808CB0LanGameEntry@@YAPAVRva00808CB0LanGameEntry@@H@Z absent-from-retail
+Rva00808CB0LanGameEntry *forceRva00808CB0LanGameEntry(int sequence)
+{
+	return new Rva00808CB0LanGameEntry(sequence);
 }

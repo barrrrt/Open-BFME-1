@@ -5,6 +5,15 @@
 // Retail inlines ~AsciiString: temporaries are released by a direct call to
 // StringBase<char>::releaseBuffer (0x00887940), not the ??1AsciiString stub.
 inline AsciiString::~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
+
+// The set and clear forwarders inlined to StringBase<char> (0x00887C90,
+// 0x00887940) without leaving out-of-line copies of them here.
+class AsciiStringView : public AsciiString
+{
+public:
+	__forceinline void clearInline() { ((StringBase<char> *)this)->clear(); }
+	__forceinline void setInline(const AsciiString &s) { ((StringBase<char> *)this)->set(*(const StringBase<char> *)&s); }
+};
 extern RenderObjClass *Create_Render_Obj(const char *name);
 struct BfmeR1025;
 extern char bfmeGo1025F(BfmeR1025 *);
@@ -50,9 +59,9 @@ int Rva006DE5A0LodRenderSlot::rva006DE5A0(AsciiString *name, Rva006DE5A0Input *r
 	case 1: suffix = "L"; break;
 	case 2: suffix = "M"; break;
 	case 3:
-	case 4: suffix.clear(); break;
+	case 4: ((AsciiStringView &)suffix).clearInline(); break;
 	}
-	chosen.set(*name);
+	((AsciiStringView &)chosen).setInline(*name);
 	void *suffixData = *reinterpret_cast<void **>(&suffix);
 	const char *suffixText;
 	int suffixLength;
@@ -65,14 +74,14 @@ int Rva006DE5A0LodRenderSlot::rva006DE5A0(AsciiString *name, Rva006DE5A0Input *r
 	}
 	reinterpret_cast<StringBase<char> *>(&chosen)->concat(suffixText, suffixLength);
 	if (!bfmeGo1025F(reinterpret_cast<BfmeR1025 *>(&chosen)))
-		chosen.set(*name);
+		((AsciiStringView &)chosen).setInline(*name);
 	RenderObjClass *obj = Create_Render_Obj(chosen.str());
 	if (!obj)
 		return 0;
 	if (obj->Class_ID() == RenderObjClass::CLASSID_HLOD
 		|| obj->Class_ID() == RenderObjClass::CLASSID_MESH)
 		m_entries[m_count].m_obj = obj;
-	m_entries[m_count].m_name.set(record->m_name);
+	((AsciiStringView &)m_entries[m_count].m_name).setInline(record->m_name);
 	m_entries[m_count].m_flag = record->m_flag;
 	++m_count;
 	return m_count - 1;

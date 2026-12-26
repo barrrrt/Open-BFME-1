@@ -59,10 +59,7 @@ public:
 	AsciiString( const AsciiString &other ) : StringBase<char>( other ) {}
 	~AsciiString() {}
 
-	void concat( const char *text )
-	{
-		((StringBase<char> *)this)->StringBase<char>::concat( text );
-	}
+	using StringBase<char>::concat;	// 0x00061C30
 
 	bool isEmpty() const
 	{
@@ -192,3 +189,6 @@ void BfmeAptScreenOnlineLogin::_bfme_register( const char * )
 		}
 	}
 }
+
+// 0x00015235 (ILT, body 0x004675F0): the matched body has its row under this name.
+#pragma comment(linker, "/alternatename:?add@WindowManager@@QAEXPAXPBDH0HHHH@Z=?bfmeBuildAN@BfmeLevelAN@@QAEPADIHHHHHHH@Z")

@@ -55,6 +55,9 @@ public:
 	Header *m_data;
 };
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
 class AsciiString : public StringBase<char>
 {
 public:
@@ -67,7 +70,7 @@ public:
 	const char *str() const { return m_data ? m_data->data : ""; }
 	char *peek() const { return m_data->data; }
 	void removeLastChar() { ((StringBase<char> *)this)->removeLastChar(); }
-	void concat(const char *text) { ((StringBase<char> *)this)->concat(text, strlen(text)); }
+	void concatMapText(const char *text) { ((StringBase<char> *)this)->concat(text, strlen(text)); }
 };
 
 #include "../../../../../Libraries/Include/Lib/Coord3D.h"
@@ -96,7 +99,12 @@ inline Color GameMakeColor(UnsignedByte red, UnsignedByte green, UnsignedByte bl
 class GameState
 {
 public:
-	AsciiString getPristineMapName();
+	// 0x00569D50 through ILT 0x0000F52E: returns the string at +0x1C. Defined
+	// here because no other file emits the body under this name.
+	__declspec(noinline) AsciiString getPristineMapName() { return m_pristineMapName; }
+private:
+	char m_pad00[0x1C];
+	AsciiString m_pristineMapName;
 };
 extern GameState *TheGameState;
 
@@ -410,7 +418,7 @@ void W3DRadar::buildTerrainTexture(TerrainLogic *terrain)
 		{
 			while (mapName.getLength() > dot)
 				mapName.removeLastChar();
-			mapName.concat("_art.tga");
+			mapName.concatMapText("_art.tga");
 			if (TheFileSystem->doesFileExist(mapName.str()))
 			{
 				m_mapArt147c.clear();

@@ -214,6 +214,7 @@ public:
 
 private:
 	void setMyState( DeployStateTypes stateID );
+	friend void forceDeployStyleSetMyState( DeployStyleAIUpdate *update );
 
 	AICommandParmsStorage m_lastOutsideCommand;	// +0x340
 	Bool m_hasOutsideCommand;					// +0x3E0
@@ -223,7 +224,9 @@ private:
 	Bool m_isAttackMultiple;					// +0x400
 };
 
-void DeployStyleAIUpdate::setMyState( DeployStateTypes stateID )
+// A COMDAT, so the partly inlined copy in DeployStyleAIUpdate_update_BFME.cpp links
+// beside this body.
+inline __declspec(noinline) void DeployStyleAIUpdate::setMyState( DeployStateTypes stateID )
 {
 	m_state = stateID;
 	Object *self = getObject();
@@ -317,4 +320,10 @@ void DeployStyleAIUpdate::setMyState( DeployStateTypes stateID )
 			break;
 		}
 	}
+}
+
+// ?forceDeployStyleSetMyState@@YAXPAVDeployStyleAIUpdate@@@Z absent-from-retail
+void forceDeployStyleSetMyState( DeployStyleAIUpdate *update )
+{
+	update->setMyState( READY_TO_MOVE );
 }

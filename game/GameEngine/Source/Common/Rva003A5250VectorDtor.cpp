@@ -53,4 +53,7 @@ private:
 
 #include <vector>
 
-template class _STL::vector<Rva003A5250Element>;
+// Only the destructor is this file's body; a whole-class instantiation also
+// emitted the member copy helpers, which retail takes from Rva003A5670Destructor.cpp.
+template _STL::vector<Rva003A5250Element>::~vector();
+template void _STL::vector<Rva003A5250Element>::_M_set(Rva003A5250Element *, Rva003A5250Element *, Rva003A5250Element *);

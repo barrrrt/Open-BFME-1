@@ -33,7 +33,43 @@
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
 
 #include "Common/GameState.h"
+#pragma push_macro("MEMORY_POOL_GLUE_WITHOUT_GCMP")
+#undef MEMORY_POOL_GLUE_WITHOUT_GCMP
+// Retail's glue placement delete (0x007EFFF0) frees through the CRT import, as
+// in Common/RTS/RtsPoolGlueDeletes.cpp. The destructor is public because BFME
+// pairs the trackers with the global new and delete.
+extern "C" void free(void *);
+#define MEMORY_POOL_GLUE_WITHOUT_GCMP(ARGCLASS) \
+public: \
+	virtual ~ARGCLASS(); \
+public: \
+	enum ARGCLASS##MagicEnum { ARGCLASS##_GLUE_NOT_IMPLEMENTED = 0 }; \
+public: \
+	inline void *operator new(size_t s, ARGCLASS##MagicEnum e DECLARE_LITERALSTRING_ARG2) \
+	{ \
+		return MP_GLUE_ALLOCATE(ARGCLASS); \
+	} \
+	inline void operator delete(void *p, ARGCLASS##MagicEnum e DECLARE_LITERALSTRING_ARG2) \
+	{ \
+		free(p); \
+	} \
+protected: \
+	inline void *operator new(size_t s) \
+	{ \
+		return ::operator new(s); \
+	} \
+	inline void operator delete(void *p) \
+	{ \
+		::operator delete(p); \
+	} \
+private: \
+	virtual MemoryPool *getObjectMemoryPool() \
+	{ \
+		return ARGCLASS::getClassMemoryPool(); \
+	} \
+public:
 #include "Common/TunnelTracker.h"
+#pragma pop_macro("MEMORY_POOL_GLUE_WITHOUT_GCMP")
 #include "GameLogic/CaveSystem.h"
 
 CaveSystem *TheCaveSystem = NULL;
@@ -99,6 +135,10 @@ public:
 	char *text;
 	int tag;
 };
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+// Retail 0x009F6D00, the import thunk of the CRT throw.
+#pragma comment(linker, "/alternatename:?_CxxThrowException@@YGXPAX0@Z=?ji_009f6d00@@YAXXZ")
+extern int g_guardTargetTypeThrowInfo;
 
 // ??0CaveSystem@@QAE@XZ present-unmatched
 CaveSystem::CaveSystem()
@@ -123,7 +163,9 @@ void CaveSystem::reset()
 		TunnelTracker *currentTracker = *iter;
 		if( currentTracker )// could be NULL, since we don't slide back to fill deleted entries so offsets don't shift
 		{
-			currentTracker->deleteInstance();
+			// BFME allocates the trackers with the global operator new (see
+			// registerNewCave, retail 0x00378970), so there is no pool instance.
+			::delete currentTracker;
 		}
 	}
 	m_tunnelTrackerVector.clear();
@@ -219,7 +261,10 @@ void CaveSystem::xfer( Xfer *xfer )
 		// the list must be empty now
 		if( m_tunnelTrackerVector.empty() == FALSE )
 		{
-			throw XferException(5, 0);
+			// The throw info is retail 0x011DFE5C, recorded under this name.
+			struct { char *text; int tag; } error;
+			((XferException *)&error)->XferException::XferException(5, 0);
+			_CxxThrowException(&error, &g_guardTargetTypeThrowInfo);
 
 		}  // end if
 

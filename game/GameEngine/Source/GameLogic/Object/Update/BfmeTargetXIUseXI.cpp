@@ -186,3 +186,8 @@ void BfmeTargetXI::bfmeUseXI( BfmeMsgXI *msg )
 		return;
 	}
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x001C4230
+#pragma comment(linker, "/alternatename:??1Gen_t_00368d50_p16cd@@QAE@XZ=?invoke@Rva001C4230@@QAEXXZ")

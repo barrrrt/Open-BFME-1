@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /MD /EHsc /Igame/Libraries/Source/WWVegas/WWLib /Iinputs/reference/shims/iniexception
+// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB /Igame/Libraries/Source/WWVegas/WWLib /Iinputs/reference/shims/iniexception
 // stlport
 // BannerCarrierUpdateModuleData::parseExpLevelDraw, the "ExpLevelDraw"
 // FieldParse callback (field row VA 0x010BBD88, store offset 0x24, called
@@ -10,7 +10,7 @@
 #include <string.h>
 #include "ascii_string.h"
 // Retail expands set(const char *) here: inline strlen, then set(text, length).
-template<> inline void StringBase<char>::set( const char *s ) { set( s, s ? strlen( s ) : 0 ); }
+static __forceinline void setText( StringBase<char> &out, const char *s ) { out.set( s, s ? strlen( s ) : 0 ); }
 #include "Common/INIException.h"
 #include <vector>
 
@@ -63,7 +63,7 @@ void BannerCarrierUpdateModuleData::parseExpLevelDraw( INI *ini, void *instance,
 		Rva00284E70SubObject *subObject = new Rva00284E70SubObject;
 		const char *visibility = ini->getNextToken( ini->getSepsColon() );
 		subObject->m_show = _strcmpi( visibility, "Show" ) == 0;
-		subObject->m_name.set( ini->getNextToken( ini->getSepsColon() ) );
+		setText( subObject->m_name, ini->getNextToken( ini->getSepsColon() ) );
 		level->m_subObjects.push_back( subObject );
 		token = ini->getNextTokenOrNull( ini->getSepsColon() );
 	}

@@ -26,7 +26,7 @@ template <typename T> class StringBase
 	friend class AsciiString;
 	friend class UnicodeString;
 
-protected:
+private:
 	StringBase() : m_data(0) {}
 	BfmeStringData<T> *m_data;
 	~StringBase() { releaseBuffer(); }
@@ -85,7 +85,8 @@ public:
 
 
 static __forceinline int compareChars(const unsigned short *p,const unsigned short *other,int count) { int result = 0; while (count > 0) { if (*p != *other) { result = (int)*p - (int)*other; break; } ++p; ++other; --count; } return result; }
-    __forceinline int compare(const unsigned short *other) const
+    // Named apart from the out-of-line compare: retail inlines this comparison.
+    __forceinline int compareInline(const unsigned short *other) const
     {
         int otherLen = wcslen(other);
         int myLen = m_data ? m_data->length : 0;
@@ -260,7 +261,7 @@ void GameState::populateSaveGameListbox(GameWindow *normal, GameWindow *autosave
         SaveGameInfo *save=&info->saveGameInfo;
         if (filter==1) { if (save->saveFileType!=0 && save->saveFileType!=1) continue; }
         else if (filter==2) { if (save->saveFileType!=2) continue; }
-        int result=save->description.compare((const unsigned short *)L"__AUTO#SAVE__"); GameWindow *list; if(result==0)list=autosave;else list=normal;
+        int result=save->description.compareInline((const unsigned short *)L"__AUTO#SAVE__"); GameWindow *list; if(result==0)list=autosave;else list=normal;
         if (!list) continue;
         _SYSTEMTIME systemTime;
         systemTime.wYear=save->date.year;

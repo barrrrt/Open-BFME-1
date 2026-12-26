@@ -45,7 +45,7 @@ public:
 	}
 
 	void set( const char *text, Int length );
-	void set( const char *text )
+	void setInline( const char *text )
 	{
 		set( text, static_cast<Int>( strlen( text ) ) );
 	}
@@ -86,7 +86,7 @@ void GameState::iterateSaveFiles( IterateSaveFileCallback callback, void *userDa
 			if( c && !_strcmpi( c, ".sav" ) )
 			{
 				AsciiString filename;
-				filename.set( item.cFileName );
+				filename.setInline( item.cFileName );
 				callback( filename, userData );
 			}
 		}

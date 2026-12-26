@@ -42,12 +42,11 @@ private:
 	bool m_active;
 };
 
+// Retail writes +0x14 inline here. No setActive member in this view: the row for
+// ?setActive@Script@@QAEX_N@Z (0x003A3CB0, Scripts.cpp) writes +0x1C.
 class Script
 {
 public:
-	void setActive(bool value) { m_active = value; }
-
-private:
 	char m_pad[0x14];
 	bool m_active;
 };
@@ -85,7 +84,7 @@ void ScriptEngine::disableScript(ScriptAction *pAction)
 	AsciiString name = pAction->getParameter(0)->getString();
 	Script *pScript = findScript(name, 0);
 	if (pScript)
-		pScript->setActive(false);
+		pScript->m_active = false;
 	ScriptGroup *pGroup = findGroup(name, 0);
 	if (pGroup)
 		pGroup->setActive(false);
@@ -106,7 +105,7 @@ void ScriptEngine::enableScript(ScriptAction *pAction)
 		pGroup->setActive(true);
 	Script *pScript = findScript(name, 0);
 	if (pScript)
-		pScript->setActive(true);
+		pScript->m_active = true;
 	if (m_listener)
 	{
 		AsciiString canonical =

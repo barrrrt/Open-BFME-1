@@ -638,3 +638,10 @@ void Pathfinder::ClassifyObjectFootprint(Object *obj, Bool insert, Bool keepGate
 			ClassifyWall(obj, insert);
 	}
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x004030D0
+#pragma comment(linker, "/alternatename:?markZonesDirty@PathfindZoneManager@@QAEXPBUIRegion2D@@_N@Z=?markZonesDirty@PathfindZoneManager@@QAEX_N0@Z")
+// 0x004141F0
+#pragma comment(linker, "/alternatename:?rva004141F0@Rva004141F0@@QAE_NXZ=?bfmeItemAskAll1158@BfmeOwner1158@@QAEDXZ")

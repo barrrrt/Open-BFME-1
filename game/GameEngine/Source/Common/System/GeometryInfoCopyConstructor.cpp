@@ -77,6 +77,8 @@ public:
 class GeometryInfo : public Snapshot
 {
 public:
+	// ??1GeometryInfo@@UAE@XZ (0x000FFCA0) is emitted by the TUs that inline-destroy one.
+	virtual ~GeometryInfo();
 private:
 	Bool m_isSmall;
 	int m_scalar08;

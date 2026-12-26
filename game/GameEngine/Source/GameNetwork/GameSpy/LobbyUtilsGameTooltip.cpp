@@ -81,10 +81,12 @@ int getWins()const{return m_wins;} int getLosses()const{return m_losses;}
 class GameInfo {public: AsciiString getMap()const;};
 class GameSpyStagingRoom : public GameInfo {public:
 char field_000[0x428];bool m_requiresPassword;char field_429[7];
-unsigned m_exeCRC,m_iniCRC,m_bfme438;char field_43c[0x14];unsigned short m_ladderPort;
+unsigned m_exeCRC,m_iniCRC,m_bfme438;char field_43c[8];AsciiString m_ladderIP;char field_448[8];unsigned short m_ladderPort;
 unsigned short getLadderPort() const { return m_ladderPort; }
-unsigned getExeCRC()const{return m_exeCRC;} unsigned getIniCRC()const{return m_iniCRC;} unsigned getBfme438()const{return m_bfme438;}
-UnicodeString getGameName() const;AsciiString getLadderIP()const;
+// Local names: these fields sit at 0x430 and 0x434 in this view.
+unsigned exeCRC()const{return m_exeCRC;} unsigned iniCRC()const{return m_iniCRC;} unsigned getBfme438()const{return m_bfme438;}
+UnicodeString getGameName() const;
+__declspec(noinline) AsciiString getLadderIP()const{return m_ladderIP;}// 0x004D7AC0 returns the string at +0x444; retail calls it through 0x00024D43.
 GameSpyGameSlot *getGameSpySlot(int);
 };
 class GameSpyInfoInterface {public:
@@ -250,8 +252,8 @@ void gameTooltip(GameWindow *window,
 	// load-bearing: direct member reads or a hoisted exeCRC local shift the
 	// scratch-register rotation (TheGlobalData reload in EAX instead of ECX,
 	// and swapped vtable/sret registers in the three fetch blocks below).
-	if (bfmeRoom->getExeCRC() != (UnsignedInt)Rva0009B4B0(TheGlobalData->m_bfmeExeCRCSeed, TheGlobalData->m_bfmeExeCRCSeed) ||
-			bfmeRoom->getIniCRC() != TheGlobalData->m_iniCRC ||
+	if (bfmeRoom->exeCRC() != (UnsignedInt)Rva0009B4B0(TheGlobalData->m_bfmeExeCRCSeed, TheGlobalData->m_bfmeExeCRCSeed) ||
+			bfmeRoom->iniCRC() != TheGlobalData->m_iniCRC ||
 			bfmeRoom->getBfme438() != TheGlobalData->m_bfmeBD4)
 	{
 		tmp.format(TheGameText->fetch("TOOLTIP:InvalidGameVersion"), mapName.str());

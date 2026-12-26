@@ -53,8 +53,27 @@ class BfmeGameCW;
 class LivingWorldManager;
 extern LivingWorldManager *TheLivingWorldManager;
 #define g_bfmeGameCW ( *(BfmeGameCW **)&TheLivingWorldManager )
+// Retail VA 0x012F7078 is defined by BfmeBoxInitYP.cpp.
+#pragma comment(linker, "/alternatename:?Rva012F7078Region@@3URegion2D@@A=?g_bfmeBoxYP@@3URegion2D@@A")
 extern Region2D Rva012F7078Region;
-extern FieldParse Rva011172B0SoundFields[];
+
+extern "C" void __identifier("?parseCoord3D@INI@@SAXPAV1@PAX1PBX@Z")(INI *, void *, void *, const void *);
+extern "C" void __identifier("?parseCoord2D@INI@@SAXPAV1@PAX1PBX@Z")(INI *, void *, void *, const void *);
+extern "C" void __identifier("?j_00018e7b@@YAXXZ")(INI *, void *, void *, const void *);
+extern "C" void __identifier("?j_0004080e@@YAXXZ")(INI *, void *, void *, const void *);
+
+// LivingWorldSound field table, retail VA 0x011172B0. The Sound and Flags
+// parsers are the ILT entries that the retail table holds.
+#pragma section(".rdata", read)
+__declspec(allocate(".rdata")) extern FieldParse Rva011172B0SoundFields[] =
+{
+	{ "Position", __identifier("?parseCoord3D@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x08 },
+	{ "Sound", __identifier("?j_00018e7b@@YAXXZ"), 0, 0x14 },
+	{ "Flags", __identifier("?j_0004080e@@YAXXZ"), 0, 0x18 },
+	{ "ZoomRegionLow", __identifier("?parseCoord2D@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x1c },
+	{ "ZoomRegionHigh", __identifier("?parseCoord2D@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x24 },
+	{ 0, 0, 0, 0 }
+};
 
 struct Rva0061C410Sound
 {

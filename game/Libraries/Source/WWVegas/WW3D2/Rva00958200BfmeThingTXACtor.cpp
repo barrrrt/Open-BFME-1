@@ -92,18 +92,37 @@ extern "C" int __stdcall AVIFileReadData(PAVISTREAM stream, unsigned long positi
 void __stdcall bfmeReleaseATXA(void *stream);
 void __stdcall bfmeReleaseBTXA(void *file);
 void *operator new[](unsigned int size);
+void operator delete[](void *block);
+
+// The buffered-frame flush 0x00958570 is matched under this class name.
+class FrameGrabClass
+{
+	friend class BfmeThingTXA;
+protected:
+	void Rva00958570_Flush_Buffered_Frames();
+};
 
 
 class BfmeThingTXA
 {
 public:
-	virtual ~BfmeThingTXA();
+	// Retail 0x00958640; the deleting destructor in vtable slot 0 is 0x00958680.
+	virtual ~BfmeThingTXA()
+	{
+		((FrameGrabClass *)this)->Rva00958570_Flush_Buffered_Frames();
+		if (m_bfmeA)
+			bfmeReleaseATXA(m_bfmeA);
+		if (m_bfmeB)
+			bfmeReleaseBTXA(m_bfmeB);
+		if (m_bfmeBuf)
+			delete[] m_bfmeBuf;
+	}
 	BfmeThingTXA(const char *filename, int width, int height, int bitcount,
 		float framerate, int count, bool compressed);
 
 	int m_bfmeImageSize;
 	int m_bfmeCount;
-	void *m_bfmeBuf;
+	unsigned char *m_bfmeBuf;
 	int m_bfmeReserved0;
 	int m_bfmeReserved1;
 	PAVIFILE m_bfmeB;
@@ -246,3 +265,10 @@ BfmeThingTXA::BfmeThingTXA(const char *filename, int width, int height, int bitc
 		OutputDebugStringA(error);
 	}
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x00AFD504
+#pragma comment(linker, "/alternatename:?bfmeReleaseATXA@@YGXPAX@Z=?ji_00afd504@@YAXXZ")
+// 0x00AFD510
+#pragma comment(linker, "/alternatename:?bfmeReleaseBTXA@@YGXPAX@Z=?ji_00afd510@@YAXXZ")

@@ -17,7 +17,8 @@
 #include <list>
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTempPathA(unsigned long,char*);
 AsciiString GetRegistryLanguage();
-extern const char *g_Va012B53A8;
+// 0x012B53A8: the folder below the temp path that holds the extracted fonts.
+const char *g_Va012B53A8 = "{70FF7DF1-E69E-47df-9AA6-F062FADD6146}";
 // BFME File omits the reference MemoryPoolObject pool-query virtual slot.
 // Native File still supplies the independently valid deleteOnClose inline.
 class Rva00439560FileView {public:
@@ -112,3 +113,6 @@ void Rva00439560GlobalLanguage::init()
 		}
 	}
 }
+
+// 0x00853A20: INI::load.
+#pragma comment(linker, "/alternatename:?loadFile@INI@@QAEXVAsciiString@@W4INILoadType@@PAVXfer@@@Z=?load@INI@@QAEXVAsciiString@@W4INILoadType@@PAVXfer@@@Z")

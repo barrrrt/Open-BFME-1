@@ -247,8 +247,8 @@ extern GlobalLanguage *TheGlobalLanguageData;
 class LivingWorldLogic;
 extern LivingWorldLogic *TheLivingWorldLogic;
 #define Glo012F1028 ( reinterpret_cast<Glo012F1028Type *>( TheLivingWorldLogic ) )
-extern float g_010FA1F8;
-extern float g_010FA1FC;
+// Literals retail keeps at VA 0x010FA1F8 (0x3F19C000) and 0x010FA1FC (0x3EC48000).
+
 
 class MilesAudioScopedMutex
 {
@@ -410,9 +410,9 @@ void MilesAudioManager::rva00695B80(const UnicodeString &text)
 			else
 				scale = 0.88932294f;
 
-			Int width = (Int)((float)((Rva00695B80DisplayView *)TheDisplay)->getWidth() * g_010FA1FC);
+			Int width = (Int)((float)((Rva00695B80DisplayView *)TheDisplay)->getWidth() * 0.3837890625f);
 			Int height = (Int)((float)((Rva00695B80DisplayView *)TheDisplay)->getHeight() * scale);
-			Int scaledWidth = (Int)((float)((Rva00695B80DisplayView *)TheDisplay)->getWidth() * g_010FA1F8);
+			Int scaledWidth = (Int)((float)((Rva00695B80DisplayView *)TheDisplay)->getWidth() * 0.6005859375f);
 			m_b58 = new Rva00435A40Sink(font, (float)width, (float)height,
 				scaledWidth, m_audioSettings->m_60, m_audioSettings->m_58,
 				m_audioSettings->m_64);

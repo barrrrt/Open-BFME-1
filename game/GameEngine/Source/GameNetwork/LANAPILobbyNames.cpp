@@ -80,10 +80,12 @@ struct BfmeNetAddress
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameNetwork/LANPlayer.h
-class LANPlayer
+// The constructor carries the base's own name: retail inlines it here, and other
+// views of LANPlayer spell its body differently.
+class LANPlayerFields
 {
 public:
-	LANPlayer()
+	LANPlayerFields()
 	{
 		m_lastHeard = 0;
 		m_next = 0;
@@ -95,8 +97,12 @@ public:
 	UnicodeString m_login;				// +0x04
 	UnicodeString m_host;				// +0x08
 	UnsignedInt m_lastHeard;			// +0x0C
-	LANPlayer *m_next;				// +0x10
+	class LANPlayer *m_next;			// +0x10
 	BfmeNetAddress m_address;			// +0x14
+};
+
+class LANPlayer : public LANPlayerFields
+{
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameNetwork/LANAPI.h
@@ -185,7 +191,7 @@ typedef char BfmeMessageSizeCheck[sizeof(LANMessage) == 0x1DC ? 1 : -1];
 // ?RequestSetName@LANAPI@@UAEXVUnicodeString@@@Z
 void LANAPI::RequestSetName(UnicodeString newName)
 {
-	newName.trim();
+	((StringBase<unsigned short> *)&newName)->trim();	// 0x00888ED0
 	if (m_pendingAction != ACT_NONE)
 	{
 		// Can't change name while joining games
@@ -209,7 +215,7 @@ void LANAPI::RequestSetName(UnicodeString newName)
 		LANPlayer *player = LookupPlayer(_bfme_localAddress());
 		if (!player)
 		{
-			player = new LANPlayer;
+			player = (LANPlayer *)new LANPlayerFields;
 			player->m_address = *_bfme_localAddress();
 		}
 		else
@@ -233,7 +239,7 @@ void LANAPI::handleLobbyAnnounce(LANMessage *msg, BfmeNetAddress *sender)
 {
     LANPlayer *player = LookupPlayer(sender);
     if (!player) {
-        player = new LANPlayer;
+        player = (LANPlayer *)new LANPlayerFields;
         player->m_address = *sender;
     } else {
         removePlayer(player);

@@ -41,13 +41,6 @@ template <> inline bool StringBase<char>::isEmpty() const
 	return m_data == 0 || m_data->length == 0;
 }
 
-// ??4AsciiString@@QAEAAV0@PBD@Z
-inline AsciiString &AsciiString::operator=(const char *text)
-{
-	StringBase<char>::set(text, strlen(text));
-	return *this;
-}
-
 inline UnicodeString::UnicodeString()
 {
 	*(void **)this = 0;
@@ -354,7 +347,18 @@ public:
 class AudioManager;
 extern AudioManager *TheAudio;
 #define TheAudioClientUpdate ( *(AudioClient **)&TheAudio )
-extern UnicodeString Rva0051BA90RankOrUnavailableText(int rank);
+
+// Retail 0x0051BA90 uses the internal-linkage frame layout and is called from here, so
+// the static formatter belongs in this source.
+static UnicodeString Rva0051BA90RankOrUnavailableText(int rank)
+{
+	UnicodeString text;
+	if (rank <= 0)
+		text = TheGameText->fetch("TOOLTIP:LadderRankUnavailable");
+	else
+		text.format((UnicodeString)L"%d", rank);
+	return text;
+}
 
 class AptLoadScreen
 {
@@ -408,7 +412,7 @@ void AptLoadScreen::init(GameInfo *game)
 		g_theWindowManager->bfme_setAptText(playerNameKey, slot->getName());
 		playerNameKey.format("LoadingScreen::TeamNumber%d", netSlot);
 		if (slot->isAI() && slot->getTeamNumber() == -1)
-			teamName = "Team:0";
+			((StringBase<char> *)&teamName)->set("Team:0", 6);
 		else
 			teamName.format("Team:%d", slot->getTeamNumber() + 1);
 		g_theWindowManager->bfme_setAptText(playerNameKey, TheGameText->fetch(teamName));

@@ -61,12 +61,7 @@ typedef BitFlags<DISABLED_COUNT> DisabledMaskType;
 
 #include "../../../../Libraries/Source/WWVegas/WWLib/ascii_string.h"
 
-struct Rva002E5FF0Str
-{
-	void *m_data;
-};
-
-extern Rva002E5FF0Str Rva01336E50Str;
+// The default name argument is AsciiString::TheEmptyString, VA 0x01336E50.
 
 #include "../../../../Libraries/Include/Lib/Coord3D.h"
 
@@ -80,10 +75,15 @@ struct BfmeAudioCtorCall
 	void call(const AsciiString &eventName, int ownerID);
 };
 
+// Keeps the call form below from emitting a second
+// ??0AudioEventRTS@@QAE@ABVAsciiString@@H@Z, which AudioEventRTSCopyAndLifetime.cpp
+// owns at 0x000B2CC0.
+enum AudioEventRTSViaThunk { VIA_THUNK };
+
 class AudioEventRTS
 {
 public:
-	__forceinline AudioEventRTS(const AsciiString &eventName, int ownerID)
+	__forceinline AudioEventRTS(const AsciiString &eventName, int ownerID, AudioEventRTSViaThunk)
 	{
 		typedef void (BfmeAudioCtorCall::*Function)(const AsciiString &, int);
 		union { void (*fn)(); Function member; } u = { j_00025306 };
@@ -414,7 +414,7 @@ Bool Object::clearDisabled(DisabledType type)
 
 	if (type == DISABLED_UNDERPOWERED || type == DISABLED_EMP)
 	{
-		AudioEventRTS sound(reinterpret_cast<const AsciiString &>(Rva01336E50Str), 0);
+		AudioEventRTS sound(AsciiString::TheEmptyString, 0, VIA_THUNK);
 		if (m_disabledMask.m_bits & 0x40)
 		{
 			if (type != DISABLED_UNDERPOWERED)

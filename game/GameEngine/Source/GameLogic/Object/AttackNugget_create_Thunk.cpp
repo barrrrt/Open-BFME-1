@@ -1,4 +1,5 @@
-// cl: /DNDEBUG /MD /EHsc
+// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB /D_STLP_NO_EXCEPTIONS
+// stlport
 //
 // Open-BFME: clean reconstruction of the BFME AttackNugget::create body.
 //
@@ -14,6 +15,7 @@
 // uses the actual BFME four-argument override ABI; functions.csv records its
 // object-symbol explicitly when it verifies this canonical retail row.
 
+#include <vector>
 #include "../../../Include/Common/ScalarTypes.h"
 
 
@@ -46,13 +48,9 @@ enum AICommandType
 
 #include "../command_source_type.h"
 
-class PathVector
-{
-public:
-	~PathVector();
-
-	unsigned char m_data[12];
-};
+// The vector destructor is retail 0x000D6230; inside ~AICommandParms (retail
+// 0x000D7330) it is expanded.
+typedef _STL::vector<Coord3D> PathVector;
 
 struct AICommandParms
 {
@@ -78,15 +76,22 @@ class AICommandInterface
 public:
 	virtual void aiDoCommand(const AICommandParms *parms);
 
-	__forceinline void aiAttackPositionLocal(const Coord3D *pos, Int maxShotsToFire,
-		CommandSourceType cmdSource)
-	{
-		AICommandParms parms(AICMD_ATTACK_POSITION, cmdSource);
-		parms.m_pos = *pos;
-		parms.m_intValue = maxShotsToFire;
-		aiDoCommand(&parms);
-	}
+	void aiAttackPositionLocal(const Coord3D *pos, Int maxShotsToFire,
+		CommandSourceType cmdSource);
 };
+
+// Retail expands ~AICommandParms here but calls ~vector (0x000D6230).
+#pragma inline_depth(2)
+// ?aiAttackPositionLocal@AICommandInterface@@QAEXPBUCoord3D@@HW4CommandSourceType@@@Z absent-from-retail
+__forceinline void AICommandInterface::aiAttackPositionLocal(const Coord3D *pos,
+	Int maxShotsToFire, CommandSourceType cmdSource)
+{
+	AICommandParms parms(AICMD_ATTACK_POSITION, cmdSource);
+	parms.m_pos = *pos;
+	parms.m_intValue = maxShotsToFire;
+	aiDoCommand(&parms);
+}
+#pragma inline_depth()
 
 // The BFME AI command vtable is the secondary object at AI +0x20.
 class AIUpdateInterface

@@ -54,13 +54,9 @@ public:
     AsciiString(const AsciiString &other)
         : StringBase<char>(other) {}
     ~AsciiString();
-    void set(const AsciiString &other)
-    {
-        StringBase<char>::set(other);
-    }
     AsciiString &operator=(const AsciiString &other)
     {
-        set(other);
+        StringBase<char>::set(other);
         return *this;
     }
     int compare(const AsciiString &other) const
@@ -90,6 +86,8 @@ struct S4SortElem20
 	AsciiString m_bfmeName;
 	char m_bfmeFlag;
 	BfmeSortElem20Tail m_bfmeTail;
+
+	~S4SortElem20();	// 0x002E9E10, called by the partition step only
 };
 
 struct S4Cmp002EB8E0
@@ -112,6 +110,11 @@ template <>
 void __partial_sort<S4SortElem20 *, S4SortElem20, S4Cmp002EB8E0>(
 	S4SortElem20 *, S4SortElem20 *, S4SortElem20 *,
 	S4SortElem20 *, S4Cmp002EB8E0);
+
+// The partition step is likewise the matched 0x002EAA30 body.
+template <>
+S4SortElem20 *__unguarded_partition<S4SortElem20 *, S4SortElem20, S4Cmp002EB8E0>(
+	S4SortElem20 *, S4SortElem20 *, S4SortElem20, S4Cmp002EB8E0);
 
 template void __introsort_loop<S4SortElem20 *, S4SortElem20, int,
 	S4Cmp002EB8E0>(S4SortElem20 *, S4SortElem20 *, S4SortElem20 *, int,

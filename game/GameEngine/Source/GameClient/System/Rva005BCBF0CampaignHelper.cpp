@@ -61,16 +61,18 @@ template <class T> class StringBase
 	friend class UnicodeString;
 public:
 	void set(const StringBase<T> &other);
+	void toLower();
 private:
 	void releaseBuffer();
 };
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define compare compare_LocalView
 class AsciiString
 {
 public:
 	AsciiString(const AsciiString &that);
 	~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
-	void toLower();
-	void set(const AsciiString &that);
 
 	int compare(const AsciiString &that) const
 	{
@@ -123,7 +125,7 @@ Campaign *Rva005BCBF0CampaignHelper::rva005BCBF0(AsciiString name)
 	Rva005BCBF0CampaignHelper *self = this;
 	std::list<Campaign *>::iterator it;
 	it = self->m_campaignList.begin();
-	name.toLower();
+	((StringBase<char> *)&name)->toLower();	// 0x00887DA0
 	while (it != self->m_campaignList.end())
 	{
 		Campaign *campaign = *it;
@@ -137,7 +139,7 @@ Campaign *Rva005BCBF0CampaignHelper::rva005BCBF0(AsciiString name)
 			++it;
 	}
 	Campaign *newCampaign = new Campaign();
-	newCampaign->m_name.set(name);
+	((StringBase<char> *)&newCampaign->m_name)->set(*(const StringBase<char> *)&name);	// 0x00887C90
 	self->m_campaignList.push_back(newCampaign);
 	return newCampaign;
 }

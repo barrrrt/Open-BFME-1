@@ -32,12 +32,15 @@
 class TerrainRoadType
 {
 public:
-	AsciiString getName(void);			// ILT 0x000215E9
+	// ILT 0x000215E9 -> 0x000C2D40. Out of line in retail, so this copy is too.
+	__declspec(noinline) AsciiString getName(void) { return m_name; }
 
 	TerrainRoadType *friend_getNext(void) { return m_next; }
 
 private:
-	char m_slice_pad[0x10];					// retail this+0x00 .. +0x0F, untouched
+	char m_slice_pad00[4];					// retail this+0x00 .. +0x03, untouched
+	AsciiString m_name;						// this+0x04
+	char m_slice_pad08[8];					// retail this+0x08 .. +0x0F, untouched
 	TerrainRoadType *m_next;				// this+0x10
 };
 

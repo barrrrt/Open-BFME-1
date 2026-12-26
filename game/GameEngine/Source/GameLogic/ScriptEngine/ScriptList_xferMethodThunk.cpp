@@ -21,13 +21,19 @@ public:
 	virtual void xferUnsignedShort(unsigned short *);
 };
 
-extern void *RetailScriptVTable[];
+// Script's vtable, retail VA 0x010E858C.
+extern "C" void *__identifier("??_7Script@@6B@")[];
+#define RetailScriptVTable __identifier("??_7Script@@6B@")
+
+class Script;
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/Scripts.h
-class Script
+// Script as this file expands it; the name is its own, because the out-of-line
+// constructor 0x00352BA0 belongs to ScriptCtor.cpp.
+class ScriptListEmptyScript
 {
 public:
-	__forceinline Script()
+	__forceinline ScriptListEmptyScript()
 	{
 		VTable = RetailScriptVTable;
 		for (int i = 0; i < 4; ++i) Words[i] = 0;
@@ -104,7 +110,7 @@ void ScriptList::xfer(Xfer *transfer)
 		node = ScriptNodes[node].Next;
 	}
 	if (scriptCount > 0) {
-		if (EmptyScript == 0) EmptyScript = new Script;
+		if (EmptyScript == 0) EmptyScript = (Script *)new ScriptListEmptyScript;
 		while (scriptCount != 0) {
 			transfer->xferSnapshot(EmptyScript);
 			--scriptCount;

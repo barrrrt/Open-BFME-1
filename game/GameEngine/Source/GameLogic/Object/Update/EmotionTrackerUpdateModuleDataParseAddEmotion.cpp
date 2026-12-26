@@ -43,8 +43,6 @@ public:
 // is built and released exactly like an AsciiString.
 class BfmeEmotionName : public AsciiString
 {
-public:
-	BfmeEmotionName(const char *text) : AsciiString(text) {}
 };
 
 class EmotionNugget
@@ -89,7 +87,8 @@ public:
 	EmotionNugget *findNugget(const BfmeEmotionName &name);
 };
 
-extern EmotionSystem *TheEmotionSystem;
+// Retail VA 0x012F0878, zero-initialized; this file is its only definer.
+EmotionSystem *TheEmotionSystem;
 
 class BfmeThingVKC
 {
@@ -131,13 +130,13 @@ void Rva00290520(INI *ini, void *, void *store, const void *)
 	if (emotionToken == 0)
 		throw INIException(3, "Emotion name or 'OVERRIDE <Emotion name>' expected.");
 
-	EmotionNugget *sourceNugget = TheEmotionSystem->findNugget(BfmeEmotionName(emotionToken));
+	EmotionNugget *sourceNugget = TheEmotionSystem->findNugget(static_cast<const BfmeEmotionName &>(AsciiString(emotionToken)));
 	if (sourceNugget == 0)
 		throw INIException(3, "Emotion not found");
 
 	EmotionNugget *copiedNugget = new EmotionNugget;
 	((BfmeThingVKC *)copiedNugget)->bfmeCopyVKC(*(const BfmeThingVKC *)sourceNugget);
-	copiedNugget->m_name.set(AsciiString(emotionToken));
+	copiedNugget->m_name.StringBase<char>::set(AsciiString(emotionToken));
 
 	if (hasOverrideBlock)
 		((BfmeThingDCE *)copiedNugget)->bfmeGoDCE((BfmeOtherDCE *)ini);

@@ -86,6 +86,8 @@ public:
 	ParticleSystemHandle findParticleSystemByID( ParticleSystemID id );
 };
 extern ParticleSystemManager *TheParticleSystemManager;
+// Retail 0x005C3B30, reached through the ILT entry 0x0002A216.
+#pragma comment(linker, "/alternatename:?findParticleSystemByID@ParticleSystemManager@@QAE?AVParticleSystemHandle@@W4ParticleSystemID@@@Z=?j_0002a216@@YAXXZ")
 
 struct FxNugget007764E0
 {
@@ -96,10 +98,32 @@ struct FxNugget007764E0
 };
 void __cdecl extractNugget007656B0( const FxNugget007764E0 *nugget, Rva0076CEE0Element *out );
 
-// The nugget list of an FXList. Only the copy constructor is a call.
-struct Rva0042D170Member04 : public _STL::list<FxNugget007764E0 *>
+// The nugget list of an FXList. The copy constructor and the destructor
+// (0x004282D0) are calls.
+struct FxNode007764E0
 {
+	FxNode007764E0 *next;
+	FxNode007764E0 *prev;
+	FxNugget007764E0 *value;
+};
+struct Rva0042D170Member04
+{
+	FxNode007764E0 *head;
 	Rva0042D170Member04( const Rva0042D170Member04 & );
+	// Same body as retail 0x004282D0.
+	~Rva0042D170Member04()
+	{
+		FxNode007764E0 *node = head->next;
+		while( node != head )
+		{
+			FxNode007764E0 *old = node;
+			node = node->next;
+			_STL::allocator<FxNode007764E0>().deallocate( old, 1 );
+		}
+		head->next = head;
+		head->prev = head;
+		_STL::allocator<FxNode007764E0>().deallocate( head, 1 );
+	}
 };
 
 class FXList;
@@ -232,12 +256,12 @@ void Rva0077B3F0::rva0076EFF0()
 				if( frame == event.m_firstFrame || ( event.m_firstFrame < 0 && ( event.m_period == 0 || frame % event.m_period == 0 ) ) )
 				{
 					Rva0042D170Member04 nuggets = event.m_effects->m_nuggets;
-					for( _STL::list<FxNugget007764E0 *>::iterator nugget = nuggets.begin(); nugget != nuggets.end(); ++nugget )
+					for( FxNode007764E0 *nugget = nuggets.head->next; nugget != nuggets.head; nugget = nugget->next )
 					{
-						if( ( *nugget )->m_type == 9 )
+						if( nugget->value->m_type == 9 )
 						{
 							Rva0076CEE0Element element;
-							extractNugget007656B0( *nugget, &element );
+							extractNugget007656B0( nugget->value, &element );
 							m_state->m_particleSystems.push_back( element );
 							const Rva0076EFF0Drawable *drawable = m_drawable;
 							if( !( drawable->m_flags110 & 8 ) )
@@ -248,9 +272,9 @@ void Rva0077B3F0::rva0076EFF0()
 				else if( frame >= event.m_lastFrame )
 				{
 					Rva0042D170Member04 nuggets = event.m_effects->m_nuggets;
-					for( _STL::list<FxNugget007764E0 *>::iterator nugget = nuggets.begin(); nugget != nuggets.end(); ++nugget )
+					for( FxNode007764E0 *nugget = nuggets.head->next; nugget != nuggets.head; nugget = nugget->next )
 					{
-						FxNugget007764E0 *particles = *nugget;
+						FxNugget007764E0 *particles = nugget->value;
 						if( particles->m_type == 9 )
 						{
 							ParticleSystemHandle system = TheParticleSystemManager->findParticleSystemByID( particles->m_systemID );

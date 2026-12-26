@@ -27,7 +27,6 @@
 // /G4/G5/G6 /GX/EHsc/Ob1/Oa/Z7/GA and static function emission leave
 // the8 differing prologue bytes unchanged; /G7/EHa/Op change the body.
 // No asm or instruction masking has been added to hide the difference.
-#include <map>
 #include <math.h>
 // class-gate: allow AsciiString this unit is a byte-proved reconstruction of 0x00390F90: the private StringBase<char> facade is the recovered codegen view for the by-value getMap()/findMap() temporaries (build 1510/1510, 0 non-reloc diffs); the canonical headers are a separate reconciliation.
 template<class T> class StringBase {
@@ -50,7 +49,37 @@ public:
 bool operator<(const AsciiString&,const AsciiString&);
 // class-gate: allow Coord3D the canonical bare-layout header omits the memberwise copy constructor that this body's proven x87 sequence needs (1510/1510, 0 non-reloc diffs).
 struct Coord3D {float x,y,z; Coord3D(){} Coord3D(const Coord3D& p):x(p.x),y(p.y),z(p.z){} };
-typedef _STL::map<AsciiString,Coord3D> WaypointMap;
+// The waypoint map's tree, under the value names RvaTreeFindAsciiString.cpp owns
+// retail's _M_find (0x0038BFE0) by. _M_find is declared only: a copy emitted with
+// this file's string view differs from retail.
+struct Rva0038BFE0Value { AsciiString m_key; Coord3D second; };
+struct Rva0038BFE0KeyOfValue {};
+namespace _STL {
+template<class T> class allocator {};
+template<class T> struct less {};
+struct _Rb_tree_node_base {
+    bool _M_color; _Rb_tree_node_base *_M_parent,*_M_left,*_M_right;
+};
+template<class V> struct _Rb_tree_node:public _Rb_tree_node_base { V _M_value_field; };
+template<class K,class V,class KeyOfValue,class Compare,class Alloc> class _Rb_tree {
+public:
+    struct const_iterator {
+        const_iterator(_Rb_tree_node_base *n):_M_node(n) {}
+        const V *operator->()const {return &((_Rb_tree_node<V> *)_M_node)->_M_value_field;}
+        bool operator==(const const_iterator &o)const {return _M_node==o._M_node;}
+        _Rb_tree_node_base *_M_node;
+    };
+    const_iterator find(const K &k)const {return const_iterator(_M_find(k));}
+    const_iterator end()const {return const_iterator(_M_header);}
+private:
+    template<class KT> _Rb_tree_node<V> *_M_find(const KT &)const;
+    _Rb_tree_node<V> *_M_header;
+    unsigned int _M_node_count;
+    Compare _M_key_compare;
+};
+}
+typedef _STL::_Rb_tree<AsciiString,Rva0038BFE0Value,Rva0038BFE0KeyOfValue,
+    _STL::less<AsciiString>,_STL::allocator<Rva0038BFE0Value> > WaypointMap;
 class MapMetaData { public: char pad0[0x20]; int m_numPlayers; char pad24[0x14]; WaypointMap m_waypoints; };
 class GameSlot { public:
  bool isOccupied()const;
@@ -171,3 +200,6 @@ void Rva00390F90PopulateCaller( GameInfo *game )
 {
 	populateRandomStartPosition( game );
 }
+
+// Retail 0x00001BAE jumps to the matched GetGameLogicRandomValue at 0x00096CF0.
+#pragma comment(linker, "/alternatename:?GetGameLogicRandomValue@@YAHHHPBDH@Z=?j_00001bae@@YAXXZ")

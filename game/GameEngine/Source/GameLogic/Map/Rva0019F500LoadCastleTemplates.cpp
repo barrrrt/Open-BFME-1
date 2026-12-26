@@ -120,10 +120,14 @@ typedef bool (*CallbackBase0019F500)(DataChunkInput&,DataChunkInfo*,void*);
 
 // Retail vtables: base 0x0107C7D0 and binding 0x0109BFD4, as in
 // CachedSidesLoader0019EC80.cpp.
-extern "C" int _bfmeVftVE[];
+// 0x0107C7D0, under the name of the class that emits the vtable.
+extern "C" int __identifier("??_7BfmeParserBindingBaseVE@@6B@")[];
 extern "C" int __identifier("??_7BfmeParserBindingVE@@6B@")[];
 #define g_0109BFD4 __identifier("??_7BfmeParserBindingVE@@6B@")
+// The parser callback is the ILT entry 0x0001579E (target 0x001028D0), which
+// has its body under its thunk name.
 void bfmeChunkParserVE();
+#pragma comment(linker, "/alternatename:?bfmeChunkParserVE@@YAXXZ=?j_0001579e@@YAXXZ")
 void j_0001f384();
 
 class ParserBase0019F500
@@ -131,13 +135,13 @@ class ParserBase0019F500
 public:
 	ParserBase0019F500(DataChunkInput *file, const AsciiString &label, const AsciiString &parent)
 	{
-		vtable_ = _bfmeVftVE;
+		vtable_ = __identifier("??_7BfmeParserBindingBaseVE@@6B@");
 		file_ = file;
 		token_ = file->registerParser(label, parent, (CallbackBase0019F500)bfmeChunkParserVE, this);
 	}
 	~ParserBase0019F500()
 	{
-		vtable_ = _bfmeVftVE;
+		vtable_ = __identifier("??_7BfmeParserBindingBaseVE@@6B@");
 		((Q1Forwardee0000871A *)file_)->handle((int)token_);
 	}
 
@@ -205,9 +209,9 @@ void BfmeTableERJ::rva0019F500()
 			return;
 
 		AsciiString path("Bases\\");
-		path.concat(name);
+		((StringBase<char> &)path).concat((const StringBase<char> &)name);
 		((StringBase<char> &)path).concat("\\", 1);
-		path.concat(name);
+		((StringBase<char> &)path).concat((const StringBase<char> &)name);
 		((StringBase<char> &)path).concat(".bse", 4);
 		AsciiString fileName(path);
 

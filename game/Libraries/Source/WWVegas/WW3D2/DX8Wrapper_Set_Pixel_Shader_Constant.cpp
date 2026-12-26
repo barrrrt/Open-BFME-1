@@ -140,13 +140,14 @@ public:
 	static void Set_Pixel_Shader_Constant(int reg, const void *data, int count);
 	static IDirect3DDevice8 *_Get_D3D_Device8() { return D3DDevice; }
 
-private:
+protected:
 	static IDirect3DDevice8 *D3DDevice;
 	static Vector4 Pixel_Shader_Constants[8];
 };
 
 // ?Set_Pixel_Shader_Constant@DX8Wrapper@@SAXHPBXH@Z
-void DX8Wrapper::Set_Pixel_Shader_Constant(int reg, const void *data, int count)
+// Select-any: two screen filters inline this method and keep an equal copy.
+inline __declspec(noinline) void DX8Wrapper::Set_Pixel_Shader_Constant(int reg, const void *data, int count)
 {
 	int memsize = sizeof(Vector4) * count;
 
@@ -158,3 +159,7 @@ void DX8Wrapper::Set_Pixel_Shader_Constant(int reg, const void *data, int count)
 	DX8Wrapper::_Get_D3D_Device8()->SetPixelShaderConstant(reg, data, count);
 	number_of_DX8_calls++;
 }
+
+// ?forceSetPixelShaderConstant@@YAPAXXZ absent-from-retail
+// Emits the select-any body above.
+void *forceSetPixelShaderConstant() { return (void *)&DX8Wrapper::Set_Pixel_Shader_Constant; }

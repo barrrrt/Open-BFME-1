@@ -46,6 +46,9 @@ typedef _STL::set<Rva001408C0Target *> Rva001408C0Set;
 // and the matched 0x009F0E50 member already use for it, with their member
 // spelling). Retail builds the local one here as header node, 0 at +0xC and
 // 1 at +0x10.
+// Only the inlined destructor differs from those views, and it has no retail body, so
+// this view has its own name.
+#define Q1ReceiverLocalSet Q1ReceiverLocalSet_HandleView
 struct Q1ReceiverLocalSet
 {
 	Rva001408C0Set m_set;

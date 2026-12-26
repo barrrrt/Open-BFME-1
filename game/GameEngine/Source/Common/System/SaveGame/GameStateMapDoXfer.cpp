@@ -434,3 +434,8 @@ void GameStateMap::DoXfer(Xfer &xfer)
 		TheGameLogic->m_loadingSave = false;
 	}
 }
+
+// Both names are the body at 0x0010C3C0.
+#pragma comment(linker, "/alternatename:??8@YAAAVXfer@@AAV0@AAW4ObjectID@@@Z=?Rva0010C3C0@@YAAAVXfer@@PAVMidVirtualSlot90Receiver@@PAX@Z")
+// Both names are the body at 0x0010C3E0.
+#pragma comment(linker, "/alternatename:??8@YAAAVXfer@@AAV0@AAW4DrawableID@@@Z=?Rva0010C3E0@@YAXPAVMidVirtualSlot90Receiver@@PAX@Z")

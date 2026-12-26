@@ -37,9 +37,9 @@ struct Rva00743F80MouseFields {
     int y;
 };
 struct Rva012F9E28Fields { char padding0000[0xb0]; float valueB0; };
-extern Rva012F9E28Fields *g_Va012F9E28;
+Rva012F9E28Fields *g_Va012F9E28;	// 0x012F9E28, zero in the image
 bool g_Va012BB218 = 1;
-extern bool g_bfmeFlagEC;
+bool g_bfmeFlagEC;			// 0x012F9DB8, zero in the image
 extern float BfmeCameraGlobal12F9DBC;
 float g_Va012BB1D8 = 0.1f;		// retail 0x012BB1D8
 float g_Va012BB1DC = 0.0002f;		// retail 0x012BB1DC

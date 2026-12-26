@@ -36,5 +36,15 @@ typedef _STL::_Rb_tree<Rva0019BC70Key, Rva00342170Pair,
 	_STL::_Select1st<Rva00342170Pair>, _STL::less<Rva0019BC70Key>,
 	_STL::allocator<Rva00342170Pair> > Rva00342170Tree;
 
+// The four-argument insert is retail 0x0033F780, matched under the mapped value
+// Rva0033F780Value in RvaTreeMInsertRva0033F780.cpp; this unit only calls it.
+namespace _STL
+{
+template <>
+Rva00342170Tree::iterator Rva00342170Tree::_M_insert( _Rb_tree_node_base *x,
+	_Rb_tree_node_base *y, const Rva00342170Pair &value, _Rb_tree_node_base *w );
+}
+#pragma comment(linker, "/alternatename:?_M_insert@?$_Rb_tree@URva0019BC70Key@@U?$pair@$$CBURva0019BC70Key@@PAVTeam@@@_STL@@U?$_Select1st@U?$pair@$$CBURva0019BC70Key@@PAVTeam@@@_STL@@@3@U?$less@URva0019BC70Key@@@3@V?$allocator@U?$pair@$$CBURva0019BC70Key@@PAVTeam@@@_STL@@@3@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBURva0019BC70Key@@PAVTeam@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBURva0019BC70Key@@PAVTeam@@@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBURva0019BC70Key@@PAVTeam@@@2@0@Z=?_M_insert@?$_Rb_tree@URva0019BC70Key@@U?$pair@$$CBURva0019BC70Key@@URva0033F780Value@@@_STL@@U?$_Select1st@U?$pair@$$CBURva0019BC70Key@@URva0033F780Value@@@_STL@@@3@U?$less@URva0019BC70Key@@@3@V?$allocator@U?$pair@$$CBURva0019BC70Key@@URva0033F780Value@@@_STL@@@3@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBURva0019BC70Key@@URva0033F780Value@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBURva0019BC70Key@@URva0033F780Value@@@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBURva0019BC70Key@@URva0033F780Value@@@2@0@Z")
+
 template _STL::pair<Rva00342170Tree::iterator, bool>
 Rva00342170Tree::insert_unique( const Rva00342170Pair & );

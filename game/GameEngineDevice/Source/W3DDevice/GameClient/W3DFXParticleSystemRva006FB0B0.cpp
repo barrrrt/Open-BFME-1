@@ -66,9 +66,11 @@ struct GenNode_006fa270
 		m_owner = other.m_owner;
 		if( m_owner )
 		{
-			m_prev = m_owner->m_tail;
+			// Read once, like retail 0x005C2170 (Common/V3HeadNodeCopyCtors.cpp).
+			GenOwner_006fa270 *owner = m_owner;
+			m_prev = owner->m_tail;
 			m_next = 0;
-			m_owner->m_tail = this;
+			owner->m_tail = this;
 			if( m_prev )
 				m_prev->m_next = this;
 			else

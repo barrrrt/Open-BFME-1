@@ -60,6 +60,8 @@ class GeometryInfo : public Snapshot
 {
 public:
 	GeometryInfo();
+	// ??1GeometryInfo@@UAE@XZ (0x000FFCA0) is emitted by the TUs that inline-destroy one.
+	virtual ~GeometryInfo();
 	virtual void LoadPostProcess();
 	virtual const char *GetSnapshotName();
 	virtual void DoXfer(Xfer &xfer);

@@ -114,7 +114,9 @@ inline __declspec(noinline) void AICommandInterface::aiMoveToPosition( const Coo
 	aiDoCommand( &parms );
 }
 
-void AICommandInterface::aiIdle( CommandSourceType commandSource )
+// aiIdle and aiAttackMoveToPosition are COMDATs for the same reason: horde and slave
+// units carry inline copies.
+inline __declspec(noinline) void AICommandInterface::aiIdle( CommandSourceType commandSource )
 {
 	AICommandParms parms( AICMD_IDLE, commandSource );
 	aiDoCommand( &parms );
@@ -143,7 +145,7 @@ void AICommandInterface::aiEvacuate( bool exposeStealthUnits, CommandSourceType 
 	aiDoCommand( &parms );
 }
 
-void AICommandInterface::aiAttackMoveToPosition( const Coord3D *position,
+inline __declspec(noinline) void AICommandInterface::aiAttackMoveToPosition( const Coord3D *position,
 	int maxShotsToFire, CommandSourceType commandSource )
 {
 	AICommandParms parms( AICMD_ATTACKMOVE_TO_POSITION, commandSource );
@@ -169,4 +171,16 @@ void bfmeKeepAiMoveToPosition(AICommandInterface *commandInterface, const Coord3
 	CommandSourceType commandSource)
 {
 	commandInterface->aiMoveToPosition(position, commandSource);
+}
+
+// Same for aiIdle and aiAttackMoveToPosition.
+void bfmeKeepAiIdle(AICommandInterface *commandInterface, CommandSourceType commandSource)
+{
+	commandInterface->aiIdle(commandSource);
+}
+
+void bfmeKeepAiAttackMoveToPosition(AICommandInterface *commandInterface, const Coord3D *position,
+	CommandSourceType commandSource)
+{
+	commandInterface->aiAttackMoveToPosition(position, 0, commandSource);
 }

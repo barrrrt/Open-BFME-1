@@ -20,11 +20,14 @@ private:
 
 typedef void (__cdecl *AptGuiFxCallback)();
 
+// Retail wrapper vtables hold two slots, the deleting destructor and the call
+// that forwards its arguments to the stored function: 0x010F6F90 has 0x0045EEA0
+// and 0x0045EE00, 0x010F6F84 has 0x0045EE60 and 0x0045EDA0.
 class GuiFxCallbackHead
 {
 public:
 	GuiFxCallbackHead() : m_refCount( 0 ) {}
-	virtual void anchor();
+	virtual ~GuiFxCallbackHead() {}
 
 	unsigned int m_refCount;
 };
@@ -33,6 +36,7 @@ class GuiFxInitializedWrapper : public GuiFxCallbackHead
 {
 public:
 	GuiFxInitializedWrapper( AptGuiFxCallback callback ) : m_callback( callback ) {}
+	virtual void invoke( void *a ) { ((void (__cdecl *)( void * ))m_callback)( a ); }
 
 	AptGuiFxCallback m_callback;
 };
@@ -41,6 +45,10 @@ class GuiFxTooltipWrapper : public GuiFxCallbackHead
 {
 public:
 	GuiFxTooltipWrapper( AptGuiFxCallback callback ) : m_callback( callback ) {}
+	virtual void invoke( int a, int b, int c, int d )
+	{
+		((void (__cdecl *)( int, int, int, int ))m_callback)( a, b, c, d );
+	}
 
 	AptGuiFxCallback m_callback;
 };

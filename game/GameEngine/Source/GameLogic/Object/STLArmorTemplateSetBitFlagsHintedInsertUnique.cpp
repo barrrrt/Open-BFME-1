@@ -32,6 +32,28 @@ class BitFlags
 {
 public:
 	unsigned int m_bits;
+	bool test(int pos) const { return (m_bits & (1u << (pos & 0x1f))) != 0; }
+};
+
+// The retail 0x0000A9A2 thunk and 0x00140740 loop, identical COMDATs of the ones in
+// SparseMatchFinderMapHelperThunks.cpp.
+class ArmorMapHelperShim
+{
+public:
+	__declspec(noinline) bool call(const BitFlags<11> &a, const BitFlags<11> &b) const
+	{
+		int i;
+		for (i = 0; i < 29; ++i)
+		{
+			bool aVal = a.test(i);
+			bool bVal = b.test(i);
+			if (aVal && bVal) continue;
+			if (!aVal && !bVal) continue;
+			if (!aVal) return true;
+			return false;
+		}
+		return false;
+	}
 };
 
 template <class Set, class Flags>
@@ -42,7 +64,7 @@ public:
 	{
 		__declspec(noinline) bool operator()(const Flags &a, const Flags &b) const
 		{
-			return a.m_bits < b.m_bits;
+			return ((const ArmorMapHelperShim *)this)->call(a, b);
 		}
 	};
 };
@@ -53,6 +75,11 @@ typedef _STL::pair<const WeaponSetFlags, const ArmorTemplateSet *> ArmorTemplate
 typedef _STL::_Rb_tree<const WeaponSetFlags, ArmorTemplateSetPair,
 	_STL::_Select1st<ArmorTemplateSetPair>, ArmorTemplateSetMapHelper,
 	_STL::allocator<ArmorTemplateSetPair> > ArmorTemplateSetTree;
+
+// Not emitted here: this header's node allocation differs from retail 0x00140EA0.
+template <> ArmorTemplateSetTree::iterator ArmorTemplateSetTree::_M_insert(
+	_STL::_Rb_tree_node_base *, _STL::_Rb_tree_node_base *,
+	const ArmorTemplateSetPair &, _STL::_Rb_tree_node_base * );
 
 template ArmorTemplateSetTree::iterator
 ArmorTemplateSetTree::insert_unique( ArmorTemplateSetTree::iterator,

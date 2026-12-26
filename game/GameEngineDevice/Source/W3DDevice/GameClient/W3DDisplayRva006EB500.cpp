@@ -649,3 +649,10 @@ Bool W3DDisplay::rva006EB500(UnsignedInt now)
 		return false;
 	return true;
 }
+
+// Both names are the datum at 0x012F8058.
+#pragma comment(linker, "/alternatename:?g_bfmeGlobPB@@3PAVBfmeGlobPB@@A=?m_3DScene@W3DDisplay@@2PAVRTS3DScene@@A")
+// Both names are the body at 0x003968A0.
+#pragma comment(linker, "/alternatename:?test@Rva003968A0@@QAE_NXZ=?test@Rva003968A0@@QAEHXZ")
+// Both names are the body at 0x000652A0.
+#pragma comment(linker, "/alternatename:?rva000652A0@GameLogic@@QBE_NXZ=?bfmeAccepts@Gen_000652A0@@QBEHXZ")

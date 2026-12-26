@@ -50,6 +50,12 @@
 // IDENTITY IS NOT RECOVERED.  Every name here comes from a row or callee
 // address.
 
+// Retail operand 0x0107388B, the empty string Rva00C7388BEmptyAscii.cpp defines.
+#pragma comment(linker, "/alternatename:?g_u1Empty@@3QBDB=?g_bfmeEmptyAscii@@3QBDB")
+// Retail jumps through the ILT entry 0x00021927.
+#pragma comment(linker, "/alternatename:?u1FormatPointer@@YAXPAVINI@@PAX@Z=?j_00021927@@YAXXZ")
+// Retail jumps through the ILT entry 0x0000F376.
+#pragma comment(linker, "/alternatename:?u4FormatFloat@@YAPAVINI@@PAV1@N@Z=?j_0000f376@@YAXXZ")
 class U1ByteFlagged
 {
 public:

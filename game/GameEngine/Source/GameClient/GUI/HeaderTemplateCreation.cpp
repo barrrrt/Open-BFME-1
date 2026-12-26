@@ -109,3 +109,8 @@ void INI::parseHeaderTemplateDefinition( INI *ini )
 		headerTemplate = TheHeaderTemplateManager->newHeaderTemplate( name );
 	ini->initFromINI( headerTemplate, TheHeaderTemplateManager->getFieldParse() );
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x00887D20
+#pragma comment(linker, "/alternatename:?set@?$StringBase@D@@AAEXPBDH@Z=?set@?$StringBase@D@@QAEXPBDH@Z")

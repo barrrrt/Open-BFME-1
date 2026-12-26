@@ -504,12 +504,14 @@ void GeometryInfo::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 1;
-	XferVersion version = currentVersion;
-	xfer->xferVersion( &version, currentVersion );
+	// BFME passes the version and the raw bytes through the virtual slots 10 and 9.
+	Xfer::Version version;
+	version.data[0] = 1;
+	version.data[1] = 1;
+	*xfer == version;
 
 	// type
-	xfer->xferUser( &m_type, sizeof( GeometryType ) );
+	xfer->XferRawBytes( &m_type, sizeof( GeometryType ) );
 
 	// is small
 	xfer->xferBool( &m_isSmall );

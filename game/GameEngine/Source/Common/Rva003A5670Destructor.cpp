@@ -20,8 +20,8 @@ class Rva003A5250Element
 public:
     ~Rva003A5250Element()
     {
-        m_fieldA.clear();
-        m_fieldB.clear();
+        m_fieldA.StringBase<char>::clear();
+        m_fieldB.StringBase<char>::clear();
     }
     float m_at00;
     float m_at04;
@@ -94,3 +94,6 @@ Rva003A5670Owner::~Rva003A5670Owner()
     if (TheAudio && m_at24 != 1)
         reinterpret_cast<Rva003A5670AudioView *>(TheAudio)->slot4c(m_at24);
 }
+
+// 0x00016B26 (ILT, body 0x0060AB40): The pinned ILT 0x00016B26 reaches the destructor body at 0x0060AB40.
+#pragma comment(linker, "/alternatename:??1Gen_dtor_003a3d90@@UAE@XZ=??1BfmeNamedBG@@UAE@XZ")

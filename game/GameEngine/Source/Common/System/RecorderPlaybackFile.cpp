@@ -110,38 +110,41 @@ public:
 	AsciiString m_name;
 };
 
+// RecorderClass::ReplayHeader, under the name its destructor (retail
+// 0x00098450) is matched with.
+struct BfmeOwnVUL
+{
+	~BfmeOwnVUL();
+	Int startTime;
+	Int endTime;
+	UnsignedInt frameDuration;
+	Int networkCRCInterval;
+	Int originalGameMode;
+	Bool quitEarly;
+	Bool playerDiscons[8];
+	char gap1[3];
+	AsciiString gameOptions;
+	Int localPlayerIndex;
+	AsciiString filename;
+	Bool forPlayback;
+	RvaUnicodeString replayName;
+	RvaSystemTime timeVal;
+	RvaUnicodeString versionString;
+	RvaUnicodeString versionTimeString;
+	UnsignedInt versionNumber;
+	UnsignedInt exeCRC;
+	UnsignedInt iniCRC;
+	Bool desyncGame;
+	char gap2[3];
+	UnsignedInt headerTail;
+};
+
 class RecorderClass : public SubsystemInterface
 {
 public:
-	struct ReplayHeader
-	{
-		~ReplayHeader();
-		Int startTime;
-		Int endTime;
-		UnsignedInt frameDuration;
-		Int networkCRCInterval;
-		Int originalGameMode;
-		Bool quitEarly;
-		Bool playerDiscons[8];
-		char gap1[3];
-		AsciiString gameOptions;
-		Int localPlayerIndex;
-		AsciiString filename;
-		Bool forPlayback;
-		RvaUnicodeString replayName;
-		RvaSystemTime timeVal;
-		RvaUnicodeString versionString;
-		RvaUnicodeString versionTimeString;
-		UnsignedInt versionNumber;
-		UnsignedInt exeCRC;
-		UnsignedInt iniCRC;
-		Bool desyncGame;
-		char gap2[3];
-		UnsignedInt headerTail;
-	};
+	typedef BfmeOwnVUL ReplayHeader;
 
 	Bool playbackFile(AsciiString filename);
-	Bool readReplayHeader(ReplayHeader &header);
 
 protected:
 	void readNextFrame();
@@ -166,7 +169,16 @@ extern GameLogic *TheGameLogic;
 static inline BfmeGameLogicPause *localTheGameLogic(void) { return (BfmeGameLogicPause *)TheGameLogic; }
 extern GlobalData *TheWritableGlobalData;
 extern MessageStream *TheMessageStream;
-extern Int REPLAY_CRC_INTERVAL;
+Int REPLAY_CRC_INTERVAL = 100;	// retail 0x012A7D18
+
+// Retail ILT 0x0004373E -> 0x00099490, RecorderClass::readReplayHeader.
+extern void j_0004373e();
+static __forceinline Bool readReplayHeader(RecorderClass *recorder, BfmeOwnVUL &header)
+{
+	typedef Bool (RecorderClass::*Fn)(BfmeOwnVUL &);
+	union { void (*fn)(); Fn call; } u = { j_0004373e };
+	return (recorder->*u.call)(header);
+}
 
 // File statics of the recorder TU: nothing outside it takes their address, so
 // MSVC schedules the GlobalData loads ahead of these stores as retail does.
@@ -184,7 +196,7 @@ Bool RecorderClass::playbackFile(AsciiString filename)
 	ReplayHeader header;
 	header.forPlayback = true;
 	header.filename = filename;
-	Bool success = readReplayHeader(header);
+	Bool success = readReplayHeader(this, header);
 	if (!success)
 		return false;
 

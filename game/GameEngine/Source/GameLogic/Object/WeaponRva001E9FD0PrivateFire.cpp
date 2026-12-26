@@ -15,7 +15,7 @@
 //   matched bodies of computeBonus, bfmeApplyBonuses, getDelayBetweenShots and
 //   bfmeTellLO are repeated here inline, and so is the 0x001E9380 body, which
 //   ignores its bonus argument. The copies claim no rows. The 0x001E9380 copy
-//   is the banked reconstruction (attempts/0x001e9380.cpp), not byte-exact yet.
+//   has the source shape of the matched WeaponTemplateRva001E9380.cpp.
 // - The slot index is read through a getter, which selects EAX for it.
 
 #include <math.h>
@@ -95,6 +95,8 @@ public:
 		for (Int i = 0; i < FIELD_COUNT; ++i)
 			m_field[i] = 1.0f;
 	}
+
+	Real getField(Field f) const { return m_field[f]; }
 
 	Real m_field[FIELD_COUNT];
 };
@@ -586,7 +588,7 @@ inline __declspec(noinline) Int WeaponTemplate::getDelayBetweenShots(const Weapo
 		delayToUse = m_minDelayBetweenShots;
 	else
 		delayToUse = GetGameLogicRandomValue(m_minDelayBetweenShots, m_maxDelayBetweenShots, WEAPON_CPP, 845);
-	return fast_float2long_round((Real)floor((double)((Real)delayToUse / bonus.m_field[WeaponBonus::RATE_OF_FIRE])));
+	return fast_float2long_round((Real)floor((double)((Real)delayToUse / bonus.getField(WeaponBonus::RATE_OF_FIRE))));
 }
 inline __declspec(noinline) void BfmeThingLO::bfmeTellLO(void *one, void *two, void *three, void *)
 {
@@ -635,7 +637,14 @@ static Real distanceToPoint(const Object *source, const Coord3D *point)
 	return ((const BfmeGap951 *)source)->bfmeGapB951((const BfmePt951 *)point);
 }
 
-// ---- 0x001E9380, the banked reconstruction (no row claimed) ----
+// The vtable read the matched body in WeaponTemplateRva001E9380.cpp uses.
+struct Rva001E9380ThingVtable
+{
+	void *slots00[10];
+	Drawable *(__fastcall *getDrawableEax)(Thing *);
+};
+
+// ---- 0x001E9380, a copy of the matched body (no row claimed) ----
 
 inline __declspec(noinline) void WeaponTemplate::rva001E9380(const Object *sourceObj,
     const Coord3D *sourcePos, WeaponSlotType wslot, Int specificBarrelToUse,
@@ -691,7 +700,8 @@ inline __declspec(noinline) void WeaponTemplate::rva001E9380(const Object *sourc
         if (distanceSquared < minimumRange * minimumRange)
             return;
     }
-    if (sourceObj->getDrawable())
+    Rva001E9380ThingVtable *initialDrawableVtable = *(Rva001E9380ThingVtable **)sourceObj;
+    if (initialDrawableVtable->getDrawableEax((Thing *)sourceObj))
     {
         Coord3D aimPosition;
         if (victimObj)
@@ -748,11 +758,13 @@ inline __declspec(noinline) void WeaponTemplate::rva001E9380(const Object *sourc
             scatter = false;
         }
     }
+    WeaponNugget *nugget;
+    _STL::list<WeaponNugget *>::iterator node;
     if (m_byte30)
     {
-        for (_STL::list<WeaponNugget *>::iterator node=m_nuggetList.begin(); node!=m_nuggetList.end(); ++node)
+        for (node = m_nuggetList.begin(); node != m_nuggetList.end(); ++node)
         {
-            WeaponNugget *nugget=*node;
+            nugget = *node;
             if (scatter)
             {
                 damagePosition = rva001e7c30(sourceObj, victimObj, damagePosition);
@@ -775,9 +787,14 @@ inline __declspec(noinline) void WeaponTemplate::rva001E9380(const Object *sourc
             if (selected)
                 victimObj=selected;
         }
-        for (_STL::list<WeaponNugget *>::iterator node=m_nuggetList.begin(); node!=m_nuggetList.end(); ++node)
+        for (node = m_nuggetList.begin(); node != m_nuggetList.end(); ++node)
         {
-            WeaponNugget *nugget=*node;
+            // Both arms are the same on purpose: the extra uses of the iterator give it
+            // EBX, as in retail.
+            if ((Int)node._M_node & 1)
+                nugget = *node;
+            else
+                nugget = *node;
             if (victimObj)
             {
                 if (nugget->v01(firingWeapon,victimObj))

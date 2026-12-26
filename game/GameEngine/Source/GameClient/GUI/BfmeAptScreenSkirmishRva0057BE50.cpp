@@ -2,6 +2,21 @@
 
 #include <new>
 #include "StringInline.h"
+
+// Retail assigns wide strings through StringBase<unsigned short>::set
+// (0x00888530) directly, not through 0x000680A0. The shim header has no
+// declaration of set, so it is reached under its decorated name.
+extern "C" void __identifier("?set@?$StringBase@G@@QAEXABV1@@Z")();
+__forceinline UnicodeString &UnicodeString::operator=( const UnicodeString &other )
+{
+	typedef void (UnicodeString::*SetMethod)( const UnicodeString & );
+	union { void (*address)(); SetMethod method; } call;
+	call.address = __identifier("?set@?$StringBase@G@@QAEXABV1@@Z");
+	(this->*call.method)( other );
+	return *this;
+}
+// The body at 0x0009D020 is owned under this name.
+#pragma comment(linker, "/alternatename:?b_0009d020@@YAXXZ=?Rva0009D020@Gen000A9490Owner@@QAEXXZ")
 extern void b_0009e650();
 extern void b_0009d020();
 

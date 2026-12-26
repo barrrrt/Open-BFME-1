@@ -126,3 +126,12 @@ void EmotionSystem::addNugget( EmotionNugget *nugget )
 
 	m_nuggets.push_back( nugget );
 }
+
+// 0x00887940: a string name is released by StringBase<char>.
+#pragma comment(linker, "/alternatename:??1BfmeEmotionName@@QAE@XZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
+
+// 0x00CEA6A8: the table BfmeConv675.cpp defines.
+#pragma comment(linker, "/alternatename:?m_fieldParseTable@EmotionNugget@@2QBUFieldParse@@B=_bfmeInfoDCE")
+
+// 0x00036DC2 (ILT, body 0x0037CB90): returns a copy of the nugget name.
+#pragma comment(linker, "/alternatename:?getName@EmotionNugget@@QBE?AVBfmeEmotionName@@XZ=?j_00036dc2@@YAXXZ")

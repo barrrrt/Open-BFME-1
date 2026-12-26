@@ -17,11 +17,15 @@ template <typename T> class StringBase
 private:
 	StringBase() : m_data(0) {}
 	StringBase(const T *text);
+	StringBase(const StringBase &other);
 	~StringBase() { releaseBuffer(); }
 
 	void releaseBuffer();
 
 	void *m_data;
+
+public:
+	int compare(const StringBase &other) const;
 };
 
 class AsciiString : private StringBase<char>
@@ -29,6 +33,7 @@ class AsciiString : private StringBase<char>
 public:
 	AsciiString() : StringBase<char>() {}
 	AsciiString(const char *text) : StringBase<char>(text) {}
+	AsciiString(const AsciiString &other) : StringBase<char>(other) {}
 	~AsciiString() {}
 
 	void __cdecl format(AsciiString format, ...);
@@ -43,9 +48,26 @@ namespace rts
 	};
 }
 
+extern "C" int __cdecl memcmp(const void *, const void *, unsigned int);
+#pragma intrinsic(memcmp)
+struct CompareBlock0046E170 { int refs; unsigned short length, capacity; char data[1]; };
+struct CompareFields0046E170 { CompareBlock0046E170 *m_data; };
+// The retail body, 0x0005FEB0: the hash lookup expands it, equal_to calls it.
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
+{
+	const CompareFields0046E170 *that = (const CompareFields0046E170 *)&other;
+	const CompareFields0046E170 *self = (const CompareFields0046E170 *)this;
+	const int len = that->m_data ? that->m_data->length : 0;
+	const char *data = that->m_data ? &that->m_data->data[0] : "";
+	const int myLen = self->m_data ? self->m_data->length : 0;
+	const char *myData = self->m_data ? &self->m_data->data[0] : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
 static bool operator==(const AsciiString &left, const AsciiString &right)
 {
-	return *(const void * const *)&left == *(const void * const *)&right;
+	// Retail calls StringBase<char>::compare (0x0005FEB0) here.
+	return ((const StringBase<char> &)left).compare((const StringBase<char> &)right) == 0;
 }
 
 enum Rva00469D20Mapped

@@ -46,6 +46,10 @@ public:
 	const char *str() const { return m_data ? m_data->data : ""; }
 };
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
+#define isEmpty isEmpty_LocalView
 class UnicodeString : private StringBase<WideChar>
 {
 public:
@@ -219,3 +223,6 @@ void customMatchGameListTooltip( GameWindow *window, WinInstanceData *, Unsigned
 	// Dead address-taken local: VC7.1 packs retail's frame slots only with it present.
 	{ Int unused = 0; Int *ref = &unused; (void)ref; }
 }
+
+// 0x0001990C (ILT, body 0x004D7DE0): std::map<int, GameSpyStagingRoom *>::find.
+#pragma comment(linker, "/alternatename:?find@StagingRoomMap@@QAE?AUStagingRoomMapIterator@@ABH@Z=??$find@H@?$_Rb_tree@HU?$pair@$$CBHPAVGameSpyStagingRoom@@@_STL@@U?$_Select1st@U?$pair@$$CBHPAVGameSpyStagingRoom@@@_STL@@@2@U?$less@H@2@V?$allocator@U?$pair@$$CBHPAVGameSpyStagingRoom@@@_STL@@@2@@_STL@@QAE?AU?$_Rb_tree_iterator@U?$pair@$$C")

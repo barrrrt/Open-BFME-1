@@ -42,7 +42,7 @@ public:
 
 	void format( UnicodeString fmt, ... );
 
-	int getLength() const
+	int length() const
 	{
 		return m_data ? m_data->m_length : 0;
 	}
@@ -84,8 +84,9 @@ public:
 	int getReportedNumPlayers() const { return m_num; }
 	int getReportedMaxPlayers() const { return m_max; }
 	unsigned char getHasPassword() const { return m_hasPassword; }
-	unsigned int getExeCRC() const { return m_exeCRC; }
-	unsigned int getIniCRC() const { return m_iniCRC; }
+	// Read the fields under local names: 0x430 and 0x434 are this view's own layout.
+	unsigned int exeCRC() const { return m_exeCRC; }
+	unsigned int iniCRC() const { return m_iniCRC; }
 	unsigned int getVersion() const { return m_version; }
 
 private:
@@ -194,9 +195,9 @@ int BfmeAptScreenOnlineCustomMatch::insertGame( GameSpyStagingRoom *game )
 		gameColor = GameSpyColor[ GSCOLOR_GAME_FULL ];
 
 	unsigned crcKey = TheWritableGlobalData->m_exeCRC;
-	if( game->getExeCRC() == (unsigned)AptLivingWorldWindowIndex( crcKey, crcKey ) )
+	if( game->exeCRC() == (unsigned)AptLivingWorldWindowIndex( crcKey, crcKey ) )
 	{
-		unsigned iniCRC = game->getIniCRC();
+		unsigned iniCRC = game->iniCRC();
 		if( iniCRC == TheWritableGlobalData->m_iniCRC )
 		{
 			unsigned ver = game->getVersion();
@@ -211,7 +212,7 @@ crc_ok:
 	if( reinterpret_cast<GameSpyInfo *>(TheGameSpyInfo)->getDisallowAsianText() )
 	{
 		const unsigned short *buff = gameName.str();
-		int length = gameName.getLength();
+		int length = gameName.length();
 		for( int i = 0; i < length; ++i )
 		{
 			if( buff[ i ] >= 256 )
@@ -221,7 +222,7 @@ crc_ok:
 	else if( reinterpret_cast<GameSpyInfo *>(TheGameSpyInfo)->getDisallowNonAsianText() )
 	{
 		const unsigned short *buff = gameName.str();
-		int length = gameName.getLength();
+		int length = gameName.length();
 		bool hasUnicode = false;
 		for( int i = 0; i < length; ++i )
 		{

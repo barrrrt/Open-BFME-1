@@ -18,6 +18,14 @@
 // offset 3 units up, the failsafe no longer tints, and a hidden beacon is made
 // unselectable and sunk to -100.
 
+// Retail calls ILT 0x0000EBE7 (body 0x005C3A30) here.
+#pragma comment(linker, "/alternatename:?createParticleSystem@ParticleSystemManager@@QAE?AVParticleSystemHandle@@PBVParticleSystemTemplate@@_N@Z=?j_0000ebe7@@YAXXZ")
+// Retail calls ILT 0x0002A216 (body 0x005C3B30) here.
+#pragma comment(linker, "/alternatename:?findParticleSystemByID@ParticleSystemManager@@QAE?AVParticleSystemHandle@@W4ParticleSystemID@@@Z=?j_0002a216@@YAXXZ")
+// These inline views are expanded in place here; keep their out-of-line copies
+// off the names whose retail bodies other sources own.
+#define getObject getObject_LocalView
+
 #include "../../../../Include/Common/ScalarTypes.h"
 
 

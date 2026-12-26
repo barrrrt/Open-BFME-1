@@ -85,10 +85,12 @@ public:
     BfmeNetAddress hostAddress;
 };
 void __cdecl fillCurrentLANGameInfo(char *, unsigned int);
-class LANPlayer
+// The constructor carries the base's own name: retail inlines it here, and other
+// views of LANPlayer spell its body differently.
+class LANPlayerFields
 {
 public:
-	LANPlayer()
+	LANPlayerFields()
 	{
 		m_lastHeard = 0;
 		m_next = 0;
@@ -100,8 +102,11 @@ public:
 	UnicodeString m_login;				// +0x04
 	UnicodeString m_host;				// +0x08
 	UnsignedInt m_lastHeard;			// +0x0C
-	LANPlayer *m_next;				// +0x10
+	class LANPlayer *m_next;			// +0x10
 	BfmeNetAddress m_address;			// +0x14
+};
+class LANPlayer : public LANPlayerFields
+{
 };
 class LANAPI
 {
@@ -207,7 +212,7 @@ void LANAPI::handleRequestLocations(LANMessage *msg, BfmeNetAddress *sender)
     }
     LANPlayer *player = LookupPlayer(sender);
     if (!player) {
-        player = new LANPlayer;
+        player = (LANPlayer *)new LANPlayerFields;
         player->m_address = *sender;
     } else {
         removePlayer(player);

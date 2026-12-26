@@ -262,7 +262,8 @@ extern GameSpyInfoInterface *TheGameSpyInfo;
 extern GameTextInterface *TheGameText;
 int g_bfmePeerReqE4 = -1;
 int g_bfmePeerReqE8 = -1;
-extern int g_Rva012F73D0, g_Rva012F73D4;
+int g_Rva012F73D0 = 0;		// 0x012F73D0
+int g_Rva012F73D4 = 0;		// 0x012F73D4
 #include "../../../../../Include/Common/Enums/GSOverlayType.h"
 void GSMessageBoxOk(UnicodeString,UnicodeString,void (*)());
 void GameSpyCloseOverlay(GSOverlayType);

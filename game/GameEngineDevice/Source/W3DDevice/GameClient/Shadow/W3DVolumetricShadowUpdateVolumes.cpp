@@ -76,6 +76,9 @@ public:
 };
 #undef RENDOBJ_SLOT
 
+// ILT 0x0003FC7E jumps to 0x007B9BC0, VectorClass<Vector3>::Resize.
+#pragma comment(linker, "/alternatename:?allocate@ShadowPool@@QAE_NHH@Z=?Resize@?$VectorClass@VVector3@@@@UAE_NHPBVVector3@@@Z")
+
 // The scratch vector for deformed vertices at 0x01306F3C: a WWLib DynamicVectorClass
 // (buffer, length, flags, active count, growth step).
 struct ShadowPool

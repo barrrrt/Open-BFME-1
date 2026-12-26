@@ -15,12 +15,15 @@ class UserParser;
 class DataChunkInput;
 struct DataChunkInfo;
 extern "C" int _bfmeVftVE[];
-// Address-derived, as an unrecorded datum must be: no ledger identity owns
-// 0x010E8538, and the spelling this unit used to carry (`_g_010E8538`) has no
-// va/rva/dat/addr token for ENCODED_ADDRESS_RE to read.
-extern "C" int g_Va010E8538[];
 extern void bfmeChunkParserVE();
 extern void j_00004877();
+extern void j_0004a6dd();
+extern void j_00035aad();
+// Address-derived, as an unrecorded datum must be: no class name is known for
+// this two-slot vtable. Retail .rdata VA 0x010E8538 holds ILT 0x0004A6DD
+// (0x003528D0) and ILT 0x00035AAD (0x0035BFB0, the parse slot below).
+extern "C" void (*const g_Va010E8538[])();
+void (*const g_Va010E8538[])() = { j_0004a6dd, j_00035aad };
 typedef bool (*BfmeParserCallback)(DataChunkInput &, DataChunkInfo *, void *);
 
 class DataChunkInput
@@ -74,7 +77,7 @@ Rva00352810ParserRegistration::Rva00352810ParserRegistration(
 {
     Rva00352810ParserRegistration *self = this;
     self->m_0c = dataContext;
-    self->m_vftable = g_Va010E8538;
+    self->m_vftable = (void *)g_Va010E8538;
     self->m_10 = localList;
 }
 
@@ -116,3 +119,9 @@ bool Rva00352810ParserRegistration::bfmeReadScripts_0035BFB0(
 
     return false;
 }
+
+// 0x0001579E (ILT, body 0x001028D0): the chunk-parser callback slot.
+#pragma comment(linker, "/alternatename:?bfmeChunkParserVE@@YAXXZ=?j_0001579e@@YAXXZ")
+
+// 0x00C7C7D0: the parser binding base vtable.
+#pragma comment(linker, "/alternatename:__bfmeVftVE=??_7BfmeParserBindingBaseVE@@6B@")

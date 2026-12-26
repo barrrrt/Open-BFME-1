@@ -11,6 +11,8 @@ public:
 	int m_bfme50;
 };
 
+// VA 0x01337830 is defined as TheBfmeFree by Rva00F37830SizedDeallocation.cpp.
+#pragma comment(linker, "/alternatename:?g_bfmeFree1040@@3P6AXPAXH@ZA=?TheBfmeFree@@3P6AXPAXI@ZA")
 extern void (__cdecl *g_bfmeFree1040)(void *p, int n);
 
 class BfmeA1040
@@ -45,7 +47,8 @@ struct BfmeS1040
 	unsigned short *m_bfmeDestB;
 };
 
-extern void (__cdecl *g_bfmeHook1040)(BfmeS1040 *s);
+// Zero-initialised callback slot at VA 0x01356DA0.
+void (__cdecl *g_bfmeHook1040)(BfmeS1040 *s) = 0;
 
 extern const unsigned g_bfmeTableBZ[64];
 extern unsigned g_Rva01141808[];
@@ -140,7 +143,9 @@ public:
 	BfmeD1040 *m_bfmeD;
 };
 
-int BfmeC1040::bfmeGo1040C(void)
+// Select-any COMDAT: a strong definition would collide in the link with the
+// inline copy in GadgetImageComboBox.cpp.
+inline __declspec(noinline) int BfmeC1040::bfmeGo1040C(void)
 {
 	BfmeD1040 *d = m_bfmeD;
 
@@ -154,6 +159,10 @@ int BfmeC1040::bfmeGo1040C(void)
 	return r;
 }
 
+// ?forceBfmeC1040Go1040C@@YAPAXXZ absent-from-retail
+// Emits the pick-any body above for the link.
+void *forceBfmeC1040Go1040C() { int (BfmeC1040::*f)(void) = &BfmeC1040::bfmeGo1040C; return *(void **)&f; }
+
 struct BfmeCs1040
 {
 	char m_bfmePad[0x18];
@@ -161,7 +170,13 @@ struct BfmeCs1040
 
 extern "C" __declspec(dllimport) void __stdcall EnterCriticalSection(BfmeCs1040 *c);
 extern "C" __declspec(dllimport) void __stdcall LeaveCriticalSection(BfmeCs1040 *c);
+// Pinned to the import thunk at 0x009F6C10.
+#pragma comment(linker, "/alternatename:?bfmeFree1040E@@YGXPAX@Z=?ji_009f6c10@@YAXXZ")
 void __stdcall bfmeFree1040E(void *p);
+
+// Pinned to thunks 0x00046538 (-> 0x00478C70) and 0x00008945 (-> 0x004B77E0).
+#pragma comment(linker, "/alternatename:?bfmeGet1040@BfmeD1040@@QAEPAUBfmeE1040@@XZ=?j_00046538@@YAXXZ")
+#pragma comment(linker, "/alternatename:?bfmeQuery1040@@YAXHPAH@Z=?j_00008945@@YAXXZ")
 
 class BfmeK1040
 {

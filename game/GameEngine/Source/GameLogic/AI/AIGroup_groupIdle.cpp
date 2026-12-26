@@ -301,3 +301,6 @@ void AIGroup::groupIdle(Int commandSource)
 				(CommandSourceType)commandSource);
 	}
 }
+
+// Retail 0x00001BAE jumps to the matched GetGameLogicRandomValue at 0x00096CF0.
+#pragma comment(linker, "/alternatename:?GetGameLogicRandomValue@@YAHHHPBDH@Z=?j_00001bae@@YAXXZ")

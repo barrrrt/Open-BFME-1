@@ -7,13 +7,25 @@
 class ArchivedDirectoryInfo {};
 class ArchiveFile;
 
+// Retail expands the loop comparison and calls the shared body (0x0005FEB0) for
+// the final one, so the inline definition here is that body.
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
+{
+	const int len = other.m_data ? other.m_data->length : 0;
+	const char *data = other.m_data ? other.m_data->data : "";
+	const int myLen = m_data ? m_data->length : 0;
+	const char *myData = m_data ? m_data->data : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
+
 namespace _STL
 {
 template <> struct less<AsciiString>
 {
 	bool operator()(const AsciiString &left, const AsciiString &right) const
 	{
-		return left.compare(right) < 0;
+		return ((const StringBase<char> &)left).compare((const StringBase<char> &)right) < 0;
 	}
 };
 }

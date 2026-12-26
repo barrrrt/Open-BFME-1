@@ -47,7 +47,7 @@ public:
       : basic_ios<CharT, Traits>() {
     this->init(streambuf);
   }
-  virtual ~basic_ostream();
+  virtual ~basic_ostream() {}
 };
 
 template <class CharT>
@@ -73,6 +73,8 @@ public:
       : basic_ios<CharT, Traits>(), basic_ostream<CharT, Traits>(0), buf_(mode | 0x10) {
     this->init(&buf_);
   }
+  // Written out as in STLport: retail 0x005C7180 stores the vtable first.
+  virtual ~basic_ostringstream() {}
 
 private:
   basic_stringbuf<CharT, Traits, Alloc> buf_;

@@ -20,6 +20,10 @@
 // (not +0x28) and emits that COMDAT copy; rename it so only retail's 0x00112980
 // (reads +0x28) carries the name. Inlined calls are unchanged.
 #define getAction getAction_LocalView
+// Likewise for the ready-queue links: this view reads +0x0C/+0x10, retail's
+// 0x000EC2D0 and 0x000EC300 (matched in AIPlayer.cpp) use +0x10/+0x14.
+#define dlink_isInList_TeamReadyQueue dlink_isInList_TeamReadyQueue_LocalView
+#define dlink_prependTo_TeamReadyQueue dlink_prependTo_TeamReadyQueue_LocalView
 #include "ObjectDlinkPmf.h"
 
 #include "../../../Include/Common/ScalarTypes.h"
@@ -180,6 +184,8 @@ private:
 
 class AsciiString;
 extern const AsciiString Rva01336E50EmptyString;
+// 0x01336E50 is the object Rva00C6DC10StaticInit.cpp defines without const.
+#pragma comment(linker, "/alternatename:?Rva01336E50EmptyString@@3VAsciiString@@B=?Rva01336E50EmptyString@@3VAsciiString@@A")
 
 class Team
 {

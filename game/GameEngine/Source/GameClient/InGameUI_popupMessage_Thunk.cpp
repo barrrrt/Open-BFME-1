@@ -16,13 +16,14 @@ class StringBase
 public:
 	void set( const StringBase<Char> &source );
 
-protected:
+private:
 	StringBase() : m_data( 0 ) {}
 	StringBase( const Char *source );
 	StringBase( const StringBase<Char> &source );
 	friend class UnicodeString;
+	friend class AsciiString;
+	friend class BFMERetailAsciiString_PopupLocalView;
 
-private:
 	void releaseBuffer();
 
 	void *m_data;
@@ -110,6 +111,9 @@ public:
 	void setGamePaused( Bool pause, Int pauseInput, Bool pauseMusic );
 };
 
+// Local name: these inline forwarders are not the bodies retail keeps under
+// BFMERetailAsciiString.
+#define BFMERetailAsciiString BFMERetailAsciiString_PopupLocalView
 class BFMERetailAsciiString : private StringBase<char>
 {
 public:

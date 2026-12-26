@@ -59,11 +59,10 @@ class DX8TextureCategoryClass : public MultiListObjectClass
 {
 public:
     DX8TextureCategoryClass(int,TextureClass **,ShaderClass,VertexMaterialClass *,DX8FVFCategoryContainer *);
-    DX8TextureCategoryClass(DX8FVFCategoryContainer *,TextureClass **,ShaderClass,VertexMaterialClass *,int);
     ShaderClass Get_Shader() const { return shader; }
     const VertexMaterialClass *Peek_Material() const { return material; }
     DX8FVFCategoryContainer *Get_Container() { return container; }
-    void Remove_Polygon_Renderer(DX8PolygonRendererClass *);
+    void Remove_Polygon_Renderer_LocalView(DX8PolygonRendererClass *);
     void Add_Polygon_Renderer(DX8PolygonRendererClass *);
 private:
     DX8FVFCategoryContainer *container;
@@ -134,7 +133,8 @@ public:
 
 extern DX8MeshRendererClass *TheDX8MeshRenderer;
 
-inline void DX8TextureCategoryClass::Remove_Polygon_Renderer(
+// ?Remove_Polygon_Renderer_LocalView@DX8TextureCategoryClass@@QAEXPAVDX8PolygonRendererClass@@@Z absent-from-retail
+inline void DX8TextureCategoryClass::Remove_Polygon_Renderer_LocalView(
     DX8PolygonRendererClass *p_renderer)
 {
     PolygonRendererList.Remove(p_renderer);
@@ -182,9 +182,11 @@ inline __declspec(noinline) void DX8FVFCategoryContainer::Change_Polygon_Rendere
                         BfmeHandleCX tmp_textures[2];
                         for (int s=0;s<2;++s) tmp_textures[s]=reinterpret_cast<const Gen_00945490 *>(src_tex_category)->bfmeGet(s);
                         tmp_textures[stage]=new_texture;
+                        // The ledger names the constructor at 0x00946460 by (pass, ..., container).
                         DX8TextureCategoryClass *new_tex_category=new DX8TextureCategoryClass(
-                            this,reinterpret_cast<TextureClass **>(tmp_textures),src_tex_category->Get_Shader(),
-                            const_cast<VertexMaterialClass *>(src_tex_category->Peek_Material()),pass);
+                            reinterpret_cast<int>(this),reinterpret_cast<TextureClass **>(tmp_textures),src_tex_category->Get_Shader(),
+                            const_cast<VertexMaterialClass *>(src_tex_category->Peek_Material()),
+                            reinterpret_cast<DX8FVFCategoryContainer *>(pass));
                         bool found_similar_category=false;
                         TextureCategoryListIterator tex_it(&texture_category_list[pass]);
                         while (!tex_it.Is_Done()) {
@@ -212,7 +214,7 @@ inline __declspec(noinline) void DX8FVFCategoryContainer::Change_Polygon_Rendere
     PolyRemoverListIterator prli(&prl);
     while (!prli.Is_Done()) {
         PolyRemover *rem=reinterpret_cast<PolyRemover *>(prli.Peek_Obj());
-        rem->src->Remove_Polygon_Renderer(rem->pr);
+        rem->src->Remove_Polygon_Renderer_LocalView(rem->pr);
         rem->dest->Add_Polygon_Renderer(rem->pr);
         prli.Remove_Current_Object();
         delete rem;

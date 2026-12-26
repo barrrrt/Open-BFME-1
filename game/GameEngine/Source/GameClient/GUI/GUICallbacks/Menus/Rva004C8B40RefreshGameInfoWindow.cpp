@@ -1,6 +1,9 @@
 // cl: /O2 /DNDEBUG /MD /EHsc /Igame/Libraries/Source/WWVegas/WWLib
 // Opaque BFME recovery for retail RVA 0x004C8B40.
 
+// Same retail datum, VA 0x012F3A90.
+#pragma comment(linker, "/alternatename:?gameInfoWindowLayout@@3PAXA=?g_bfmeE1014@@3PAVBfmeE1014@@A")
+
 template <typename T>
 class StringBase
 {

@@ -15,8 +15,8 @@
 // Code generation: worldToCell and getRadiusAndCenter need their bodies here.
 // Knowing them, the compiler shares the stack slots and picks the registers the
 // way retail does.  They are marked noinline, so the calls still go to the
-// matched bodies.  This copy of getRadiusAndCenter has the same logic as the
-// matched one but not the same registers, because it sees the override walk.
+// matched bodies.  The override walk stays external, so this copy of
+// getRadiusAndCenter equals the matched one at 0x003DEE30.
 
 #include "../../../Include/Common/ScalarTypes.h"
 #include "../../../Include/Common/ScalarTypes/Source/zoneStorageType.h"
@@ -85,17 +85,12 @@ public:
 };
 
 // The same template as getRadiusAndCenter reads it.  Its walk to the last
-// override (retail 0x00087A80) has its body here, so the compiler can see that
-// getRadiusAndCenter calls nothing unknown.
+// override is retail 0x00087A80.
 class BfmeOverridable
 {
 public:
-	inline __declspec(noinline) BfmeOverridable *friend_getFinalOverride( void )
-	{
-		if (m_override)
-			return m_override->friend_getFinalOverride();
-		return this;
-	}
+	BfmeOverridable *friend_getFinalOverride( void );
+
 
 	BfmeOverridable *getFinalOverride( void )
 	{

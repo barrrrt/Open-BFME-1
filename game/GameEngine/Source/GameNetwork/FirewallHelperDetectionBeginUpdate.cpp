@@ -251,16 +251,4 @@ Bool FirewallHelperClass::detectionBeginUpdate() {
 	return FALSE;
 }
 
-
-
-// Preserve the separate five-byte ILT without assigning it a second body identity.
-class FirewallHelperDetectionBeginUpdateShim
-{
-public:
-    Bool thunk();
-};
-// ?thunk@FirewallHelperDetectionBeginUpdateShim@@QAE_NXZ present-unmatched
-Bool FirewallHelperDetectionBeginUpdateShim::thunk()
-{
-    return ((FirewallHelperClass *)this)->detectionBeginUpdate();
-}
+// The five-byte ILT entry 0x000205F4 is in FirewallHelperDetectionBeginUpdateThunk.cpp.

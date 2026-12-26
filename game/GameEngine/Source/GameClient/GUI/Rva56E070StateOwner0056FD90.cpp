@@ -1,5 +1,5 @@
 // ?rva0056FD90@Rva56E070StateOwner@@QAEHXZ
-// BANK ONLY: callback-holder cleanup identities remain UNBOUND at51E6E0/4C5790.
+// Callback-holder cleanups: 0x0051E6E0 and 0x004C5790.
 // Full control flow and six-state outgoing-argument EH choreography are reconstructed.
 // cl: /O2 /MD /EHsc /Igame/Libraries/Source/WWVegas/WWLib /Igame/GameEngine/Source/GameClient
 #include "unicode_string.h"
@@ -21,11 +21,21 @@ public:
 class __multiple_inheritance FunctorTarget;
 typedef void (FunctorTarget::*FunctorMethod)();
 struct FunctorBinding { FunctorTarget *target; unsigned refCount; FunctorMethod method; };
+// Both holders release the same intrusive count: retail keeps two identical
+// 26-byte copies, 0x0051E6E0 and 0x004C5790, which only the unwind funclets of
+// 0x0056FD90 (0x00C356E0, 0x00C356E8) reach.
+class Rva0056FD90CountedCallback { public:
+ virtual void destroy(int deletingFlag); int refCount; int dropRef() { return --refCount; }
+};
+static __forceinline void release56FD90(void *ptr) {
+ Rva0056FD90CountedCallback *current=(Rva0056FD90CountedCallback *)ptr;
+ if(current!=0) { if(current->dropRef()<=0) current->destroy(1); }
+}
 class Rva0056DB00FunctorHolder {
-public: Rva0056DB00FunctorHolder(FunctorBinding); Rva0056DB00FunctorHolder(const Rva0056DB00FunctorHolder &); ~Rva0056DB00FunctorHolder(); void *ptr;
-}; // dtor UNBOUND: retail cleanup51E6E0, pointer at outgoing-argument address
-class Rva0056FD90NullHolder { public: Rva0056FD90NullHolder():ptr(0){} Rva0056FD90NullHolder(const Rva0056FD90NullHolder &); ~Rva0056FD90NullHolder(); void *ptr; };
-// null-holder dtor UNBOUND: retail cleanup4C5790.
+public: Rva0056DB00FunctorHolder(FunctorBinding); Rva0056DB00FunctorHolder(const Rva0056DB00FunctorHolder &); __declspec(noinline) ~Rva0056DB00FunctorHolder() { release56FD90(ptr); } void *ptr;
+}; // retail cleanup 0x0051E6E0, pointer at outgoing-argument address
+class Rva0056FD90NullHolder { public: Rva0056FD90NullHolder():ptr(0){} Rva0056FD90NullHolder(const Rva0056FD90NullHolder &); __declspec(noinline) ~Rva0056FD90NullHolder() { release56FD90(ptr); } void *ptr; };
+// null-holder cleanup: retail 0x004C5790.
 class UnicodeStringYX; struct Rva522990RefPtr;
 void Rva00522990ConfigureMessageBox(int,const UnicodeStringYX&,const UnicodeStringYX&,Rva522990RefPtr,Rva522990RefPtr);
 typedef void (__cdecl *Rva0056FD90MessageCall)(int,const UnicodeString&,const UnicodeString&,Rva0056FD90NullHolder,Rva0056DB00FunctorHolder);

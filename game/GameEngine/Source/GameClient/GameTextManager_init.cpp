@@ -66,8 +66,8 @@ public:
 extern FileSystem *TheFileSystem;
 // Zero Hour's WinMain.cpp globals g_strFile and g_csfFile. No data row owns
 // these words yet, so they keep address names.
-extern const Char *g_Va012A6508;		// g_strFile: "data\\lotr.str"
-extern const Char *g_Va012A650C;		// g_csfFile: "Lang\\%s\\Lotr.csf"
+const Char *g_Va012A6508 = "data\\lotr.str";		// g_strFile, 0x012A6508
+const Char *g_Va012A650C = "Lang\\%s\\Lotr.csf";		// g_csfFile, 0x012A650C
 extern void *ApplicationHWnd;
 extern "C" __declspec(dllimport) int __stdcall SetWindowTextW( void *hWnd, const wchar_t *lpString );
 

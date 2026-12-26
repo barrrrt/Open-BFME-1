@@ -50,13 +50,45 @@ public:
     virtual float getGroundHeight(float x, float y, void *normal);
 };
 extern TerrainLogic *TheTerrainLogic;
-class AsciiString {
+template <class T> class StringBase {
 public:
+    int compare(const StringBase &other) const;
+private:
+    friend class AsciiString;
+    StringBase() {}
+    StringBase(const StringBase &other);
+    ~StringBase() { releaseBuffer(); }
+    void releaseBuffer();
     struct Header { int refs; unsigned short length, capacity; } *m_data;
+};
+class AsciiString : private StringBase<char> {
+public:
+    // Retail copies a hash key through StringBase<char>'s constructor (0x00887B60).
+    AsciiString(const AsciiString &other) : StringBase<char>(other) {}
+    ~AsciiString() {}
     bool isEmpty() const { return !m_data || !m_data->length; }
 };
 namespace rts { template<class T> struct hash { unsigned int operator()(T value) const; }; }
-bool operator==(const AsciiString &, const AsciiString &);
+extern "C" int __cdecl memcmp(const void *, const void *, unsigned int);
+#pragma intrinsic(memcmp)
+struct CompareBlock005D0950 { int refs; unsigned short length, capacity; char data[1]; };
+struct CompareFields005D0950 { CompareBlock005D0950 *m_data; };
+// The retail body, 0x0005FEB0: the hash lookup expands it, equal_to calls it.
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
+{
+	const CompareFields005D0950 *that = (const CompareFields005D0950 *)&other;
+	const CompareFields005D0950 *self = (const CompareFields005D0950 *)this;
+	const int len = that->m_data ? that->m_data->length : 0;
+	const char *data = that->m_data ? &that->m_data->data[0] : "";
+	const int myLen = self->m_data ? self->m_data->length : 0;
+	const char *myData = self->m_data ? &self->m_data->data[0] : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
+static bool operator==(const AsciiString &left, const AsciiString &right)
+{
+    return ((const StringBase<char> &)left).compare((const StringBase<char> &)right) == 0;
+}
 typedef _STL::hash_map<AsciiString, ParticleSystemTemplate *, rts::hash<AsciiString>, _STL::equal_to<AsciiString> > BfmeParticleHash;
 class ParticleSystemManager {
 public:

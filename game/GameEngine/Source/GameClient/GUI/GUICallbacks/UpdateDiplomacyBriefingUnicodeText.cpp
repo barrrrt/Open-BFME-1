@@ -22,14 +22,15 @@ inline UnicodeString::UnicodeString(const UnicodeString &text)
 }
 
 extern const unsigned short BFMEEmptyUnicodeString;
-inline int compareWideRuns(const unsigned short *s1, int len1,
+static inline int compareWideRuns(const unsigned short *s1, int len1,
 	const unsigned short *s2, int len2)
 {
 	int minLen = len1;
 	if (minLen >= len2)
 		minLen = len2;
-	const unsigned short *q = s2;
+	// p before q, as in DiplomacyBriefingUnicodeListFind.cpp (retail 0x004C4530).
 	const unsigned short *p = s1;
+	const unsigned short *q = s2;
 	if (minLen > 0) {
 		do {
 			if (*p != *q) {
@@ -45,25 +46,38 @@ inline int compareWideRuns(const unsigned short *s1, int len1,
 	}
 	return len1 - len2;
 }
-template<> inline int StringBase<unsigned short>::compare(
-	const unsigned short *text, int len) const
+// File-local, because specializing StringBase<unsigned short>::compare here emits
+// copies that differ from the out-of-line bodies in StringBase.cpp.
+struct WideStringView
 {
-	const int myLen = m_data ? m_data->length : 0;
-	const unsigned short *data = m_data ? m_data->data :
+	struct Header
+	{
+		int refCount;
+		unsigned short length;
+		unsigned short capacity;
+		unsigned short data[1];
+	};
+	Header *m_data;
+};
+static inline int compareWide(const WideStringView &self,
+	const unsigned short *text, int len)
+{
+	const int myLen = self.m_data ? self.m_data->length : 0;
+	const unsigned short *data = self.m_data ? self.m_data->data :
 		(const unsigned short *)((const char *)&BFMEEmptyUnicodeString);
 	return compareWideRuns(data, myLen, text, len);
 }
-template<> inline int StringBase<unsigned short>::compare(
-	const StringBase<unsigned short> &text) const
+static inline int compareWide(const WideStringView &self, const WideStringView &text)
 {
 	int len = text.m_data ? text.m_data->length : 0;
 	const unsigned short *data = text.m_data ? text.m_data->data :
 		(const unsigned short *)((const char *)&BFMEEmptyUnicodeString);
-	return compare(data, len);
+	return compareWide(self, data, len);
 }
 inline bool operator==(const UnicodeString &left, const UnicodeString &right)
 {
-	return left.compare(right) == 0;
+	return compareWide(reinterpret_cast<const WideStringView &>(left),
+		reinterpret_cast<const WideStringView &>(right)) == 0;
 }
 
 #include "../../../../Include/Common/ScalarTypes.h"

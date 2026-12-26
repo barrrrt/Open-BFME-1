@@ -140,6 +140,8 @@ static ThingTemplate *resolveObstacleTemplate( Object *object )
 	return (ThingTemplate *)thing->m_nextOverride->getFinalOverride();
 }
 
+// This inline view has no retail body under that name.
+#define setPosition setPosition_LocalView
 class PathNode
 {
 public:

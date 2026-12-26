@@ -15,4 +15,12 @@
 
 typedef _STL::map<Int, PSPlayerStats> PlayerStatsMap;
 
+// Declared only: PersistentStorageThread.cpp instantiates the tree insert.
+namespace _STL {
+typedef _Rb_tree<Int, pair<const Int, PSPlayerStats>, _Select1st<pair<const Int, PSPlayerStats> >,
+	less<Int>, allocator<pair<const Int, PSPlayerStats> > > PlayerStatsTree;
+template <> PlayerStatsTree::iterator PlayerStatsTree::_M_insert(_Rb_tree_node_base *,
+	_Rb_tree_node_base *, const pair<const Int, PSPlayerStats> &, _Rb_tree_node_base *);
+}
+
 template PSPlayerStats &PlayerStatsMap::operator[](const Int &key);

@@ -130,7 +130,32 @@ struct P5Elem000BD360 : public AudioEventRTS
 {
 };
 
-typedef _STL::vector<P5Elem000BD360> Rva000BD640SoundVector;
+// The reallocating insert is retail 0x000BCA50, matched in
+// Rva000BD360VectorPushBackBody.cpp; this unit only calls it.
+namespace _STL
+{
+template <>
+void vector<P5Elem000BD360>::_M_insert_overflow( P5Elem000BD360 *position,
+	const P5Elem000BD360 &value, const __false_type &, unsigned int count, bool atEnd );
+}
+
+// vector::push_back with the empty dispatch tag left unwritten, as retail does.
+struct Rva000BD640SoundVector : public _STL::vector<P5Elem000BD360>
+{
+	__forceinline void append(const P5Elem000BD360 &value)
+	{
+		if (this->_M_finish != this->_M_end_of_storage._M_data)
+		{
+			_STL::_Construct(this->_M_finish, value);
+			++this->_M_finish;
+		}
+		else
+		{
+			_STL::__false_type tag;
+			this->_M_insert_overflow(this->_M_finish, value, tag, 1U, true);
+		}
+	}
+};
 
 class INI
 {
@@ -161,7 +186,7 @@ void INI::rva000BD640( INI *ini, void *, void *store, const void * )
 				throw INIException( 3, "Invalid Sound '%s'", token );
 		}
 		// The thin ctor takes the info ref under its pinned AsciiString spelling.
-		( (Rva000BD640SoundVector *)store )->push_back(
+		( (Rva000BD640SoundVector *)store )->append(
 			static_cast<const P5Elem000BD360 &>(
 				AudioEventRTS( reinterpret_cast<const AsciiString &>( info ), 0 ) ) );
 		token = ini->getNextTokenOrNull();

@@ -22,7 +22,7 @@ class AsciiString
 public:
 	void set(const char *string, Int length);
 
-	void set(const char *s)
+	void setInline_LocalView(const char *s)
 	{
 		set(s, s ? (Int)strlen(s) : 0);
 	}
@@ -185,7 +185,7 @@ Bool parseTooltipText(char *token, WinInstanceData *instData, char *buffer, void
 	c = strtok(ptr, stringSeps);  // value
 	if (strlen(c) >= MAX_TEXT_LABEL)
 		return false;
-	instData->m_tooltipString.set(c);
+	instData->m_tooltipString.setInline_LocalView(c);
 	instData->setTooltipText(TheGameText->fetch(c));
 
 	return true;

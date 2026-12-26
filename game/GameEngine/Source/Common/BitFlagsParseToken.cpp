@@ -98,7 +98,8 @@ enum { BFME_INI_INVALID_NAME_LIST = 2 };
 
 #define BFME_BITFLAGS_NAMES static const char *const s_bitNameList[];
 
-#define BFME_BITFLAGS_PARSE_TOKEN( NAME, NUMBITS, NAMES, DECL )                                  \
+#define BFME_BITFLAGS_PARSE_TOKEN( NAME, NUMBITS, NAMES, DECL ) BFME_BITFLAGS_PARSE_TOKEN_AS( , NAME, NUMBITS, NAMES, DECL )
+#define BFME_BITFLAGS_PARSE_TOKEN_AS( QUAL, NAME, NUMBITS, NAMES, DECL )                        \
 class NAME                                                                          \
 {                                                                                   \
 public:                                                                             \
@@ -112,7 +113,7 @@ private:                                                                        
 	_STL::bitset<NUMBITS> m_bits;                                                    \
 };                                                                                  \
                                                                                     \
-Bool NAME::parseToken( const char *token, Bool *foundNormal, Bool *foundAddOrSub )   \
+QUAL Bool NAME::parseToken( const char *token, Bool *foundNormal, Bool *foundAddOrSub )   \
 {                                                                                   \
 	if ( _strcmpi( token, "NONE" ) == 0 )                                           \
 	{                                                                               \
@@ -154,5 +155,12 @@ BFME_BITFLAGS_PARSE_TOKEN( Rva001EB180BitFlagsParser, 29, s_bitNameList, BFME_BI
 BFME_BITFLAGS_PARSE_TOKEN( Rva0029C7B0BitFlagsParser, 11, s_bitNameList, BFME_BITFLAGS_NAMES )
 BFME_BITFLAGS_PARSE_TOKEN( Rva00368EA0BitFlagsParser, 7, g_bfmeNames012A68B0, )
 BFME_BITFLAGS_PARSE_TOKEN( Rva0061C870BitFlagsParser, 9, s_bitNameList, BFME_BITFLAGS_NAMES )
-BFME_BITFLAGS_PARSE_TOKEN( Rva00204770BitFlagsParser, 86, BitFlags<86>::getBitNames(), )
+// LuaScriptEngineParseObjectStatusEvent.cpp needs the same body inline, so this
+// copy of 0x00204770 is a COMDAT too; the function below keeps it emitted.
+BFME_BITFLAGS_PARSE_TOKEN_AS( inline __declspec(noinline), Rva00204770BitFlagsParser, 86, BitFlags<86>::getBitNames(), )
+// ?forceRva00204770ParseToken@@YA_NPAVRva00204770BitFlagsParser@@PBDPA_N@Z absent-from-retail
+Bool forceRva00204770ParseToken( Rva00204770BitFlagsParser *parser, const char *token, Bool *found )
+{
+	return parser->parseToken( token, found, found );
+}
 BFME_BITFLAGS_PARSE_TOKEN( Rva00128510BitFlagsParser, 181, s_bitNameList, BFME_BITFLAGS_NAMES )

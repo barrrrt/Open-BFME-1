@@ -305,9 +305,12 @@ public:
 	const Coord3D *getUnitDirectionVector2D() const;
 	const ThingTemplate *getTemplate() const
 	{
+		// Spelled so that this copy has the bytes of retail 0x00098E50.
 		const ThingTemplate *tmpl = m_template;
-		if( tmpl && tmpl->m_nextOverride )
-			tmpl = (const ThingTemplate *)tmpl->m_nextOverride->getFinalOverride();
+		if( !tmpl )
+			return tmpl;
+		if( tmpl->m_nextOverride )
+			return (const ThingTemplate *)tmpl->m_nextOverride->getFinalOverride();
 		return tmpl;
 	}
 	const Coord3D *getPosition() const { return &m_cachedPos; }
@@ -553,9 +556,8 @@ inline __declspec(noinline) void Coord3D::normalize()
 
 inline __declspec(noinline) void Rva003D5C60BlockAssign::set( const BlockRva003D5C60BlockAssign &from )
 {
-	m_block.m_dword[ 0 ] = from.m_dword[ 0 ];
-	m_block.m_dword[ 1 ] = from.m_dword[ 1 ];
-	m_block.m_dword[ 2 ] = from.m_dword[ 2 ];
+	// A whole-block copy: retail 0x003D5C60 addresses the destination first.
+	m_block = from;
 }
 
 // Row 0x001B4750. It stays ahead of its callers and is not inline: only then does

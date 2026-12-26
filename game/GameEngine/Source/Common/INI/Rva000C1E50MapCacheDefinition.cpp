@@ -187,6 +187,23 @@ public:
 	UnicodeString m_descriptionTail;
 };
 
+// Storage for the local record. Its constructor and destructor go through the
+// jumps to 0x004543D0 and 0x00078540: under the MapMetaData names the linker
+// keeps other files' copies, which differ from retail.
+extern void j_000331ef();
+class Gen_uw_0002756b
+{
+public:
+	__forceinline Gen_uw_0002756b()
+	{
+		typedef void (Gen_uw_0002756b::*Fn)();
+		union { void (*fn)(); Fn call; } u = { j_000331ef };
+		(this->*u.call)();
+	}
+	~Gen_uw_0002756b();
+	Int m_data[sizeof(MapMetaData) / sizeof(Int)];
+};
+
 class MapCache : public std::map<AsciiString, MapMetaData>
 {
 };
@@ -247,7 +264,8 @@ void Rva000C1E50::parseMapCacheDefinition( INI *ini )
 	const char *c;
 	AsciiString name;
 	Rva000C0B90MapMetaDataReader mdr;
-	MapMetaData md;
+	Gen_uw_0002756b mdStorage;
+#define md (*reinterpret_cast<MapMetaData *>(&mdStorage))
 
 	c = ini->getNextToken(" \n\r\t");
 	((StringBase<char> *)&name)->set(c, c ? (Int)strlen(c) : 0);
@@ -301,3 +319,7 @@ void Rva000C1E50::parseMapCacheDefinition( INI *ini )
 		( reinterpret_cast<Rva000C1D10MapCache *>(TheMapCache)->*u.call )(lowerName) = md;
 	}
 }
+#undef md
+
+// 0x0002756B (ILT, body 0x00078540): the MapMetaData destructor.
+#pragma comment(linker, "/alternatename:??1Gen_uw_0002756b@@QAE@XZ=?j_0002756b@@YAXXZ")

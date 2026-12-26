@@ -20,13 +20,15 @@ template<> inline const char *StringBase<char>::str() const { return m_data ? m_
 template<> inline const wchar_t *StringBase<wchar_t>::str() const { return m_data ? m_data->data : L""; }
 #include "Common/AsciiString.h"
 #include "Common/UnicodeString.h"
-inline AsciiString::~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
-inline UnicodeString::~UnicodeString() { ((StringBase<wchar_t> *)this)->releaseBuffer(); }
+// Retail calls releaseBuffer (0x00887940, 0x008881D0) at every scope exit, never
+// the out-of-line destructors.
+__forceinline AsciiString::~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
+__forceinline UnicodeString::~UnicodeString() { ((StringBase<wchar_t> *)this)->releaseBuffer(); }
 #include <wchar.h>
 extern "C" __declspec(dllimport) unsigned __stdcall timeGetTime();
 extern bool LANbuttonPushed;
 bool LANSocketErrorDetected = 0;
-extern unsigned Rva012F772C;
+unsigned Rva012F772C = 0;	// 0x012F772C
 struct RvaLANAddress { unsigned ip; unsigned short port; RvaLANAddress():ip(0),port(0){} RvaLANAddress(unsigned a,unsigned short b):ip(a),port(b){} };
 #pragma pack(push,1)
 struct RvaLANIncoming { char data[0x400]; unsigned length; unsigned ip; unsigned short port; char gap40A[4]; };

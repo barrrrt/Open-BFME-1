@@ -55,8 +55,6 @@ public:
 		return *this;
 	}
 
-	void set( const AsciiString &other ) { m_data.set( other.m_data ); }
-	void toLower() { m_data.toLower(); }
 	bool isNotEmpty() const { return m_data.isNotEmpty(); }
 
 	StringBase<char> m_data;
@@ -256,8 +254,8 @@ public:
 void Open2ParseLowerAsciiString( INI *ini, void *instance, void *store, const void *userData )
 {
 	AsciiString *destination = (AsciiString *)store;
-	destination->set( ini->getNextAsciiString() );
-	destination->toLower();
+	destination->m_data.set( ini->getNextAsciiString().m_data );
+	destination->m_data.toLower();
 }
 
 // ---------------------------------------------------------------------------

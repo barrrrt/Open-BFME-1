@@ -217,3 +217,6 @@ void bfmeStepJW(void *q)
 	state->m_6fc = 0;
 	state->m_6f0 = 0;
 }
+
+// Retail 0x009A5980 is matched under this name in BfmeReleaseSetBZB.cpp.
+#pragma comment(linker, "/alternatename:?bfmeFreeOneJT@@YAXPAX@Z=?Rva009A5980@@YAXPAX@Z")

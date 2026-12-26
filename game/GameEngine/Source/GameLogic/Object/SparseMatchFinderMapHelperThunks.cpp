@@ -37,7 +37,8 @@ public:
 // nothing about the real per-game bit count, which this TU has no header
 // for. The loop bound is hardcoded to match retail directly rather than
 // wired through BitFlags<Bits>::size().
-bool ArmorMapHelperShim::call(const BitFlags<11> &a, const BitFlags<11> &b) const
+// inline: STLArmorTemplateSetBitFlagsHintedInsertUnique.cpp needs the same body visible.
+inline __declspec(noinline) bool ArmorMapHelperShim::call(const BitFlags<11> &a, const BitFlags<11> &b) const
 {
 	int i;
 	for (i = 0; i < 29; ++i)

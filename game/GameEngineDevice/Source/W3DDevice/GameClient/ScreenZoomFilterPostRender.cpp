@@ -270,3 +270,6 @@ Bool Rva007D24A0Filter::postRender(FilterModes mode, Coord2D &scrollDelta,
 	reset();
 	return true;
 }
+
+// Retail 0x0003FAC6 jumps to the matched W3DShaderManager::endRenderToTexture at 0x00717420.
+#pragma comment(linker, "/alternatename:?bfmeEndRenderToTexture@@YAPAXXZ=?j_0003fac6@@YAXXZ")

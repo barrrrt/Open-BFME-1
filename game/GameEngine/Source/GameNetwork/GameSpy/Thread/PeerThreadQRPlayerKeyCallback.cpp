@@ -18,6 +18,10 @@
 */
 // stlport
 
+// These inline views are expanded in place here; keep their out-of-line copies
+// off the names whose retail bodies other sources own.
+#define isHosting isHosting_LocalView
+
 #include <string>
 
 #include "../../../../Include/Common/ScalarTypes.h"

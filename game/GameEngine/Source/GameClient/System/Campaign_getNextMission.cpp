@@ -43,9 +43,14 @@ template <class T> class StringBase
 	friend class UnicodeString;
 public:
 	void set(const StringBase<T> &other);
+	void toLower();
 private:
 	void releaseBuffer();
 };
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define compare compare_LocalView
+#define getLength getLength_LocalView
 class AsciiString
 {
 public:
@@ -55,7 +60,6 @@ public:
 
 	AsciiString &operator=(const AsciiString &that) { ((StringBase<char> *)this)->set(*(const StringBase<char> *)&that); return *this; }		// retail 0x00887C90
 
-	void toLower(void);					// retail 0x00887DA0
 
 	Int getLength(void) const { return m_data ? m_data->m_len : 0; }
 	const char *str(void) const { return m_data ? (const char *)(m_data + 1) : ""; }
@@ -118,7 +122,7 @@ Mission *Campaign::getNextMission( Mission *current)
 	}
 	else
 		name = current->m_nextMission;
-	name.toLower();
+	((StringBase<char> *)&name)->toLower();	// 0x00887DA0
 	MissionListIt it;
 	it = m_missions.begin();
 	// we've reached the end of the campaign

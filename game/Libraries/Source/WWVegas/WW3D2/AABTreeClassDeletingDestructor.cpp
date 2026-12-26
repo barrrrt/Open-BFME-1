@@ -4,17 +4,32 @@
 // install vtable 0x0113E678; after RefCountClass::Delete_This, its second slot
 // is the deleting wrapper at retail RVA 0x0096ACA0.
 
-class AABTreeClass
+// The first slot of vtable 0x0113E678 is RefCountClass::Delete_This.
+class __declspec(novtable) RefCountClass
 {
 public:
+	RefCountClass();
+	virtual void Delete_This();
+
+protected:
+	virtual ~RefCountClass();
+};
+
+class AABTreeClass : public RefCountClass
+{
+public:
+	enum ForceTag { FORCE };
+	__forceinline AABTreeClass(ForceTag) {}
 	virtual ~AABTreeClass();
 };
 
-__declspec(noinline) AABTreeClass::~AABTreeClass()
-{
-}
+// Retail 0x0096A920 is matched as bfmeClearVJS in Common/BfmeConv1393.cpp; the
+// constructors above prove it is this destructor.
+#pragma comment(linker, "/alternatename:??1AABTreeClass@@UAE@XZ=?bfmeClearVJS@BfmeThingVJS@@QAEXXZ")
 
-void Force_AABTreeClass_Deleting_Destructor(AABTreeClass *tree)
+// ?Force_AABTreeClass_Deleting_Destructor@@YAPAVAABTreeClass@@XZ absent-from-retail
+// Emits the wrapper through the vtable of a constructed object.
+AABTreeClass *Force_AABTreeClass_Deleting_Destructor()
 {
-	delete tree;
+	return new AABTreeClass(AABTreeClass::FORCE);
 }

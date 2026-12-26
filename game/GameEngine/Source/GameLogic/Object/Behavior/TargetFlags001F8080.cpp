@@ -96,3 +96,6 @@ int TargetFlags001F8080::update()
  else disable001F8080(object);
  return 5;
 }
+
+// Both names are the body at 0x001BEF20.
+#pragma comment(linker, "/alternatename:?getWeaponSetFlags@BFMEWeaponSetOwner@@QBEABVBFMEWeaponSetFlags@@XZ=?get@Rva001BEF20FieldAddress@@QAEPADXZ")

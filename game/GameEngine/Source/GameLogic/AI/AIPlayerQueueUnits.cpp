@@ -99,6 +99,10 @@ class Object;
 class Player;
 
 
+// These inline getName views are only used inline here; the retail body of
+// Team::getName is 0x000EC5E0.
+#define getName getName_QueueUnitsLocalView
+
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/ThingTemplate.h
 class ThingTemplate
 {
@@ -269,7 +273,8 @@ public:
 	{
 		return m_factoryID == INVALID_ID && m_numCompleted < m_numRequired;
 	}
-	void validateFactory(Player *thisPlayer)
+	// Own name: AIPlayer.cpp defines validateFactory, and this one is inline here.
+	void validateFactory_LocalView(Player *thisPlayer)
 	{
 		if (m_factoryID == INVALID_ID)
 			return;
@@ -411,7 +416,7 @@ void AIPlayer::queueUnits( void )
 			else
 			{
 				// we are under construction, verify our factory still exists
-				order->validateFactory(m_player);
+				order->validateFactory_LocalView(m_player);
 			}
 		}
 	}

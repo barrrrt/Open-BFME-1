@@ -15,35 +15,16 @@
 
 #include "ascii_string.h"
 
-// AsciiString::compare(const AsciiString &), expanded in place.  Calling the
-// member emits a ?compare@AsciiString@@QBEHABV1@@Z COMDAT that is not retail's
-// 0x0005FEB0 body.  The buffer pointer is the string's first word; its length
-// is the unsigned short at +4 and the characters start at +8.
-struct AsciiCompareView
+// The inline body RvaTreeFindStringPair.cpp uses; it lets MSVC expand the walk of the
+// pair-key tree find (0x00340080) the way retail does.
+template <> inline int StringBase<char>::compare(const StringBase<char> &str) const
 {
-	struct Header
-	{
-		int refCount;
-		unsigned short length;
-		unsigned short capacity;
-		char data[1];
-	};
-	Header *m_data;
-};
-
-static __forceinline int asciiCompare( const AsciiString &left, const AsciiString &right )
-{
-	const AsciiCompareView &s = reinterpret_cast<const AsciiCompareView &>(right);
-	const AsciiCompareView &t = reinterpret_cast<const AsciiCompareView &>(left);
-	int thatLen = s.m_data ? s.m_data->length : 0;
-	const char *thatData = s.m_data ? &s.m_data->data[0] : (const char *)"";
-	int thisLen = t.m_data ? t.m_data->length : 0;
-	const char *thisData = t.m_data ? &t.m_data->data[0] : (const char *)"";
-	int n = thisLen < thatLen ? thisLen : thatLen;
-	int c = memcmp(thisData, thatData, n);
-	if (c != 0)
-		return c;
-	return thisLen - thatLen;
+	int otherLength = str.m_data ? str.m_data->length : 0;
+	const char *otherData = str.m_data ? str.m_data->data : (const char *)"";
+	int length = m_data ? m_data->length : 0;
+	const char *data = m_data ? m_data->data : (const char *)"";
+	int result = memcmp(data, otherData, length < otherLength ? length : otherLength);
+	return result ? result : length - otherLength;
 }
 #define _BFME_RETAIL_TREE_INSERT_LAYOUT
 #define _STLP_USE_NEWALLOC 1
@@ -59,15 +40,19 @@ static __forceinline int asciiCompare( const AsciiString &left, const AsciiStrin
 
 // The named-object tail calls the matched StringBase<char>::compare body
 // through ILT 0x000220C5 (retail target 0x0005FEB0); calling the canonical
-// base declaration keeps that contract instead of using ascii_string.h's
-// inline AsciiString comparison implementation.
+// base symbol through a member pointer keeps that contract, where the inline
+// specialization above would be expanded in place.
 // This is a unit-name lookup, not the nearby flag family: the historical
 // 0x00344B20 findFlag row returns a counter, while 0x00344E10 isFlag returns
 // bool.  Neither is used here.
+extern "C" void __identifier("?compare@?$StringBase@D@@QBEHABV1@@Z")();
 __forceinline int bfmeCompareAscii(const AsciiString &left,
 	const AsciiString &right)
 {
-	return ((const StringBase<char> *)&left)->compare(
+	typedef int (StringBase<char>::*Compare)(const StringBase<char> &) const;
+	union { void (*symbol)(); Compare method; } cast;
+	cast.symbol = &__identifier("?compare@?$StringBase@D@@QBEHABV1@@Z");
+	return (((const StringBase<char> *)&left)->*cast.method)(
 		*(const StringBase<char> *)&right);
 }
 
@@ -124,9 +109,10 @@ template <> struct less<ScriptReferenceKey>
 	bool operator()(const ScriptReferenceKey &left,
 		const ScriptReferenceKey &right) const
 	{
-		return asciiCompare(left.first, right.first) < 0
-			|| (!(asciiCompare(right.first, left.first) < 0)
-				&& asciiCompare(left.second, right.second) < 0);
+		typedef const StringBase<char> *Base;
+		return ((Base)&left.first)->compare(*(Base)&right.first) < 0
+			|| (!(((Base)&right.first)->compare(*(Base)&left.first) < 0)
+				&& ((Base)&left.second)->compare(*(Base)&right.second) < 0);
 	}
 };
 }

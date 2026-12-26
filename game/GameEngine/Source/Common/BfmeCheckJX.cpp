@@ -1,6 +1,8 @@
 // Retail 009A89C0. Existing bfmeInitCodecJX caller establishes this name.
 // Fields are offset-derived; sizes and helper ABIs were checked against retail.
 
+// Retail calls 0x009A86F0, matched in Rva009A86F0Initialize.cpp.
+#pragma comment(linker, "/alternatename:?Rva009A86F0Allocate@@YAHPAX@Z=?Rva009A86F0Initialize@@YAHPAURva009A86F0Context@@@Z")
 struct Rva009A8910Context;
 class Bucket { public: enum BucketMagicEnum { Zero = 0 }; static void* operator new(unsigned, BucketMagicEnum); };
 void Rva009A4E50Configure(void*,unsigned,int);
@@ -8,7 +10,11 @@ void bfmeInitD70(void*,void*);
 int Rva009A86F0Allocate(void*);
 int Rva009A8910Initialize(Rva009A8910Context*,int);
 void bfmeStepJW(void*);
-extern int g_Rva01142620[24];
+// Retail 0x01142620, .rdata: twelve row and column offset pairs.
+int g_Rva01142620[24] = {
+    -1, 0, 0, -1, -1, -1, -1, 1, -2, 0, 0, -2,
+    -1, -2, -2, -1, -2, 1, -1, 2, -2, -2, -2, 2
+};
 struct CodecState {
     unsigned char pad0000[0x1a8];
     unsigned at01a8;

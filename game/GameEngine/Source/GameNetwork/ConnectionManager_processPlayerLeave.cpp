@@ -105,6 +105,8 @@ extern GameLogic *TheGameLogic;
 extern GlobalData *TheWritableGlobalData;
 
 Bool DoesCommandRequireACommandID(NetCommandType type);
+// The call target is ILT 0x00015B72 (body 0x00682D20, NetworkUtil.cpp).
+#pragma comment(linker, "/alternatename:?DoesCommandRequireACommandID@@YA_NW4NetCommandType@@@Z=?j_00015b72@@YAXXZ")
 UnsignedShort GenerateNextCommandID();
 void PopulateInGameDiplomacyPopup();
 
@@ -113,7 +115,8 @@ class ConnectionManager
 public:
 	PlayerLeaveCode processPlayerLeave(UnsignedByte playerID);
 	PlayerLeaveCode disconnectPlayer(Int playerID);
-	Bool isPlayerConnected(Int playerID);
+	// ?isConnectedPlayer@ConnectionManager@@QAE_NH@Z absent-from-retail
+	Bool isConnectedPlayer(Int playerID);
 	void sendLocalCommandDirect(NetCommandMsg *msg, UnsignedByte relay);
 
 private:
@@ -129,8 +132,8 @@ private:
 };
 
 // Zero Hour's test for a live connection; the standalone copy at 0x00662BB0 is in
-// ConnectionManager.cpp.
-inline Bool ConnectionManager::isPlayerConnected(Int playerID)
+// ConnectionManager.cpp, so this inlined test has its own name.
+inline Bool ConnectionManager::isConnectedPlayer(Int playerID)
 {
 	return playerID == getLocalSlot() ||
 		(m_connections[playerID] != 0 && !m_connections[playerID]->isQuitting());
@@ -166,7 +169,7 @@ PlayerLeaveCode ConnectionManager::processPlayerLeave(UnsignedByte playerID)
 		for (Int i = 0; i < MAX_SLOTS; ++i)
 		{
 			// The repeated null test and the local-slot getter reproduce retail's checks.
-			if ((UnsignedInt)i != getLocalSlot() && getConnection(i) && m_connections[i] != 0 && isPlayerConnected(i))
+			if ((UnsignedInt)i != getLocalSlot() && getConnection(i) && m_connections[i] != 0 && isConnectedPlayer(i))
 				mask |= 1 << i;
 		}
 

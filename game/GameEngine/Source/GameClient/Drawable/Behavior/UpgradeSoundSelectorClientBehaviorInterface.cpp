@@ -67,6 +67,12 @@ public:
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/AsciiString.h
+template <typename T> class StringBase
+{
+public:
+	void set(const StringBase<T> &source);	// 0x00887C90
+};
+
 class AsciiString
 {
 private:
@@ -92,10 +98,9 @@ public:
 		return m_data ? m_data->text : "";
 	}
 
-	void set(const AsciiString &source);
 	AsciiString &operator=(const AsciiString &source)
 	{
-		set(source);
+		((StringBase<char> *)this)->set((const StringBase<char> &)source);
 		return *this;
 	}
 	~AsciiString();

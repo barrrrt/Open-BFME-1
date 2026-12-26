@@ -137,8 +137,8 @@ struct AptValueStack
 	BfmeNode1220 **m_items;
 	BfmeNode1220 *top() const { return m_items[m_count - 1]; }
 };
-extern AptValueStack g_Va01338760;
-extern AptValueStack g_Va01338778;
+AptValueStack g_Va01338760 = { 0, 0, 0 };		// 0x01338760
+AptValueStack g_Va01338778 = { 0, 0, 0 };		// 0x01338778
 
 class BfmeThingVDW;
 class Rva89A540Derived;

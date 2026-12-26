@@ -15,6 +15,8 @@
 //  - Create_Render_Target returns a four-byte owning texture handle by hidden
 //    sret, so the call takes four stack slots and the result is bound with a
 //    cross-TU operator= before the handle temporary's own release.
+// Retail 0x01340534 is DX8Wrapper::D3DDevice (dxwrapper.cpp).
+#pragma comment(linker, "/alternatename:?g_retailShaderDevice@@3PAUIDirect3DDevice8@@A=?D3DDevice@DX8Wrapper@@1PAUIDirect3DDevice8@@A")
 #include <string.h>
 #include "d3d8_shim_validated.h"
 

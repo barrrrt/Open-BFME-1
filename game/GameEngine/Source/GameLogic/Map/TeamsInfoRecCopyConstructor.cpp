@@ -46,6 +46,27 @@ typedef _STL::_Rb_tree<Rva0019BC70Key, Rva0019BC70Pair,
 	_STL::_Select1st<Rva0019BC70Pair>, _STL::less<Rva0019BC70Key>,
 	_STL::allocator<Rva0019BC70Pair> > Rva0019BC70Tree;
 
+extern void j_00017fd0( void );
+
+// The node insert at 0x00198190 constructs its pair through ILT 0x00017FD0. Spelling that
+// call here lets this file's copy of the insert compile to the retail bytes.
+namespace _STL
+{
+template <> inline void _Construct( Rva0019BC70Pair *destination, const Rva0019BC70Pair &value )
+{
+	((void (__cdecl *)( Rva0019BC70Pair *, const Rva0019BC70Pair & ))j_00017fd0)( destination, value );
+}
+
+// Retail inlines the node allocation, without STLport's exception block.
+template <> __forceinline _Rb_tree_node<Rva0019BC70Pair> *Rva0019BC70Tree::_M_create_node(
+	const Rva0019BC70Pair &value )
+{
+	_Link_type node = (_Link_type)__node_alloc<true, 0>::allocate( sizeof( _Rb_tree_node<Rva0019BC70Pair> ) );
+	_Construct( &node->_M_value_field, value );
+	return node;
+}
+}
+
 typedef _STL::map<Rva0019BC70Key, Rva0019BC70Value> Rva0019BC70Map;
 
 struct BfmeRefRecord

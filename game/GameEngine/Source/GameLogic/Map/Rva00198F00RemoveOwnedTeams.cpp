@@ -4,6 +4,8 @@
 // RVA 0x00198F00, 505 bytes, reached through the thunk 0x00048D2E.
 // Retail does not prove the class or method name.
 
+// Retail operand 0x012A7918, the key WorldHeightMap.cpp defines.
+#pragma comment(linker, "/alternatename:?GenKey0012A7918@@3VGenKey@@A=?TheKey_playerName@@3VStaticNameKey@@B")
 typedef int Int;
 typedef bool Bool;
 
@@ -68,8 +70,8 @@ class BfmeIndexedNodesFM
 {
 public:
 	void bfmePrepareRelease(int index);
-	// Retail keeps an out-of-line copy at 0x001977F0 and inlines it here.
-	void bfmeRelease(int index)
+	// Retail inlines 0x001977F0 here; Bfme5IndexedNodeRelease.cpp owns that name.
+	void bfmeReleaseInline(int index)
 	{
 		bfmePrepareRelease(index);
 		BfmeTeamInfoSlot *nodes = m_nodes.begin();
@@ -142,7 +144,7 @@ void SideTeams00198F00::removeOwnedTeams(int index)
 		Dict *dict = &m_teamrec.m_nodes[teamIndex].m_dict;
 		if (dict->getType(TheKey_teamLibraryMapName.key()) == Dict::DICT_ASCIISTRING
 			&& ((const StringBase<char> &)dict->getAsciiString(TheKey_teamOwner.key(), 0)).compare(sideName) == 0)
-			m_teamrec.bfmeRelease(teamIndex);
+			m_teamrec.bfmeReleaseInline(teamIndex);
 		teamIndex = nextTeam;
 	}
 }

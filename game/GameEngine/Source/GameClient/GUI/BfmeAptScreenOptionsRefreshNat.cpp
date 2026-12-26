@@ -24,6 +24,7 @@ private:
 	~StringBase() { releaseBuffer(); }
 private:
 	void releaseBuffer();
+	void set( const StringBase<T> &other );
 
 	void *m_data;
 };
@@ -38,11 +39,11 @@ public:
 	~AsciiString() {}
 
 	void format( AsciiString format, ... );
-	void set( const AsciiString &other );
 
 	AsciiString &operator=( const AsciiString &other )
 	{
-		set( other );
+		// 0x00887C90
+		StringBase<char>::set( other );
 		return *this;
 	}
 };
@@ -56,10 +57,18 @@ template <> struct less<AsciiString>
 };
 }
 
-typedef _STL::map<AsciiString, AsciiString, _STL::less<AsciiString>,
-	_STL::allocator<_STL::pair<const AsciiString, AsciiString> > > PreferenceMap;
+// Named class, not the template: every emitted copy of the template's index
+// differs from retail 0x0007DF70, so the call goes through the pinned name.
+class PreferenceMap
+{
+public:
+	AsciiString &operator[](const AsciiString &key);
 
-extern template AsciiString &PreferenceMap::operator[]( const AsciiString & );
+private:
+	void *m_header;
+	unsigned int m_size;
+	unsigned int m_allocator;
+};
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameNetwork/FirewallHelper.h
 class FirewallHelperClass
@@ -148,3 +157,6 @@ void BfmeAptScreenOptions::_bfme_refreshNat( const char *name )
 		TheFirewallHelper = 0;
 	}
 }
+
+// 0x0003E6DA (ILT, body 0x0007DF70): the string map index 0x0007DF70, reached through its jump.
+#pragma comment(linker, "/alternatename:??APreferenceMap@@QAEAAVAsciiString@@ABV1@@Z=?j_0003e6da@@YAXXZ")

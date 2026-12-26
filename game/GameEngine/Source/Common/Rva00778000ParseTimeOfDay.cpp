@@ -55,10 +55,37 @@ struct Rva00777E40Element
 	}
 };
 
+// The reallocating insert is retail 0x007760D0, matched in
+// Rva00253630VectorInsertOverflow.cpp; this unit only calls it.
+namespace _STL
+{
+template <>
+void vector<Rva00777E40Element>::_M_insert_overflow(Rva00777E40Element *position,
+	const Rva00777E40Element &value, const __false_type &, unsigned int count, bool atEnd);
+}
+
+// vector::push_back with the empty dispatch tag left unwritten, as retail does.
+struct Rva00778000RecordVector : public _STL::vector<Rva00777E40Element>
+{
+	__forceinline void append(const Rva00777E40Element &value)
+	{
+		if (this->_M_finish != this->_M_end_of_storage._M_data)
+		{
+			_STL::_Construct(this->_M_finish, value);
+			++this->_M_finish;
+		}
+		else
+		{
+			_STL::__false_type tag;
+			this->_M_insert_overflow(this->_M_finish, value, tag, 1U, true);
+		}
+	}
+};
+
 struct Rva00778000Owner
 {
 	char m_pad[0x6c];
-	_STL::vector<Rva00777E40Element> m_records;
+	Rva00778000RecordVector m_records;
 };
 
 extern char *TimeOfDayNames[];
@@ -96,5 +123,5 @@ void Rva00778000Parse(INI *ini, void *instance, void *store, const void *userDat
 	else
 		value.m_second.assign("", "");
 
-	owner->m_records.push_back(*(const Rva00777E40Element *)&value);
+	owner->m_records.append(*(const Rva00777E40Element *)&value);
 }

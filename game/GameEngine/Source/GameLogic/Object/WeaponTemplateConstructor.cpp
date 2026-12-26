@@ -61,6 +61,8 @@ private:
 };
 
 extern const AsciiString Rva01336E50EmptyString;
+// 0x01336E50 is the object Rva00C6DC10StaticInit.cpp defines without const.
+#pragma comment(linker, "/alternatename:?Rva01336E50EmptyString@@3VAsciiString@@B=?Rva01336E50EmptyString@@3VAsciiString@@A")
 class AudioEventRTS
 {
 public:
@@ -133,6 +135,9 @@ class KindOfMask { public: KindOfMask() {} private: std::bitset<181> m_bits; };
 template<int N> class BitFlags;
 extern const BitFlags<192> KINDOFMASK_NONE;
 static inline const KindOfMask *kindOfMaskNoneView() { return (const KindOfMask *)&KINDOFMASK_NONE; }
+// 0x0039FBA0 (ILT 0x0000D3E1) is matched as RespawnPolicyMember's setter; both
+// arguments are the same 24 bytes by value.
+#pragma comment(linker, "/alternatename:?setPoliciesRva0039FBA0@EmotionTrackerUpdateName@@QAEXVKindOfMask@@0@Z=?setPoliciesRva0039FBA0@RespawnPolicyMember@@QAEXURespawnPolicy@@0@Z")
 class EmotionTrackerUpdateName { public: void setPoliciesRva0039FBA0(KindOfMask, KindOfMask); };
 
 class WeaponTemplate

@@ -64,6 +64,12 @@ struct Gen_t_0028dc90_p48pod
     const void *m_ocl;
 };
 
+// Declared only: gen_small/tgrid_124.cpp emits the retail push_back, 0x0028DC90.
+namespace _STL
+{
+template <> void vector<Gen_t_0028dc90_p48pod>::push_back(const Gen_t_0028dc90_p48pod &);
+}
+
 class Rva0028DDC0RiderInfoParser
 {
 public:

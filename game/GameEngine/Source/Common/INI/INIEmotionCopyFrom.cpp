@@ -65,3 +65,6 @@ void parseEmotionNuggetCopyFrom( INI *ini, void *, void *store, const void * )
 
 	((BfmeThingVKC *)store)->bfmeCopyVKC( *(BfmeThingVKC *)source );
 }
+
+// 0x00887940: a string name is released by StringBase<char>.
+#pragma comment(linker, "/alternatename:??1BfmeEmotionName@@QAE@XZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")

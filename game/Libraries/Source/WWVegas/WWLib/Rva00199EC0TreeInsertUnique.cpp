@@ -41,5 +41,11 @@ typedef _STL::_Rb_tree<Rva0019BC70Key, Rva00198190Pair,
 	_STL::_Select1st<Rva00198190Pair>, _STL::less<Rva0019BC70Key>,
 	_STL::allocator<Rva00198190Pair> > Rva00198190Tree;
 
+// Owned by RvaTreeMInsertRva00198190.cpp (0x00198190); only declared here so this
+// view does not emit a second, different copy.
+template <> Rva00198190Tree::iterator Rva00198190Tree::_M_insert(
+	_STL::_Rb_tree_node_base *, _STL::_Rb_tree_node_base *,
+	const Rva00198190Pair &, _STL::_Rb_tree_node_base * );
+
 template _STL::pair<Rva00198190Tree::iterator, bool>
 Rva00198190Tree::insert_unique( const Rva00198190Pair & );

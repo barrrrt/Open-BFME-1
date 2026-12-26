@@ -8,7 +8,8 @@
 template <typename T>
 class StringBase
 {
-protected:
+private:
+	friend class BFMERetailAsciiString;
 	StringBase(const T *text);
 	StringBase(const StringBase<T> &other);
 };
@@ -16,7 +17,10 @@ protected:
 class BFMERetailAsciiString : private StringBase<char>
 {
 public:
-	BFMERetailAsciiString(const char *text) : StringBase<char>(text) {}
+	// A template, so the emitted forwarder does not take the plain constructor's
+	// name; retail calls the StringBase<char> body 0x00888BC0 directly.
+	template <typename Text>
+	BFMERetailAsciiString(Text text) : StringBase<char>(text) {}
 	BFMERetailAsciiString(const BFMERetailAsciiString &other)
 		: StringBase<char>(other) {}
 	~BFMERetailAsciiString() { releaseBuffer(); }
@@ -60,3 +64,6 @@ void Rva010E75C0FXParticleSystemManager::Rva00339330LoadFXParticleSystem(
 		BFMERetailAsciiString("FXParticleSystem"),
 		BFMERetailAsciiString(name), 1, 0);
 }
+
+// 0x00853B30: the matched loader returns a flag this caller ignores.
+#pragma comment(linker, "/alternatename:?load@INI@@QAEXVBFMERetailAsciiString@@00HH@Z=?load@INI@@QAE_NVBFMERetailAsciiString@@00HH@Z")

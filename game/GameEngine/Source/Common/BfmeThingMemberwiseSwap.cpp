@@ -1,6 +1,11 @@
 // Member-wise swap of a record holding two 32-entry vector-bearing arrays,
 // two map-and-vector records, a byte flag and a 32-entry two-vector array.
 
+// Retail calls ILT 0x00023C36 (body 0x00193600) here.
+#pragma comment(linker, "/alternatename:?bfmeSwapDCK@@YAXPAUBfmeHandleCK@@0@Z=?j_00023c36@@YAXXZ")
+// Retail calls ILT 0x0004918E (body 0x000DE040) here.
+#pragma comment(linker, "/alternatename:?bfmeSwapTailCJ@@YAXPAUBfmeSwapTailCJ@@0@Z=?j_0004918e@@YAXXZ")
+
 struct BfmeHandleCK
 {
 	void *m_bfmePtrCK;

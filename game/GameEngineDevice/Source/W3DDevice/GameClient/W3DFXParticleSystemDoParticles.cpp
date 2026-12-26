@@ -32,7 +32,7 @@ extern SnowManager *TheSnowManager;
 class GlobalData;
 extern GlobalData *TheWritableGlobalData;
 struct Rva006FA9B0GlobalData { unsigned char m_beforeHeat[0x1d]; bool m_useHeatEffects; };
-extern int g_bfmeVal991;
+int g_bfmeVal991 = 0;		// 0x012F822C
 #define g_get_006f9ff0 WW3D::Are_Static_Sort_Lists_Enabled()
 extern bool Rva012D6D75;
 extern const char g_bfmeEmptyAscii[];
@@ -87,9 +87,11 @@ struct GenNode_006fa270 {
     GenNode_006fa270(const GenNode_006fa270 &other) {
         m_owner=other.m_owner;
         if (m_owner) {
-            m_prev=m_owner->m_tail;
+            // Read once, like retail 0x005C2170 (Common/V3HeadNodeCopyCtors.cpp).
+            GenOwner_006fa270 *owner=m_owner;
+            m_prev=owner->m_tail;
             m_next=0;
-            m_owner->m_tail=this;
+            owner->m_tail=this;
             if (m_prev) m_prev->m_next=this;
             else m_owner->m_head=this;
         } else { m_next=0; m_prev=0; }

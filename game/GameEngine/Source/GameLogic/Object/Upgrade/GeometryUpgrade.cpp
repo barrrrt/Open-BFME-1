@@ -19,6 +19,14 @@
 #include "Common/BitFlags.h"
 #include <vector>
 
+// The set and getLength forwarders inlined to StringBase<char> without leaving
+// out-of-line copies of them here.
+class AsciiStringView : public AsciiString {
+public:
+ __forceinline void setInline(const AsciiString &s) { ((StringBase<char>*)this)->set(*(const StringBase<char>*)&s); }
+ __forceinline int lengthInline() const { return ((const StringBase<char>*)this)->getLength(); }
+};
+
 class Rva002D9F30Owner { public: void setCondition(); };
 class BfmeR1094 { public: char pad[0x8c]; BitFlags<192> flags; };
 class BfmeK1094 { public: BfmeR1094 *bfmeCur1094(); };
@@ -80,9 +88,9 @@ void Rva002D5980Owner::method()
  if(player->flags.testForAny(conflicting)) return;
  ((Rva002D9F30Owner*)((char*)this-16))->setCondition();
  const Rva002D5980Data *data=*(Rva002D5980Data**)((char*)this-12);
- bool wall=data->wall.getLength()>0;
- bool ramp1=data->ramp1.getLength()>0;
- bool ramp2=data->ramp2.getLength()>0;
+ bool wall=((const AsciiStringView &)data->wall).lengthInline()>0;
+ bool ramp1=((const AsciiStringView &)data->ramp1).lengthInline()>0;
+ bool ramp2=((const AsciiStringView &)data->ramp2).lengthInline()>0;
  if(wall||ramp1||ramp2){
   const char *wallName=wall?data->wall.str():0;
   const char *ramp1Name=ramp1?data->ramp1.str():0;
@@ -100,7 +108,7 @@ void Rva002D5980Owner::method()
   int count=geometry->finish-geometry->start;
   for(int i=0;i<count;++i){
    BfmeShapeE15 *shape=((BfmeObjE15*)geometry)->bfmeAtE15(i);
-   if(shape->flag)((AsciiString*)((char*)self+12))->set(shape->name);
+   if(shape->flag)((AsciiStringView*)((char*)self+12))->setInline(shape->name);
   }
   for(_STL::vector<AsciiString>::const_iterator hide=data->hide.begin();hide!=data->hide.end();++hide)
    ((BfmeObjF9*)geometry)->setFlag(*(const BfmeStrF9*)&*hide,0);
@@ -111,3 +119,6 @@ void Rva002D5980Owner::method()
   if(wallUpdate)((Rva002B26C0Owner*)wallUpdate)->method();
  }
 }
+
+// 0x00020824 (ILT, body 0x001BE3F0): the player getter.
+#pragma comment(linker, "/alternatename:?bfmeCur1094@BfmeK1094@@QAEPAVBfmeR1094@@XZ=?getControllingPlayer@Object@@QBEPAVPlayer@@XZ")

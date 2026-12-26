@@ -157,7 +157,11 @@ inline bool operator<(const UnicodeString &a, const UnicodeString &b) { return a
 #include "GameClient/WindowLayout.h"
 #include "GameClient/Gadget.h"
 #include "GameClient/KeyDefs.h"
+// Retail calls the shared 0x0047E5B0; the header's inline body is a view only.
+#define GadgetTextEntrySetText GadgetTextEntrySetText_LocalView
 #include "GameClient/GadgetTextEntry.h"
+#undef GadgetTextEntrySetText
+void GadgetTextEntrySetText( GameWindow *g, UnicodeString text );
 #include "GameClient/GadgetStaticText.h"
 #include "GameNetwork/GameSpy/Peerdefs.h"
 #include "GameNetwork/GameSpy/PeerThread.h"
@@ -305,7 +309,7 @@ WindowMsgHandledType PopupJoinGameSystem( GameWindow *window, UnsignedInt msg, W
 				UnicodeString txtInput;
 				txtInput.set(GadgetTextEntryGetText( textEntryGamePassword ));
 				GadgetTextEntrySetText(textEntryGamePassword, UnicodeString::TheEmptyString);
-				txtInput.trim();
+				((StringBase<unsigned short> *)&txtInput)->trim(); // 0x00888ED0
 				if (!txtInput.isEmpty())
 				{
 					AsciiString munkee;

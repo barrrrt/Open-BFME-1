@@ -21,7 +21,7 @@ public:
 class Rva00894D80Accessor
 {
 public:
-	static void increment(unsigned int *value);
+	static unsigned int increment(unsigned int *value);
 };
 
 __declspec(noinline) void bfmeDropA(void *value);

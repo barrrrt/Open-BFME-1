@@ -104,7 +104,8 @@ class GameLogic;
 class BfmeOwnVVD;
 extern GameLogic *TheGameLogic;
 extern GameClient *TheGameClient;
-extern float g_bfmeSecondCF;
+// Retail VA 0x012B5628 in .data holds 0x3D088889.
+float g_bfmeSecondCF = 1.0f / 30.0f;
 extern BfmeOwnVVD *g_bfmeSingletonVVD;
 
 #define RVA004585F0_GAME_LOGIC ((Rva004585F0GameLogicLayout *)TheGameLogic)

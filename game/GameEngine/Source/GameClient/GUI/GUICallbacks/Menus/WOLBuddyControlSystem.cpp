@@ -95,6 +95,9 @@ class BuddyMessage
 };
 
 typedef std::list<BuddyMessage> BuddyMessageList;
+// Declared only: the retail bodies come from WOLBuddyOverlayRequestBuddyAdd.cpp
+// (_M_create_node 0x004EB530). An instantiation here would differ from them.
+namespace std { template <> void list<BuddyMessage>::push_back(const BuddyMessage &); }
 class GameSpyInfoInterface
 {
   public:

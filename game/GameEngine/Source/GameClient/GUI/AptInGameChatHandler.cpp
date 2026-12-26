@@ -59,6 +59,8 @@ public:
 };
 struct Rva005A63D0Mouse;
 extern Rva005A63D0Mouse *TheMouse;
+// Retail 0x012F4C5C is defined by Mouse.cpp as Mouse *TheMouse.
+#pragma comment(linker, "/alternatename:?TheMouse@@3PAURva005A63D0Mouse@@A=?TheMouse@@3PAVMouse@@A")
 
 class BfmeMsgHandler
 {
@@ -72,6 +74,8 @@ public:
 	int rva00514A40( int msg, void *mData1, void *mData2 );
 	void Rva00006F4BUpdateButtons();
 	int rva00512890( int profileID, UnicodeString &result );
+	// The call target is ILT 0x0003DAF5 (buddy lookup, body 0x00512890).
+	#pragma comment(linker, "/alternatename:?rva00512890@AptInGameChat@@QAEHHAAVUnicodeString@@@Z=?j_0003daf5@@YAXXZ")
 	void _bfme_send( const char *text );
 
 private:

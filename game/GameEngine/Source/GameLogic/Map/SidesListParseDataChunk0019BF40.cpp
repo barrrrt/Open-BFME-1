@@ -52,13 +52,14 @@ public:
 };
 
 class Q1Forwardee0000871A { public: void handle(int node); };
-extern "C" int _bfmeVftVE[];
+// 0x0107C7D0, under the name of the class that emits the vtable.
+extern "C" int __identifier("??_7BfmeParserBindingBaseVE@@6B@")[];
 class BfmeParserRegistrationVE
 {
 public:
     ~BfmeParserRegistrationVE()
     {
-        m_vftable = _bfmeVftVE;
+        m_vftable = __identifier("??_7BfmeParserBindingBaseVE@@6B@");
         ((Q1Forwardee0000871A *)m_table)->handle((int)m_parser);
     }
 protected:
@@ -85,23 +86,26 @@ public:
 
 class BuildListInfo;
 
+// 0x001991F0 through ILT 0x0002DF65.
+class TeamsInfoRec { public: void clear(); };
+
+// 0x0019A260 through ILT 0x00027B01.
+class Rva0019A260State { public: void cleanup(void *dict); };
+
 class Rva0019BE80TeamRec
 {
 public:
-	void clear();
 	int append(const Dict *dict);
 
 private:
 	unsigned char m_layout[0x1c];
 };
 
-// One 0x18-byte side record; bfmeInitCMC is the pinned initializer already
+// One 0x18-byte side record; Rva0019A260State::cleanup is the pinned initializer already
 // proven by SidesListAddPlayerByTemplate.cpp's addSide-equivalent call.
 class BfmeItemCMC
 {
 public:
-	void bfmeInitCMC(void *dict);
-
 	BuildListInfo *m_buildList;		// +0x00
 private:
 	unsigned char m_pad04[4];		// +0x04 (Dict m_dict)
@@ -174,8 +178,8 @@ bool Rva0019BE80SidesList::parseSidesDataChunkAt0019BF40(DataChunkInput &file, D
 	// clears + m_flag668=1, inlined (matches the landed reset()/
 	// clearSidesAndTeamsAt0019BE50 body exactly).
 	clearSideStorageAt0019B4C0();
-	m_teamrec.clear();
-	m_skirmishTeamrec.clear();
+	((TeamsInfoRec *)&m_teamrec)->clear();
+	((TeamsInfoRec *)&m_skirmishTeamrec)->clear();
 	m_flag668 = 1;
 
 	if (info->m_version >= 6)
@@ -197,7 +201,7 @@ bool Rva0019BE80SidesList::parseSidesDataChunkAt0019BF40(DataChunkInput &file, D
 		{
 			int oldCount=m_numSides;
             m_numSides=oldCount+1;
-            m_sides[oldCount].bfmeInitCMC((void *)&d);
+            ((Rva0019A260State *)&m_sides[oldCount])->cleanup((void *)&d);
 		}
 
 		Int buildCount = file.readInt();
@@ -267,8 +271,8 @@ bool Rva0019BE80SidesList::parseSidesDataChunkAt0019BF40(DataChunkInput &file, D
 	if (info->m_version >= 2 && info->m_version < 5)
 	{
 		count = file.readInt();
-		m_teamrec.clear();
-		m_skirmishTeamrec.clear();
+		((TeamsInfoRec *)&m_teamrec)->clear();
+		((TeamsInfoRec *)&m_skirmishTeamrec)->clear();
 		for (Int t = 0; t < count; t++)
 		{
 			Dict teamDict = file.readDict();

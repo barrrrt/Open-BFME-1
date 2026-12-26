@@ -13,7 +13,8 @@
 #include "../../../../Libraries/Source/WWVegas/WWMath/coord3d.h"
 inline Coord3D::Coord3D() {}
 inline Coord3D::~Coord3D() {}
-inline void Coord3D::sub(const Coord3DBase *that) { x -= that->x; y -= that->y; z -= that->z; }
+// Static, so no COMDAT copy competes with the retail Coord3D::sub in coord3d.cpp.
+static __forceinline void subCoord(Coord3D &v, const Coord3DBase *that) { v.x -= that->x; v.y -= that->y; v.z -= that->z; }
 __declspec(noinline) inline bool Coord3D::equals(const Coord3DBase &that) const { return x == that.x && y == that.y && z == that.z; }
 
 class BfmeStringArgBase
@@ -88,6 +89,8 @@ class BfmeSpecialPowerStoreView
 {
 public:
 	const SpecialPowerTemplate *findSpecialPowerTemplate(BfmeAsciiStringArg name);
+	// The call target is ILT 0x00020F04 (SpecialPowerStore::findSpecialPowerTemplate, body 0x000BA930).
+	#pragma comment(linker, "/alternatename:?findSpecialPowerTemplate@BfmeSpecialPowerStoreView@@QAEPBVSpecialPowerTemplate@@VBfmeAsciiStringArg@@@Z=?j_00020f04@@YAXXZ")
 };
 
 class BfmeTeamKindMemberCall
@@ -432,7 +435,7 @@ void ScriptActions::doTeamGiveNearestTeamUpgrade002FE270(Parameter *sourceTeam)
 						((BfmeObjectFields *)member)->m_position.z;
 					// Retail discards this comparison and then reads distance without initialization.
 					(void)distance.equals(sourcePosition);
-					distance.sub(&memberPosition);
+					subCoord(distance, &memberPosition);
 					Real distanceValue = distance.length();
 					Object *target = bfmeInterfaceTarget(upgradeInterface);
 					if (!target)

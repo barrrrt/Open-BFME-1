@@ -43,7 +43,9 @@ public:
 class Rva007EA650FieldAddress
 {
 public:
-	char *get();
+	// Retail 0x007EA650: lea eax, [ecx + 0x30]; ret. No file defines this name, so
+	// the pick-any copy is the one that the calls reach.
+	__declspec(noinline) char *get() { return (char *)this + 0x30; }
 };
 
 struct Rva007EB810Diag
@@ -88,6 +90,8 @@ public:
 	Rva00808CB0LanGameEntry *rva00809050( Rva00809050Input *input );
 };
 
+// 0x007E86B0 installs VA 0x01129358 and clears +4; SnapshotEnergyDupThunk.cpp owns it.
+#pragma comment(linker, "/alternatename:??0Rva007E86B0Base@@QAE@XZ=??0SnapshotDupReplica@@QAE@XZ")
 class Rva007E86B0Base
 {
 public:
@@ -106,6 +110,8 @@ public:
 		m_field0c = 0;
 		m_field04 = 0;
 	}
+	// Declared only: 0x007E86C0 is defined in Rva00808CB0LanGameEntryDeletingDestructor.cpp.
+	virtual ~Rva00808CB0LanGameEntry();
 
 	int m_field08;
 	int m_field0c;

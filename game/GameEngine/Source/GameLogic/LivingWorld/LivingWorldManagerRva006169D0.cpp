@@ -11,6 +11,10 @@
 // Retail clears each STLport vector after its cleanup loop.
 
 // cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /D_STLP_USE_STATIC_LIB /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib
+// Retail calls ILT 0x00009EDA (body 0x0061E3E0) here.
+#pragma comment(linker, "/alternatename:?destroy@Rva006169D0Item@@QAEXXZ=?j_00009eda@@YAXXZ")
+// Retail calls ILT 0x0000510F (body 0x0060AA10) here.
+#pragma comment(linker, "/alternatename:?getName@Rva006169D0Item@@QAE?AVBFMERetailAsciiString@@XZ=?j_0000510f@@YAXXZ")
 #pragma comment(linker, "/alternatename:?releaseBuffer@BFMERetailAsciiString@@AAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
 #pragma comment(linker, "/alternatename:?releaseBuffer@BFMERetailAsciiString@@QAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
 // stlport

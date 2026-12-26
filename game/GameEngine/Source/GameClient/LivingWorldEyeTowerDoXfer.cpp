@@ -35,6 +35,93 @@ public:
 	float y;
 };
 
+extern void j_00046af1( void );
+typedef void (__cdecl *ConstructCoord2D)( Coord2D *destination, const Coord2D &value );
+
+static __forceinline Coord2D *constructCopies( Coord2D *first, Coord2D *last, Coord2D *result )
+{
+	if (first != last)
+	{
+		do
+		{
+			((ConstructCoord2D)j_00046af1)(result, *first);
+			++first;
+			++result;
+		}
+		while (first != last);
+	}
+	return result;
+}
+
+static __forceinline Coord2D *constructFill( Coord2D *result, unsigned int count, const Coord2D &value )
+{
+	for (; count > 0; --count)
+	{
+		((ConstructCoord2D)j_00046af1)(result, value);
+		++result;
+	}
+	return result;
+}
+
+// The reallocating insert at 0x001E9020 constructs every element through ILT 0x00046AF1.
+// This copy compiles to those bytes, as Rva001E9020VectorInsertOverflowBody.cpp does for
+// its eight-byte element. The instantiations after it keep the rows this file carries.
+namespace _STL
+{
+template <> inline __declspec(noinline) void vector<Coord2D, allocator<Coord2D> >::_M_insert_overflow(
+	Coord2D *position, const Coord2D &value, const __false_type &, size_type fillLength, bool atEnd)
+{
+	unsigned int oldSize = (unsigned int)(_M_finish - _M_start);
+	const unsigned int &growth = oldSize < fillLength ? fillLength : oldSize;
+	unsigned int length = growth + oldSize;
+
+	Coord2D *newStart;
+	if (length)
+		newStart = (Coord2D *)__node_alloc<true, 0>::allocate(length * sizeof(Coord2D));
+	else
+		newStart = 0;
+
+	Coord2D *newFinish = constructCopies(_M_start, position, newStart);
+
+	if (fillLength == 1)
+	{
+		((ConstructCoord2D)j_00046af1)(newFinish, value);
+		++newFinish;
+	}
+	else
+	{
+		newFinish = constructFill(newFinish, fillLength, value);
+	}
+
+	if (!atEnd)
+	{
+		Coord2D *last = _M_finish;
+		if (position != last)
+		{
+			Coord2D *cur = position;
+			do
+			{
+				((ConstructCoord2D)j_00046af1)(newFinish, *cur);
+				++cur;
+				++newFinish;
+			}
+			while (cur != last);
+		}
+	}
+
+	if (_M_start)
+		__node_alloc<true, 0>::deallocate(_M_start,
+			(unsigned int)(_M_end_of_storage._M_data - _M_start) * sizeof(Coord2D));
+
+	_M_finish = newFinish;
+	_M_start = newStart;
+	_M_end_of_storage._M_data = newStart + length;
+}
+template void vector<Coord2D, allocator<Coord2D> >::_M_set(Coord2D *start, Coord2D *finish, Coord2D *endOfStorage);
+template Coord2D *__copy(Coord2D *first, Coord2D *last, Coord2D *result, const random_access_iterator_tag &, int *);
+template Coord2D *__copy_ptrs(Coord2D *first, Coord2D *last, Coord2D *result, const __false_type &);
+}
+
 // The global at 0x012F0898 is retail's `GameLogic *TheGameLogic`; this TU
 // reads two of its fields through an address-derived view, re-reading the
 // global at each use as the body does.

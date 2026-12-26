@@ -128,9 +128,13 @@ public:
 	~Rva000F9C60WideText() {}
 };
 
-// The 28-byte record the tracker copies out of Object +0x374 and back.
-struct Rva000F9C60Naming
+// The 28-byte record the tracker copies out of Object +0x374 and back. The
+// ledger holds its destructor (0x000CFA40, ILT 0x0002671F) under this name.
+#define Rva000F9C60Naming Gen_000F9C60
+class Gen_000F9C60
 {
+public:
+	~Gen_000F9C60() {}
 	Int m_00;
 	Int m_04;
 	Int m_08;

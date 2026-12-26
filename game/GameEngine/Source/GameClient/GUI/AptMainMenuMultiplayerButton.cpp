@@ -76,7 +76,10 @@ public:
 	void fire( void *target, const char *name, int a, int b, int c, int d, int e, int f );
 };
 
-extern Rva00579160Manager *Rva00579160TheManager;
+// Retail global 0x012F19E8; canonical definition in GameClient/GUI/WindowManager.cpp.
+class WindowManager;
+extern WindowManager *g_rva012F19E8WindowManager;
+#define Rva00579160TheManager ((Rva00579160Manager *)g_rva012F19E8WindowManager)
 
 class BfmeAptScreenMainMenu
 {
@@ -124,3 +127,8 @@ void BfmeAptScreenMainMenu::rva0051DB30MultiplayerButtonPressed( const char *nam
 			m_target, "StartMultiplayerNav", 0, 0, 0, 0, 0, 0 );
 	}
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x0046CBF0
+#pragma comment(linker, "/alternatename:?bfme_setAptText@Rva00579160Manager@@QAEXABVBFMERetailAsciiString@@ABVUnicodeString@@@Z=?bfme_setAptText@WindowManager@@QAEXABVAsciiString@@ABVUnicodeString@@@Z")

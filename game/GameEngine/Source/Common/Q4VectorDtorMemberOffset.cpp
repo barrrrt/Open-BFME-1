@@ -28,6 +28,10 @@
 // spelling is the matched name available for 0x00887940, not a claim about the
 // subobject's size or the enclosing vector element's identity.
 
+// Only the destructor is instantiated, and _Destroy names the owned member
+// itself: otherwise this file also emits element destructor and __copy_trivial
+// copies that are not the retail bodies of those names.
+
 #include <vector>
 
 struct BFMEPlayerTemplateAsciiString
@@ -35,7 +39,7 @@ struct BFMEPlayerTemplateAsciiString
 	~BFMEPlayerTemplateAsciiString();
 };
 
-#define Q4_STRING_ELEM( T, SIZE, OFFSET )                                 	struct T                                                              	{                                                                     		char m_lead[ OFFSET ];                                            		BFMEPlayerTemplateAsciiString m_owned;                                              		char m_trail[ SIZE - OFFSET - 1 ];                                	};                                                                    	template class _STL::vector<T >;
+#define Q4_STRING_ELEM( T, SIZE, OFFSET )                                 	struct T                                                              	{                                                                     		char m_lead[ OFFSET ];                                            		BFMEPlayerTemplateAsciiString m_owned;                                              		char m_trail[ SIZE - OFFSET - 1 ];                                	};                                                                    	_STLP_BEGIN_NAMESPACE _STLP_TEMPLATE_NULL inline void _Destroy<T >( T *p ) { p->m_owned.~BFMEPlayerTemplateAsciiString(); } _STLP_END_NAMESPACE template _STL::vector<T, _STL::allocator<T > >::~vector();
 
 Q4_STRING_ELEM( Gen000FF7D0, 0x10, 0xc )
 Q4_STRING_ELEM( Gen00294280, 0x8, 0x4 )

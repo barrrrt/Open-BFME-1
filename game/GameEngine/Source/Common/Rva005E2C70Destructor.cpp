@@ -13,7 +13,9 @@ struct GenNode_006fa270
 
 	void unlink(void) throw();
 
-	~GenNode_006fa270(void) { unlink(); }
+	// Declared only: retail jumps to 0x001DA440, which is the whole destructor.
+	// An inline body here would emit a second, different copy of it.
+	~GenNode_006fa270(void) throw();
 };
 
 class V3NodeHead

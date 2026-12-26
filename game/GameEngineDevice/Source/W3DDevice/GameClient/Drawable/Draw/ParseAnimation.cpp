@@ -6,12 +6,13 @@
 
 
 struct FieldParse;
-extern const FieldParse g_011240A0[];
+class INI;
 
 template <typename T>
 class StringBase
 {
     friend class AsciiString;
+    friend struct Rva00774090Element;
 
 public:
     StringBase()
@@ -19,7 +20,9 @@ public:
     {
     }
 
-    StringBase(const StringBase<T> &source);
+private:
+    StringBase(const StringBase<T> &source); // AAE, retail 0x00887B60
+public:
     void set(const StringBase<T> &source);
     StringBase<T> &operator=(const StringBase<T> &source)
     {
@@ -81,6 +84,58 @@ class INI
 public:
     AsciiString getNextAsciiString();
     void initFromINI(void *instance, const FieldParse *fieldParse);
+    const char *getNextToken(const char *seps = 0);
+    static float scanReal(const char *token);
+    static void parseAsciiString(INI *ini, void *instance, void *store, const void *userData);
+    static void parseBool(INI *ini, void *instance, void *store, const void *userData);
+    static void parseIndexList(INI *ini, void *instance, void *store, const void *userData);
+    static void parseInt(INI *ini, void *instance, void *store, const void *userData);
+    static void parseReal(INI *ini, void *instance, void *store, const void *userData);
+};
+// Copy of the W3DModelDraw.cpp field parser, retail 0x0075B800; it is static there.
+// Its two floats sit at +0x1C and +0x20 of the element.
+inline __declspec(noinline) void parseRealRange(INI *ini, void *instance, void *, const void *)
+{
+    struct Rva0075B800RangeView
+    {
+        char m_rva0075B800Prefix[0x1c];
+        Real m_animMinSpeedFactor;
+        Real m_animMaxSpeedFactor;
+    };
+    Rva0075B800RangeView *range = (Rva0075B800RangeView *)instance;
+    const char *token = ini->getNextToken();
+    range->m_animMinSpeedFactor = ini->scanReal(token);
+    token = ini->getNextToken();
+    range->m_animMaxSpeedFactor = ini->scanReal(token);
+}
+
+struct FieldParse
+{
+	const char *token;
+	void (*parse)( INI *ini, void *instance, void *store, const void *userData );
+	const void *userData;
+	int offset;
+};
+
+extern const char *AnimModeNames012BB5BC[]; // retail VA 0x012BB5BC
+
+// Retail .rdata VA 0x011240A0 (176 B + 16 B terminator): the Animation block
+// fields. Slots and offsets are read from the retail table.
+extern const FieldParse g_011240A0[];
+const FieldParse g_011240A0[] =
+{
+    { "AnimationName", INI::parseAsciiString, 0, 0x08 },
+    { "AnimationMode", INI::parseIndexList, AnimModeNames012BB5BC, 0x14 },
+    { "Distance", INI::parseReal, 0, 0x0C },
+    { "AnimationBlendTime", INI::parseReal, 0, 0x18 },
+    { "AnimationMustCompleteBlend", INI::parseBool, 0, 0x24 },
+    { "AnimationSpeedFactorRange", parseRealRange, 0, 0x00 },
+    { "UseWeaponTiming", INI::parseBool, 0, 0x25 },
+    { "AnimationPriority", INI::parseInt, 0, 0x28 },
+    { "FadeBeginFrame", INI::parseReal, 0, 0x2C },
+    { "FadeEndFrame", INI::parseReal, 0, 0x30 },
+    { "FadingIn", INI::parseBool, 0, 0x34 },
+    { 0, 0, 0, 0 }
 };
 
 class Gen_uw_000448d2
@@ -186,3 +241,6 @@ __declspec(noinline) static void parseAnimation(INI *ini, void *instance, void *
 }
 
 void (*volatile g_parseAnimationAnchor)(INI *, void *, void *, const void *) = parseAnimation;
+
+// 0x000448D2 (ILT, body 0x00762250): the Animation element destructor.
+#pragma comment(linker, "/alternatename:??1Gen_uw_000448d2@@QAE@XZ=??1Gen_00762250@@QAE@XZ")

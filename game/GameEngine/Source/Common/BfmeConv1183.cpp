@@ -24,9 +24,7 @@ public:
 		const int myLength = m_data.m_data ? m_data.m_data->length : 0;
 		const char *myData = m_data.m_data ? &m_data.m_data->data[0] : "";
 		const int result = memcmp(myData, data, myLength < length ? myLength : length);
-		if (result != 0)
-			return result;
-		return myLength - length;
+		return result != 0 ? result : myLength - length;	// 0x0005FEB0
 	}
 
 	StringBase<char> m_data;
@@ -132,3 +130,6 @@ bool BfmeW1183::bfmeClose1183(unsigned int i)
 
 	return true;
 }
+
+// 0x00887940: StringBase<char>::releaseBuffer.
+#pragma comment(linker, "/alternatename:?bfmeFree1183@BfmeStr1183@@QAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")

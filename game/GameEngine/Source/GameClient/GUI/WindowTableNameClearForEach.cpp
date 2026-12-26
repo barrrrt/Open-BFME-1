@@ -87,7 +87,7 @@ struct NameClearFunctor00462540
 	void operator()(_STL::pair<const AsciiString, WindowRecord> &record)
 	{
 		if (record.second.m_name.compare(m_name) == 0)
-			record.second.m_name.clear();
+			record.second.m_name.StringBase<char>::clear();
 	}
 	AsciiString m_name;
 };

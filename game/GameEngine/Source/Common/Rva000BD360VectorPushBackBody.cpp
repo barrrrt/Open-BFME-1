@@ -34,6 +34,10 @@ class allocator
 };
 
 void __cdecl Bfme000BD360Construct( P5Elem000BD360 *destination, const P5Elem000BD360 &value );
+// Retail ILT 0x0000A97A -> 0x000B95B0, the element's copy construct.
+#pragma comment(linker, "/alternatename:?Bfme000BD360Construct@_STL@@YAXPAUP5Elem000BD360@@ABU2@@Z=?j_0000a97a@@YAXXZ")
+// Retail ILT 0x0002DFF1 -> 0x000BC2E0, the vector teardown.
+#pragma comment(linker, "/alternatename:?_M_clear@?$vector@UP5Elem000BD360@@V?$allocator@UP5Elem000BD360@@@_STL@@@_STL@@IAEXXZ=?j_0002dff1@@YAXXZ")
 // The node allocator's pool entry points are private STLport members
 // (_STL::__node_alloc<true, 0>::_M_allocate at 0x0082E540, _M_deallocate at
 // 0x0082E5F0); these TU-local helpers reach them under their real names.

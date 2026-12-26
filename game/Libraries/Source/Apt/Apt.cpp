@@ -293,7 +293,7 @@ private:
 	Rva00892640Item *m_items;
 	Rva00892640Item m_storage[2];
 };
-extern Gen_uw_00893e70 *g_rva013377F0;
+Gen_uw_00893e70 *g_rva013377F0 = 0;		// 0x013377F0
 
 struct BfmeThingUEWConfig;
 struct BfmeThingUEW

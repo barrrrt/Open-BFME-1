@@ -55,6 +55,9 @@
 //-----------------------------------------------------------------------------
 // USER INCLUDES //////////////////////////////////////////////////////////////
 //-----------------------------------------------------------------------------
+// The Zero Hour inline body is not retail's 0x004D7AC0; keep it off that name.
+// Declare that name only; the inline body gets a local one.
+#define getLadderIP(x) getLadderIP( void ) const; inline AsciiString getLadderIP_PopupView(x)
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
 
 #include "Common/GlobalData.h"
@@ -72,6 +75,7 @@
 #include "GameNetwork/GameSpy/PeerDefs.h"
 //#include "GameNetwork/GameSpy/PeerThread.h"
 #include "GameNetwork/GameSpyOverlay.h"
+#undef getLadderIP
 
 // Retail inlines ~AsciiString at every scope exit and calls
 // StringBase<char>::releaseBuffer (0x00887940) directly, never the

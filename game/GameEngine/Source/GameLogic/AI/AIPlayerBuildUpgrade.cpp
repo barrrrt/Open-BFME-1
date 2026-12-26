@@ -65,6 +65,13 @@ static inline void bfmeConcat(AsciiString &dst, const AsciiString &src)
 	((StringBase<char> *)&dst)->concat(s.str(), s.getLength());
 }
 
+// The header's operator==(AsciiString, AsciiString), inlined to StringBase's
+// (0x0007FFF0) without leaving an out-of-line copy of it here.
+static __forceinline bool sameString(const AsciiString &a, const AsciiString &b)
+{
+	return (const StringBase<char> &)a == (const StringBase<char> &)b;
+}
+
 class ThingTemplate;
 class Player;
 
@@ -246,18 +253,18 @@ void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 	// See if it is in progress.
 	if (m_player->hasUpgradeInProduction(curUpgrade)) {
 		AsciiString msg = TheNameKeyGenerator->keyToName(m_player->getPlayerNameKey());
-		msg.concat(" already has upgrade ");
-		msg.concat(upgrade);
-		msg.concat(" queued.  Ignoring request.");
+		msg.StringBase<char>::concat(" already has upgrade ");
+		msg.StringBase<char>::concat(upgrade);
+		msg.StringBase<char>::concat(" queued.  Ignoring request.");
 		TheScriptEngine->AppendDebugMessage( msg, false);
 		return;
 	}
 	// See if it is in progress.
 	if (m_player->hasUpgradeComplete(curUpgrade)) {
 		AsciiString msg = TheNameKeyGenerator->keyToName(m_player->getPlayerNameKey());
-		msg.concat(" already has upgrade ");
-		msg.concat(upgrade);
-		msg.concat(" completed.  Ignoring request.");
+		msg.StringBase<char>::concat(" already has upgrade ");
+		msg.StringBase<char>::concat(upgrade);
+		msg.StringBase<char>::concat(" completed.  Ignoring request.");
 		TheScriptEngine->AppendDebugMessage( msg, false);
 		return;
 	}
@@ -266,9 +273,9 @@ void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 	// No money.
 	if( TheUpgradeCenter->canAffordUpgrade( m_player, curUpgrade, NULL, FALSE ) == FALSE ) {
 		AsciiString msg = TheNameKeyGenerator->keyToName(m_player->getPlayerNameKey());
-		msg.concat(" lacks money to build upgrade ");
-		msg.concat(upgrade);
-		msg.concat(" at this time.  Ignoring request.");
+		msg.StringBase<char>::concat(" lacks money to build upgrade ");
+		msg.StringBase<char>::concat(upgrade);
+		msg.StringBase<char>::concat(" at this time.  Ignoring request.");
 		TheScriptEngine->AppendDebugMessage( msg, false);
 		return;
 	}
@@ -294,7 +301,7 @@ void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 			if (commandButton==NULL) continue;
 			if (commandButton->getName().StringBase<char>::isEmpty() )	continue;
 			if (commandButton->getUpgradeTemplate() == NULL )	continue;
- 			if (commandButton->getUpgradeTemplate()->getUpgradeName() == curUpgrade->getUpgradeName()) {
+ 			if (sameString(commandButton->getUpgradeTemplate()->getUpgradeName(), curUpgrade->getUpgradeName())) {
 				canUpgradeHere = true;
 				buttonThing = commandButton->getThingTemplate();
 			}
@@ -306,10 +313,10 @@ void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 		// Try to queue it.
 		if (pu->queueUpgrade(curUpgrade, buttonThing)) {
 			AsciiString msg = TheNameKeyGenerator->keyToName(m_player->getPlayerNameKey());
-			msg.concat(" queues ");
-			msg.concat(curUpgrade->getUpgradeName());
-			msg.concat(" at ");
-			msg.concat(factory->getTemplate()->getName());
+			msg.StringBase<char>::concat(" queues ");
+			msg.StringBase<char>::concat(curUpgrade->getUpgradeName());
+			msg.StringBase<char>::concat(" at ");
+			msg.StringBase<char>::concat(factory->getTemplate()->getName());
 			TheScriptEngine->AppendDebugMessage( msg, false);
 			return;
 		}
@@ -317,7 +324,7 @@ void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 
 	AsciiString msg = TheNameKeyGenerator->keyToName(m_player->getPlayerNameKey());
 	((StringBase<char> *)&msg)->concat(" lacks factory to build upgrade ", 32);
-	msg.concat(upgrade);
+	msg.StringBase<char>::concat(upgrade);
 	((StringBase<char> *)&msg)->concat(" at this time.  Ignoring request.", 33);
 	TheScriptEngine->AppendDebugMessage( msg, false);
 	return;

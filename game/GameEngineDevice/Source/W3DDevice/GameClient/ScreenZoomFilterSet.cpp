@@ -4,11 +4,14 @@
 // Slot 0 identifies matched ScreenZoomFilter::init at 0x007D2390.
 class TextureBaseClass;
 class VertexMaterialClass{public:virtual void Delete_This();int refs;enum PresetType{PRELIT_DIFFUSE};static VertexMaterialClass*Get_Preset(PresetType);void Release_Ref(){if(!--refs)Delete_This();}};
-extern VertexMaterialClass *ScreenMaterial;extern unsigned TheBoxTextureDirtyMask;
 
 void BaseHeightMapScorchSetShader(const ShaderClass&);
 void BoxSetTexture(unsigned,TextureBaseClass*&);
-class DX8Wrapper{public:static void Apply_Render_State_Changes();static void Set_DX8_Render_State(unsigned long,unsigned);};
+// The material slot (VA 0x01340EC4) and the change mask (VA 0x0133F49C) are
+// DX8Wrapper::render_state.material and render_state_changed.
+struct RenderStateStruct{unsigned shader;VertexMaterialClass *material;};
+class DX8Wrapper{public:static void Apply_Render_State_Changes();static void Set_DX8_Render_State(unsigned long,unsigned);protected:static RenderStateStruct render_state;static unsigned render_state_changed;};
+class ZoomStateAccess:public DX8Wrapper{public:static __forceinline VertexMaterialClass *&material(){return render_state.material;}static __forceinline unsigned &changed(){return render_state_changed;}};
 // Retail's writable-global pointer (0x012ED5C8), defined once in
 // Common/GlobalData.cpp.  The canonical spelling is what links; GlobalData's
 // setTimeOfDay (retail 0x00082AA0 through ILT 0x0000BA64) is called on it
@@ -146,9 +149,12 @@ int ScreenZoomFilter::set(FilterModes mode){
    else{ZoomFadeValue=0;zoomTacticalView()->setMode(0);zoomTacticalView()->setFilter(0);ZoomCurrentFrame=0;ZoomFadeDirection=0;}
   }
   VertexMaterialClass *vmat=VertexMaterialClass::Get_Preset(VertexMaterialClass::PRELIT_DIFFUSE);
-  if(vmat)++vmat->refs;if(ScreenMaterial)ScreenMaterial->Release_Ref();ScreenMaterial=vmat;TheBoxTextureDirtyMask|=0x4000;if(vmat)vmat->Release_Ref();
+  if(vmat)++vmat->refs;if(ZoomStateAccess::material())ZoomStateAccess::material()->Release_Ref();ZoomStateAccess::material()=vmat;ZoomStateAccess::changed()|=0x4000;if(vmat)vmat->Release_Ref();
   BaseHeightMapScorchSetShader(ShaderClass::_PresetOpaqueShader);BoxSetTexture(0,texture);DX8Wrapper::Apply_Render_State_Changes();DX8Wrapper::Set_DX8_Render_State(23,8);DX8Wrapper::Set_DX8_Render_State(14,0);DX8Wrapper::Apply_Render_State_Changes();return true;
  }
  return false;
 }
 
+
+// Retail 0x000173C3 jumps to the matched DX8Wrapper::Set_Shader at 0x006C5AC0.
+#pragma comment(linker, "/alternatename:?BaseHeightMapScorchSetShader@@YAXABVShaderClass@@@Z=?j_000173c3@@YAXXZ")

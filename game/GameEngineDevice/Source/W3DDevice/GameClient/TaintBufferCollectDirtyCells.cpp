@@ -16,6 +16,27 @@
 #define _BFME_RETAIL_TREE_INSERT_LAYOUT
 #include <set>
 
+// The set<int> insert at 0x002348E0 is owned by stlport_rb_tree_int_set_insert.cpp;
+// declare it here so this unit does not emit a copy that differs from retail.
+namespace _STL {
+template <> _Rb_tree_iterator<int, _Nonconst_traits<int> >
+_Rb_tree<int, int, _Identity<int>, less<int>, allocator<int> >::_M_insert(
+	_Rb_tree_node_base *, _Rb_tree_node_base *, const int &, _Rb_tree_node_base *);
+}
+
+// Retail clears the set through the folded _M_erase at 0x00234730, which the
+// ledger matches under this four-byte element.
+struct Gen_t_00234730_m4pod
+{
+	int m_value;
+};
+
+namespace _STL {
+template <> void _Rb_tree<Gen_t_00234730_m4pod, Gen_t_00234730_m4pod,
+	_Identity<Gen_t_00234730_m4pod>, less<Gen_t_00234730_m4pod>,
+	allocator<Gen_t_00234730_m4pod> >::_M_erase(_Rb_tree_node<Gen_t_00234730_m4pod> *);
+}
+
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/texture.h
 class TextureBaseClass
 {
@@ -33,23 +54,6 @@ public:
 			m_p->Release_Ref();
 	}
 	TextureBaseClass *m_p;
-};
-
-class BfmeListHeader
-{
-public:
-	void *m_unused;
-	BfmeListHeader *m_parent;
-	BfmeListHeader *m_right;
-	BfmeListHeader *m_left;
-};
-
-class BfmeShroudList
-{
-public:
-	void bfmeErase(BfmeListHeader *node);
-	BfmeListHeader *m_header;
-	unsigned int m_size;
 };
 
 class TaintBuffer
@@ -84,17 +88,7 @@ public:
 // ?collectDirtyCells@TaintBuffer@@QAEXXZ
 void TaintBuffer::collectDirtyCells()
 {
-	{
-		BfmeShroudList *tree = (BfmeShroudList *)&m_dirty;
-		if (tree->m_size != 0)
-		{
-			tree->bfmeErase(tree->m_header->m_parent);
-			tree->m_header->m_right = tree->m_header;
-			tree->m_header->m_parent = 0;
-			tree->m_header->m_left = tree->m_header;
-			tree->m_size = 0;
-		}
-	}
+	reinterpret_cast<_STL::set<Gen_t_00234730_m4pod> &>(m_dirty).clear();
 
 	unsigned char *a = m_referenceCellLevels;
 	unsigned char *cellLevel = m_cellLevels;

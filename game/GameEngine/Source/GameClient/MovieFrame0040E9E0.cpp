@@ -56,6 +56,8 @@ struct Engine007629F0;
 // Retail 0x012ED524: use the existing data owner; retain the local pointee view.
 extern class GameEngine *TheGameEngine;
 static inline Engine0040E9E0 *engineGlobal() { return (Engine0040E9E0 *)reinterpret_cast<Engine007629F0 *>(TheGameEngine); }
+// Timer frequency at retail VA 0x012F1278, zero before Display reads it.
+__int64 Counter0040F780 = 0;
 // ?Previous0040E9E0@@3_JA: eight retail initial bytes are zero.
 __int64 Previous0040E9E0 = 0;
 // ?Elapsed0040E9E0@@3_JA: eight retail initial bytes are zero.
@@ -64,12 +66,13 @@ __int64 Elapsed0040E9E0 = 0;
 __int64 Current0040E9E0 = 0;
 // Retail 0x012F1290 is the recorded 8-byte quotient cell ?g_Va012F1290@@3_JC
 // (Display.cpp); the old Threshold0040E9E0 spelling named the user, not the datum.
-extern __int64 g_Va012F1290;
+extern volatile __int64 g_Va012F1290;
 // ?Trace0040E9E0@@3_NA: retail initial byte is zero.
 bool Trace0040E9E0 = false;
 // ?Sum0040E9E0@@3NA: eight retail initial bytes are zero.
 double Sum0040E9E0 = 0.0;
-extern double Interval0040F780;
+// Frame interval in milliseconds, retail VA 0x012F12A8, zero until Display sets it.
+double Interval0040F780 = 0.0;
 extern int Count0040E9E0;
 extern "C" int __identifier("?Count0040E9E0@@3HA") = 0;
 struct MovieOpen0040E3B0 {
@@ -183,7 +186,7 @@ unsigned MovieOpen0040E3B0::frame0040E9E0(int force)
             return 0;
         }
         Elapsed0040E9E0 = Current0040E9E0 - Previous0040E9E0;
-        if (Elapsed0040E9E0 > g_Va012F1290)
+        if (Elapsed0040E9E0 > const_cast<__int64 &>(g_Va012F1290))
             sprintf(text, "%d", stream34->frame());
         Previous0040E9E0 = Current0040E9E0;
         if (stream34->ready(flags38))

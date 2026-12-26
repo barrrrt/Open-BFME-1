@@ -6,6 +6,8 @@
 // retail's 0x000C8B80 (+0x114) and emits that COMDAT copy; rename it so only
 // retail-equal copies carry the name. Inlined calls are unchanged.
 #define getDrawModuleInfo getDrawModuleInfo_LocalView
+// Likewise ModuleInfo::getNthData, whose Nugget view here differs.
+#define getNthData getNthData_LocalView
 #include "ascii_string.h"
 
 template<> inline bool StringBase<char>::isEmpty() const { return m_data == 0 || m_data->length == 0; }
@@ -167,8 +169,8 @@ Int W3DShrubBuffer::rva007209F0(const AsciiString &templateName, Int shadowKind,
 
 	Int index = -2;
 	for (Int i = 0; i < m_numTreeTypes; ++i) {
-		if (m_treeTypes[i].m_modelName.compareNoCase(data->m_modelName) == 0 &&
-			m_treeTypes[i].m_nameC.compareNoCase(data->m_nameC) == 0) {
+		if (m_treeTypes[i].m_modelName.StringBase<char>::compareNoCase(data->m_modelName) == 0 &&
+			m_treeTypes[i].m_nameC.StringBase<char>::compareNoCase(data->m_nameC) == 0) {
 			index = i;
 			break;
 		}

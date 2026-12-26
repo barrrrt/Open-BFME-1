@@ -1,6 +1,4 @@
-// cl: /DNDEBUG /MD /EHsc
-#pragma comment(linker, "/alternatename:?releaseBuffer@BFMERetailAsciiString@@AAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
-#pragma comment(linker, "/alternatename:?releaseBuffer@BFMERetailAsciiString@@QAEXXZ=?releaseBuffer@?$StringBase@D@@AAEXXZ")
+// cl: /DNDEBUG /MD /EHsc /Igame/Libraries/Source/WWVegas/WWLib
 //
 // The non-virtual destructor of the 96-byte element walked by the vector
 // operations at 0x000FAF90 and 0x000FAFF0. Retail 0x000D1690 destroys the
@@ -14,24 +12,9 @@
 // the real WorkerAIUpdateModuleData destructor is the 79-byte 0x00124510 body
 // (AudioEventRTS at +0x90, then its base at +0), matched separately.
 
-class BFMERetailAsciiString
-{
-public:
-	void releaseBuffer();
-	void *m_data;
-};
-
-// The element's string member destroys through a differently named helper so
-// this TU emits no ??1BFMERetailAsciiString COMDAT: retail has exactly one
-// selected copy of that thunk (the ledger's 0x0000D828 carve), and every
-// emitter here collided with it (census duplicate, 28 units). The inline body
-// is unchanged, so the call sites still inline to releaseBuffer 0x00887940.
-class BfmeRetString : public BFMERetailAsciiString
-{
-public:
-	BfmeRetString() { }
-	~BfmeRetString() { releaseBuffer(); }
-};
+// StringBase<char>::releaseBuffer is spelled as in UnitRevivalTrackerRevive000FAB10.cpp,
+// so both copies of this destructor are the same COMDAT.
+#include "ascii_string.h"
 
 class Gen_000F9C60
 {
@@ -45,7 +28,7 @@ public:
 	~BfmeVecElem_000FAFF0();
 
 private:
-	BfmeRetString m_name;			// +0x00
+	AsciiString m_name;			// +0x00
 	char m_bfmeGap[0x40];				// +0x04
 	Gen_000F9C60 m_audioEvent;			// +0x44
 };

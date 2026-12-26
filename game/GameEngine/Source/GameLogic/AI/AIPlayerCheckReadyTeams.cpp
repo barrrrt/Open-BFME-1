@@ -158,6 +158,10 @@ public:
 
 extern ScriptEngine *TheScriptEngine;
 
+// These inline getName views are only used inline here; the retail body of
+// Team::getName is 0x000EC5E0.
+#define getName getName_CheckReadyLocalView
+
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/Team.h
 class TeamPrototype
 {
@@ -196,7 +200,8 @@ public:
 			return AsciiString::TheEmptyString;
 		return m_proto->m_name;
 	}
-	Bool isIdle(void) const { return ((const Rva000EDB30Team *)this)->isIdle(); }
+	// Own name: Common/RTS/Team.cpp defines Team::isIdle.
+	Bool isIdle_LocalView(void) const { return ((const Rva000EDB30Team *)this)->isIdle(); }
 	void setActiveLocal(void) { if (!m_active) { m_created = true; m_active = true; } }
 	DLINK_ITERATOR<Object> iterate_TeamMemberList(void) const
 	{
@@ -303,7 +308,7 @@ void AIPlayer::checkReadyTeams( void )
 					anyIdle = allIdle;
 				}
 			} else {
-				allIdle = team->m_team->isIdle();
+				allIdle = team->m_team->isIdle_LocalView();
 				for (DLINK_ITERATOR<Object> iter = team->m_team->iterate_TeamMemberList(); !iter.done(); iter.advance()) {
 					Object *obj = iter.cur();
 					if (bfmeObjectAI(obj) && bfmeObjectAI(obj)->isIdle()) {

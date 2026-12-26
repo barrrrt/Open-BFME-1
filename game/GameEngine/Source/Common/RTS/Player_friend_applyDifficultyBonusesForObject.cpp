@@ -36,7 +36,7 @@ class AsciiString
 public:
 	AsciiString() : m_data(0) {}
 	~AsciiString() { ((StringBase<char> *)this)->releaseBuffer(); }
-	void set(const char *text);
+	AsciiString &operator=(const char *text);	// 0x00062040
 	const char *str() const { return m_data ? m_data + 8 : ""; }
 
 private:
@@ -133,13 +133,13 @@ void Player::friend_applyDifficultyBonusesForObject(Object *obj, Bool apply)
 		switch (m_ai->getAIDifficulty())
 		{
 		case DIFFICULTY_EASY:
-			name.set("Upgrade_EasyAIMultiPlayer");
+			name = "Upgrade_EasyAIMultiPlayer";
 			break;
 		case DIFFICULTY_NORMAL:
-			name.set("Upgrade_MediumAIMultiPlayer");
+			name = "Upgrade_MediumAIMultiPlayer";
 			break;
 		case DIFFICULTY_HARD:
-			name.set("Upgrade_HardAIMultiPlayer");
+			name = "Upgrade_HardAIMultiPlayer";
 			break;
 		}
 	}
@@ -148,13 +148,13 @@ void Player::friend_applyDifficultyBonusesForObject(Object *obj, Bool apply)
 		switch (TheGameLogic->m_gameDifficulty)
 		{
 		case DIFFICULTY_EASY:
-			name.set("Upgrade_EasyAISinglePlayer");
+			name = "Upgrade_EasyAISinglePlayer";
 			break;
 		case DIFFICULTY_NORMAL:
-			name.set("Upgrade_MediumAISinglePlayer");
+			name = "Upgrade_MediumAISinglePlayer";
 			break;
 		case DIFFICULTY_HARD:
-			name.set("Upgrade_HardAISinglePlayer");
+			name = "Upgrade_HardAISinglePlayer";
 			break;
 		}
 	}

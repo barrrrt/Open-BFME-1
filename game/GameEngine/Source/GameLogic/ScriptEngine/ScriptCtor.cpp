@@ -7,28 +7,22 @@ class Xfer;
 
 #include "ascii_string.h"
 
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/Snapshot.h
-class Snapshot
-{
-public:
-	Snapshot() {}
-	virtual ~Snapshot();
-
-protected:
-	virtual void crc( Xfer *xfer ) = 0;
-	virtual void xfer( Xfer *xfer ) = 0;
-	virtual void loadPostProcess() = 0;
-};
-
+// Retail reaches 0x00352C20 through ILT 0x0003F94F; BfmeConv1653.cpp holds that body.
+#pragma comment(linker, "/alternatename:??1Script@@MAE@XZ=??1Script@@UAE@XZ")
+// Vtable 0x010E858C: destructor, 0x00352C00, 0x00352C10 and 0x00350EF0.
+#pragma comment(linker, "/alternatename:?getSnapshotName@Script@@UBEPBDXZ=?name@Rva00352C10Named@@QBEPBDXZ")
+#pragma comment(linker, "/alternatename:?xfer@Script@@UAEXPAVXfer@@@Z=?run@Rva00350EF0@@QAEXPAVGen00350EF0Arg@@@Z")
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/Scripts.h
-class Script : public Snapshot
+class Script
 {
 public:
 	Script();
+protected:
 	virtual ~Script();
-	virtual void crc( Xfer *xfer );
-	virtual void xfer( Xfer *xfer );
 	virtual void loadPostProcess();
+public:
+	virtual const char *getSnapshotName() const;
+	virtual void xfer( Xfer *xfer );
 
 private:
 	AsciiString m_scriptName;
@@ -53,7 +47,8 @@ private:
 	int m_conditionExecutedCount;
 };
 
-Script::Script() :
+// Pick-any: Rva0035D2B0NodeCtor.cpp needs its own visible copy.
+inline __declspec(noinline) Script::Script() :
 	m_delayEvaluationSeconds( 0 ),
 	m_isActive( true ),
 	m_isOneShot( true ),
@@ -71,4 +66,12 @@ Script::Script() :
 	m_curTime( 0.0f ),
 	m_conditionExecutedCount( 0 )
 {
+}
+
+inline void *operator new( unsigned int, void *place ) { return place; }
+
+// ?forceScriptCtor@@YAXPAVScript@@@Z absent-from-retail
+void forceScriptCtor( Script *place )
+{
+	new( place ) Script;
 }

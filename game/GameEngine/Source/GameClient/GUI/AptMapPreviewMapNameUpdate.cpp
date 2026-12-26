@@ -84,6 +84,7 @@ class AptMapPreview
 {
 public:
 	void rva005216B0(MapMetaData *metadata);
+	void rva005216B0Inline(MapMetaData *metadata);
 	void rva00521390(MapMetaData *metadata);
 	void rva00521000(MapMetaData *metadata);
 	void bfmeSetMapTitle(MapMetaData *metadata);
@@ -123,8 +124,10 @@ void AptMapPreview::bfmeSetMapDescriptionLocal(MapMetaData *map)
 	}
 }
 
-// Companion, retail 0x005216B0 (landed in AptMapPreview.cpp).
-void AptMapPreview::rva005216B0(MapMetaData *metadata)
+// Companion, retail 0x005216B0 (landed in AptMapPreview.cpp); retail expands it
+// at the empty-name call only, the other two calls reach that body.
+// ?rva005216B0Inline@AptMapPreview@@QAEXPAVMapMetaData@@@Z absent-from-retail
+__forceinline void AptMapPreview::rva005216B0Inline(MapMetaData *metadata)
 {
 	if (metadata != 0)
 		m_baseString = metadata->m_fileName;
@@ -140,9 +143,9 @@ void AptMapPreview::rva005216B0(MapMetaData *metadata)
 // ?rva005217A0@AptMapPreview@@QAEXABVAsciiString@@@Z
 void AptMapPreview::rva005217A0(const AsciiString &mapName)
 {
-	if (mapName.getLength() == 0)
+	if (mapName.StringBase<char>::getLength() == 0)
 	{
-		rva005216B0(0);
+		rva005216B0Inline(0);
 		return;
 	}
 
@@ -166,3 +169,6 @@ void AptMapPreview::rva005217A0(const AsciiString &mapName)
 		rva005216B0(m_mapData);
 	}
 }
+
+// 0x000263D7 (ILT, body 0x000773E0): the map-cache tree lookup.
+#pragma comment(linker, "/alternatename:?find@MapCache@@QAEPAUMapCacheNode@@ABVAsciiString@@@Z=??$_M_find@VAsciiString@@@?$_Rb_tree@VAsciiString@@URva000773E0Value@@URva000773E0KeyOfValue@@U?$less@VAsciiString@@@_STL@@V?$allocator@URva000773E0Value@@@5@@_STL@@ABEPAU?$_Rb_tree_node@URva000773E0Value@@@1@ABVAsciiString@@@Z")

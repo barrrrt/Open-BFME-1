@@ -26,8 +26,8 @@ struct Region2D
 class Matrix3D;
 // Float globals proved by independent x87 consumers; their semantic names
 // remain unknown. The accompanying pins use RVAs, not absolute image addresses.
-extern Real BfmeCameraGlobal12BB214;
-extern Real BfmeCameraGlobal12F9DBC;
+Real BfmeCameraGlobal12BB214 = 1.0f;	// 0x012BB214
+Real BfmeCameraGlobal12F9DBC;		// 0x012F9DBC, zero in the image
 
 // Opaque ABI views of the two narrow StringBase<char> handles. The existing
 // whole-context destructor owns both releases; this view must not duplicate
@@ -43,7 +43,7 @@ private:
 class AsciiString : public StringBase<char>
 {
 public:
-	void set(const AsciiString &other) { StringBase<char>::set(other); }
+	using StringBase<char>::set;
 };
 
 // Matched at 0x006DFC60.  The field types here reflect the context uses in

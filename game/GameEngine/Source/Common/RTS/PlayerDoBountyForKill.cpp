@@ -2,6 +2,8 @@
 // cl: /DNDEBUG /DWIN32 /D_WINDOWS /D_STLP_USE_STATIC_LIB /MD /EHsc /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad
 // stlport
 
+// Retail calls the ILT entry 0x0001E0AB (body 0x00382C20).
+#pragma comment(linker, "/alternatename:?unidentified_0001e0ab@GameLogicShim@@QAE_NXZ=?j_0001e0ab@@YAXXZ")
 #include "PreRTS.h"
 #include "Common/UnicodeString.h"
 #include "GameClient/Color.h"
@@ -44,6 +46,13 @@ class ScoreKeeper
 {
 public:
 	void addMoneyEarned(Int amount);
+};
+
+// Retail 0x000E8B20, the counter at +0x348 the ledger names by address.
+class Gen_000E8AF0
+{
+public:
+	void bfmeAddCount(Int amount);
 };
 
 class Rva00027D6DMoney
@@ -189,7 +198,7 @@ void Player::doBountyForKill(const Object *killer, const Object *victim)
 		return;
 
 	getMoney()->unidentified_00027d6d(bounty, true);
-	getScoreKeeper()->addMoneyEarned((Int)bounty);
+	reinterpret_cast<Gen_000E8AF0 *>(getScoreKeeper())->bfmeAddCount((Int)bounty);
 
 	// This scope lets the conversion scratch share the later string home.
 	{

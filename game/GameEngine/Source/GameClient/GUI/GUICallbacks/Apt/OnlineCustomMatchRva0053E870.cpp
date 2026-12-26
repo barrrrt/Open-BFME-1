@@ -67,9 +67,8 @@ extern class GameSpyInfoInterface *TheGameSpyInfo;
 class GameSpyStagingRoom
 {
 public:
-	UnicodeString getGameName();
-	AsciiString getLadderIP() const;
-	void setLadderIP( AsciiString ip );
+	UnicodeString getGameName() const;	// 0x00385F20
+	__declspec(noinline) AsciiString getLadderIP() const { return m_ladderIP; }	// 0x004D7AC0
 	unsigned int getExeCRC() { return m_exeCRC; }
 	unsigned int getIniCRC() { return m_iniCRC; }
 	unsigned int getExtraCRC() { return m_extraCRC; }
@@ -85,11 +84,20 @@ public:
 	unsigned int m_exeCRC;
 	unsigned int m_iniCRC;
 	unsigned int m_extraCRC;
-	unsigned char m_gap[ 0x450 - 0x43C ];
+	unsigned char m_gap[ 0x444 - 0x43C ];
+	AsciiString m_ladderIP;
+	unsigned char m_gap448[ 0x450 - 0x448 ];
 	unsigned short m_ladderPort;
 	unsigned char m_padPort[ 2 ];
 	int m_reportedNumPlayers;
 	int m_reportedMaxPlayers;
+};
+
+// 0x004D4810, the staging room's ladder-address setter.
+class Gen004D4810
+{
+public:
+	void bfmeSet( AsciiString value );
 };
 
 class Gen004D4880
@@ -192,11 +200,6 @@ public:
 extern GameSpyPeerMessageQueueInterface *TheGameSpyPeerMessageQueue;
 
 typedef char PeerRequestSizeCheck[ sizeof( PeerRequest ) == 0x194 ? 1 : -1 ];
-class Rva00385F20Room
-{
-public:
-    UnicodeString getGameName() const;
-};
 
 typedef char RoomLayoutCheck[ (int)&( (GameSpyStagingRoom *)0 )->m_ladderPort == 0x450 ? 1 : -1 ];
 
@@ -280,13 +283,13 @@ void BfmeAptScreenOnlineCustomMatch::rva0053E870()
 				else
 				{
 					reinterpret_cast<GameSpyInfo *>(TheGameSpyInfo)->markAsStagingRoomJoiner( selectedID );
-					( (Gen004D4880 *)TheGameSpyGame )->bfmeSet( ((const Rva00385F20Room *)roomToJoin)->getGameName() );
-					TheGameSpyGame->setLadderIP( roomToJoin->getLadderIP() );
+					( (Gen004D4880 *)TheGameSpyGame )->bfmeSet( ((const GameSpyStagingRoom *)roomToJoin)->getGameName() );
+					( (Gen004D4810 *)TheGameSpyGame )->bfmeSet( roomToJoin->getLadderIP() );
 					TheGameSpyGame->setLadderPort( roomToJoin->getLadderPort() );
 					// no password - just join it
 					PeerRequest req;
 					req.peerRequestType = 0xB;
-					req.text = ((const Rva00385F20Room *)srmIt->second)->getGameName().str();
+					req.text = ((const GameSpyStagingRoom *)srmIt->second)->getGameName().str();
 					req.m_stagingRoomId = selectedID;
 					req.password = "";
 					TheGameSpyPeerMessageQueue->addRequest( req );

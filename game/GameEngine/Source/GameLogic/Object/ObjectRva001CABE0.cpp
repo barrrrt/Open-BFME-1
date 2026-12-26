@@ -4,6 +4,8 @@
 // ?rva001CABE0@BfmeSubBIC@@QAEHXZ
 // candidate (wf 001cabe0): Zero Hour Radar::addObject colour-selection shape
 
+// Retail 0x000C9D10 is Player::isPlayerActive (Player.cpp), reached through ILT 0x000179BD.
+#pragma comment(linker, "/alternatename:?active@Rva000DF7F0Player@@QBE_NXZ=?isPlayerActive@Player@@QBE_NXZ")
 #include "../../../Include/Common/ScalarTypes.h"
 
 
@@ -57,7 +59,7 @@ class Player
 {
 public:
 	Relationship getRelationship(const Team *team) const;
-	int getPlayerColor() const { return m_color; }
+	int playerColorField() const { return m_color; }
 
 	unsigned char m_pad00[0x1c4];
 	int m_color;
@@ -164,11 +166,11 @@ int BfmeSubBIC::rva001CABE0()
 		{
 			const Player *player = m_team->getControllingPlayer();
 			if (player != 0)
-				return player->getPlayerColor();
+				return player->playerColorField();
 		}
 
 		return 0xff000000;
 	}
 
-	return colorPlayer->getPlayerColor();
+	return colorPlayer->playerColorField();
 }

@@ -291,7 +291,7 @@ Campaign *CampaignManager::newCampaign(AsciiString name)
 			++it;
 	}
 	Campaign *newCampaign = newInstance(Campaign);
-	newCampaign->m_name.set(name);
+	newCampaign->m_name.StringBase<char>::set(name);
 	m_campaignList.push_back(newCampaign);
 	return newCampaign;
 }

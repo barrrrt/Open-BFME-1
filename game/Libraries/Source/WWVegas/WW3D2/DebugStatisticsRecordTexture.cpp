@@ -26,6 +26,12 @@
 // because renaming a pin is out of scope for this TU, not because the identity
 // is proven; a caller that names either symbol would outrank the inference.
 
+// Both predicates under the names their matched stubs carry (0x0090C620, 0x0090C630).
+#pragma comment(linker, "/alternatename:?Is_Lightmap@?$RefCountPtr@VTextureClass@@@@QBE_NXZ=?m@Gen_0090c620@@QAE_NXZ")
+#pragma comment(linker, "/alternatename:?Is_Procedural@?$RefCountPtr@VTextureClass@@@@QBE_NXZ=?m@Gen_0090c630@@QAE_NXZ")
+// The destructor body at 0x009380E0 is matched under its address-derived name.
+#pragma comment(linker, "/alternatename:??1?$DynamicVectorClass@UTextureStatisticsStruct@@@@UAE@XZ=??1Gen_009380E0@@QAE@XZ")
+
 class TextureBaseClass
 {
 public:

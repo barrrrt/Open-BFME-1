@@ -8,13 +8,24 @@
 // Native frame local reproduces EAX load/store after the visual notification.
 // Constructor and its two member vector destructor ABIs witnessed by retail.
 #include "../../../Include/Common/Enums/GeometryType.h"
-class Gen_uwm_000187d2 { public: ~Gen_uwm_000187d2(); private: char bytes[12]; };
-class Gen_uw_0000ac2c { public: ~Gen_uw_0000ac2c(); private: char bytes[12]; };
+// Shared spelling of the member destructors with TerrainRecordScan001AEFF0.cpp,
+// so every ??1GeometryInfo@@UAE@XZ copy (0x000FFCA0) is the same COMDAT:
+// ILT 0x000187D2 -> 0x000FF7D0 and ILT 0x0000AC2C -> 0x000FF700.
+extern void j_000187d2();
+extern void j_0000ac2c();
+struct ShapeVector001AEFF0 {
+    char bytes[12];
+    ~ShapeVector001AEFF0() { typedef void (__fastcall *Call)(void *); ((Call)j_0000ac2c)(this); }
+};
+struct RecordVector001AEFF0 {
+    char bytes[12];
+    ~RecordVector001AEFF0() { typedef void (__fastcall *Call)(void *); ((Call)j_000187d2)(this); }
+};
 #include "snapshot.h"
 class GeometryInfo : public Snapshot {
     char prefix[0x28];
-    Gen_uw_0000ac2c shapes;
-    Gen_uwm_000187d2 records;
+    ShapeVector001AEFF0 shapes;
+    RecordVector001AEFF0 records;
     char suffix[0x18];
 public:
     GeometryInfo(GeometryType,bool,float,float,float);

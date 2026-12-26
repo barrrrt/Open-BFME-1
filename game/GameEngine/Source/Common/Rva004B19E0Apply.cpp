@@ -1,6 +1,9 @@
 // cl: /DNDEBUG /DWIN32 /MD /EHsc /Iinputs/reference/shims/gamewindow /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Igame/GameEngine/Include/Precompiled /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib
 // stlport
 // Evidence: targets/game/reverse/identity_evidence/004b19e0-window-vector.md
+// Retail calls the status setter at 0x00478420, which the ledger names
+// _bfme_winSetStatus; plain winSetStatus is the body at 0x00840FC0.
+#define winSetStatus _bfme_winSetStatus
 #include "PreRTS.h"
 #include "GameClient/GameWindow.h"
 #include <vector>

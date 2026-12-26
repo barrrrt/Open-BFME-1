@@ -292,3 +292,10 @@ void Formation00231C50::rva00231C50(int arg)
 	for (int i = count - 1; i >= 0; --i)
 		((BfmeAODHordeContainOwner *)this)->addPathPosition(&points[i].position);
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x0022FE20
+#pragma comment(linker, "/alternatename:?BfmeFlightDeckInfoUninitializedCopy@_STL@@YAPAUFlightDeckInfo@FlightDeckBehavior@@PAU23@00ABU__false_type@1@@Z=??$__uninitialized_copy@PAUFlightDeckInfo@FlightDeckBehavior@@PAU12@@_STL@@YAPAUFlightDeckInfo@FlightDeckBehavior@@PAU12@00ABU__false_type@0@@Z")
+// 0x0022FFA0
+#pragma comment(linker, "/alternatename:?addPathPosition@BfmeAODHordeContainOwner@@QAEXPBUCoord3D@@@Z=?bfmePushPosition@BfmePositionHistory@@QAEXPBUCoord3D@@@Z")

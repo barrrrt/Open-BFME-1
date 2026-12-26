@@ -149,9 +149,9 @@ void Rva000F9CF0::xfer(Xfer *xfer)
 	if (xfer->IsStoring())
 	{
 		if (m_image)
-			name.set(m_image->getName());
+			name.StringBase<char>::set(m_image->getName());
 		else
-			name.set(AsciiString::TheEmptyString);
+			name.StringBase<char>::set(AsciiString::TheEmptyString);
 		xfer->xferAsciiString(name);
 	}
 	else

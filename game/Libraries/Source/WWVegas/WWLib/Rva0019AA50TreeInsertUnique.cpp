@@ -37,6 +37,17 @@ typedef _STL::_Rb_tree<Rva0019BC70Key, Rva0019BC70Pair,
 	_STL::_Select1st<Rva0019BC70Pair>, _STL::less<Rva0019BC70Key>,
 	_STL::allocator<Rva0019BC70Pair> > Rva0019BC70Tree;
 
+// The node insert at 0x00198190 is matched in RvaTreeMInsertRva00198190.cpp over the same
+// key and an address-named four-byte value; declare it so no local copy is emitted.
+namespace _STL
+{
+template <> _Rb_tree_iterator<Rva0019BC70Pair, _Nonconst_traits<Rva0019BC70Pair> >
+_Rb_tree<Rva0019BC70Key, Rva0019BC70Pair, _Select1st<Rva0019BC70Pair>, less<Rva0019BC70Key>,
+	allocator<Rva0019BC70Pair> >::_M_insert( _Rb_tree_node_base *, _Rb_tree_node_base *,
+	const Rva0019BC70Pair &, _Rb_tree_node_base * );
+}
+#pragma comment(linker, "/alternatename:?_M_insert@?$_Rb_tree@URva0019BC70Key@@U?$pair@$$CBURva0019BC70Key@@URva0019BC70Value@@@_STL@@U?$_Select1st@U?$pair@$$CBURva0019BC70Key@@URva0019BC70Value@@@_STL@@@3@U?$less@URva0019BC70Key@@@3@V?$allocator@U?$pair@$$CBURva0019BC70Key@@URva0019BC70Value@@@_STL@@@3@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBURva0019BC70Key@@URva0019BC70Value@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBURva0019BC70Key@@URva0019BC70Value@@@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBURva0019BC70Key@@URva0019BC70Value@@@2@0@Z=?_M_insert@?$_Rb_tree@URva0019BC70Key@@U?$pair@$$CBURva0019BC70Key@@URva00198190Value@@@_STL@@U?$_Select1st@U?$pair@$$CBURva0019BC70Key@@URva00198190Value@@@_STL@@@3@U?$less@URva0019BC70Key@@@3@V?$allocator@U?$pair@$$CBURva0019BC70Key@@URva00198190Value@@@_STL@@@3@@_STL@@AAE?AU?$_Rb_tree_iterator@U?$pair@$$CBURva0019BC70Key@@URva00198190Value@@@_STL@@U?$_Nonconst_traits@U?$pair@$$CBURva0019BC70Key@@URva00198190Value@@@_STL@@@2@@2@PAU_Rb_tree_node_base@2@0ABU?$pair@$$CBURva0019BC70Key@@URva00198190Value@@@2@0@Z")
+
 extern template _STL::pair<Rva0019BC70Tree::iterator, bool>
 Rva0019BC70Tree::insert_unique( const Rva0019BC70Pair & );
 

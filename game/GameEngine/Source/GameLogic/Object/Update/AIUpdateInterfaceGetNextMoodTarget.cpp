@@ -187,7 +187,8 @@ public:
 
 class Rva001BE3D0 { public: Int call(); };
 class Gen_0016E370 { public: Real bfmeDistanceSquared(const BfmeSpotCN *spot) const; };
-class BfmeObjectAI { public: Int bfmeStateValue(); };
+// getMoodMatrixValue's retail body, 0x00279780 through ILT 0x0001BB3F, is matched as bfmeStateFlags.
+class BfmeObjectAI { public: Int bfmeStateValue(); UnsignedInt bfmeStateFlags(); };
 Bool rva0014ca60(BfmeOutOfWeaponRangeObject *object, BfmeOutOfWeaponRangeObject *target);
 
 class GameLogic
@@ -289,7 +290,6 @@ class AIUpdateInterface : public VirtualSlots<97>
 public:
 	virtual Bool isAttacking() const;			// slot 97
 	Object *getNextMoodTarget(Bool calledByAI, Bool calledDuringIdle);
-	UnsignedInt getMoodMatrixValue() const;
 	Int getAttitude() const { return ((BfmeObjectAI *)this)->bfmeStateValue(); }
 	Object *getObject() const { return m_object; }
 	const AIUpdateModuleData *getAIUpdateModuleData() const { return m_moduleData; }
@@ -410,7 +410,7 @@ Object *AIUpdateInterface::getNextMoodTarget(Bool calledByAI, Bool calledDuringI
 	if (obj->m_containedBy)
 		rangeToFindWithin = obj->m_containedBy->getBoundingRadius() + rangeToFindWithin;
 
-	UnsignedInt moodMatrixVal = getMoodMatrixValue();
+	UnsignedInt moodMatrixVal = ((BfmeObjectAI *)this)->bfmeStateFlags();
 	if ((moodMatrixVal & 2) && (moodMatrixVal & 0x200))
 	{
 		BodyModuleView *body = obj->m_body;

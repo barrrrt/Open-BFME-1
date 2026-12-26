@@ -114,12 +114,17 @@ class BFMESelectionDrawablePositionView
 {
 public:
     const Coord3D *getPosition() const;
+    // The call target is ILT 0x0004B12D (Drawable::getPosition, body 0x0041D090),
+    // defined by BFMERopeDrawableGetPositionThunk.cpp.
+    #pragma comment(linker, "/alternatename:?getPosition@BFMESelectionDrawablePositionView@@QBEPBUCoord3D@@XZ=?getPosition@BFMERopeDrawable@@QBEPBUCoord3D@@XZ")
 };
 
 class BFMESelectionObjectStatus
 {
 public:
     Bool testStatus(int status) const;
+    // The call target is ILT 0x000016A4 (body 0x000C4D40, testStatus).
+    #pragma comment(linker, "/alternatename:?testStatus@BFMESelectionObjectStatus@@QBE_NH@Z=?j_000016a4@@YAXXZ")
 };
 
 class BFMESelectionStatusBits

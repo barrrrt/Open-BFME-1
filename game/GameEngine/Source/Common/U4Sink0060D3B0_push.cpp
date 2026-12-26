@@ -16,6 +16,9 @@ struct BfmeStringData
 	unsigned short m_length;
 };
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define isNotEmpty isNotEmpty_LocalView
 class AsciiString
 {
 public:

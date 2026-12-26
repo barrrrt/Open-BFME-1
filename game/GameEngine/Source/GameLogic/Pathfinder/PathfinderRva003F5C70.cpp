@@ -205,6 +205,21 @@ Bool Pathfinder::rva003f5c70(Object *obj, void *arg3, Coord3D *dest)
 	return false;
 }
 
+// The floor call of PathfindGetRadiusAndCenterE30.cpp, so that this copy equals
+// retail 0x003DEE30.
+#undef REAL_TO_INT_FLOOR
+extern "C" __declspec(dllimport) double __cdecl floor( double );
+static __forceinline long roundRadiusToLong( float value )
+{
+	long result;
+	__asm {
+		fld [value]
+		fistp [result]
+	}
+	return result;
+}
+#define REAL_TO_INT_FLOOR(x) (roundRadiusToLong((Real)floor((double)(x))))
+
 inline __declspec(noinline) void Pathfinder::getRadiusAndCenter( const Object *object, Int &radius, Bool &centerInCell )
 {
 	Real diameter;
@@ -220,12 +235,12 @@ inline __declspec(noinline) void Pathfinder::getRadiusAndCenter( const Object *o
 	}
 
 	diameter = (*(const Real *)&object->m_geometryInfo[4]) * 2.0f;
-	if (diameter > g_pathfindCellSize && diameter < g_pathfindDoubleCellSize) {
+	if (diameter > g_pathfindCellSize && diameter < 20.0f) {
 		diameter = 20.0f;
 	}
 
 	if ((((BfmeOverridable *)object->m_template) == 0 ? ((BfmeOverridable *)object->m_template) :
-		((BfmeOverridable *)object->m_template)->getFinalOverride())->m_level > g_rva01075350) {
+		((BfmeOverridable *)object->m_template)->getFinalOverride())->m_level > 0.0f) {
 		diameter = (((BfmeOverridable *)object->m_template) == 0 ? ((BfmeOverridable *)object->m_template) :
 		((BfmeOverridable *)object->m_template)->getFinalOverride())->m_level;
 	}
@@ -243,3 +258,8 @@ inline __declspec(noinline) void Pathfinder::getRadiusAndCenter( const Object *o
 	}
 }
 
+
+// Retail 0x0003592C jumps to the matched constructor at 0x003E6200.
+#pragma comment(linker, "/alternatename:??0Rva003E6200Info@@QAE@PAVPathfinder@@PAVObject@@PAXPBUCoord3D@@M@Z=?j_0003592c@@YAXXZ")
+// Retail 0x00034E0A jumps to the matched ring search at 0x003F55E0.
+#pragma comment(linker, "/alternatename:?call@Rva003F55E0@@QAE_NPBUICoord2D@@HPAU2@PAX@Z=?j_00034e0a@@YAXXZ")

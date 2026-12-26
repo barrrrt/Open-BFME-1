@@ -71,20 +71,9 @@ public:
 
 	void __cdecl format( UnicodeString fmt, ... );
 
-	void set( const UnicodeString &other )
-	{
-		StringBase<unsigned short>::set( other );
-	}
-
-	void set( const WideChar *text, Int length )
-	{
-		StringBase<unsigned short>::set( text, length );
-	}
-
-	void trim()
-	{
-		StringBase<unsigned short>::trim();
-	}
+	// Retail calls the StringBase bodies directly (trim 0x00888ED0).
+	using StringBase<unsigned short>::set;
+	using StringBase<unsigned short>::trim;
 
 	Bool isEmpty() const
 	{
@@ -105,10 +94,7 @@ public:
 	AsciiString() {}
 	~AsciiString() {}
 
-	void set( const AsciiString &other )
-	{
-		StringBase<char>::set( other );
-	}
+	using StringBase<char>::set;	// 0x00887C90
 
 	const char *str() const
 	{

@@ -7,6 +7,8 @@
 // targets/game/reverse/identity_evidence/00254cf0-crushdie-abi-recovery.md and
 // targets/game/reverse/identity_evidence/00254cf0-crushdie-ondie.md.
 
+// Retail 0x001C7720 is matched with the BitFlags parameter spelling (BfmeConv1407.cpp).
+#pragma comment(linker, "/alternatename:?clearAndSetModelConditionFlags@Object@@QAEXABVModelConditionFlags@@0@Z=?clearAndSetModelConditionFlags@Object@@QAEXABV?$BitFlags@$0BEA@@@0@Z")
 extern "C" void *__cdecl memset(void *, int, unsigned int);
 
 #include "../../../../Include/Common/ObjectID.h"
@@ -256,7 +258,7 @@ class ModelConditionFlags;
     BodyModuleInterface *getBodyModule() const { return m_body; } \
     ObjectID getID() const { return m_id; } \
     const Coord3D *getPosition() const { return &m_cachedPos; } \
-    const GeometryInfo &getGeometryInfo() const { return *(const GeometryInfo *)m_geometryInfo; } \
+    const GeometryInfo &geometryInfoField() const { return *(const GeometryInfo *)m_geometryInfo; } \
     void clearAndSetModelConditionFlags(const ModelConditionFlags &, const ModelConditionFlags &);
 #include "../../../../game/GameEngine/Source/GameLogic/Object/object.h"
 
@@ -310,7 +312,7 @@ __declspec(noinline) static CrushEnum crushLocationCheck(Object *crusherObject,
 	const Coord3D *pos = crusherObject->getPosition();
 	const Coord3D *otherPos = victimObject->getPosition();
 
-	Real crushPointOffsetDistance = victimObject->getGeometryInfo().getMajorRadius() * 0.5;
+	Real crushPointOffsetDistance = victimObject->geometryInfoField().getMajorRadius() * 0.5;
 
 	Coord3D crushPointOffset;
 	crushPointOffset.x = otherDir->x * crushPointOffsetDistance;

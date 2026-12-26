@@ -10,8 +10,29 @@
 
 #include "../../Include/Common/ScalarTypes.h"
 
-struct FieldParse;
-extern "C" unsigned char bfmeStrEBJ[];
+class INI;
+typedef void (*INIFieldParseProc)( INI *, void *, void *, const void * );
+struct FieldParse
+{
+	const char *token;
+	INIFieldParseProc parse;
+	const void *userData;
+	Int offset;
+};
+
+extern "C" void __identifier("?parseUnsignedInt@INI@@SAXPAV1@PAX1PBX@Z")( INI *, void *, void *, const void * );
+extern "C" void __identifier("?parseRecordIntoMap@Rva004255F0@@SAXPAVINI@@PAX1PBX@Z")( INI *, void *, void *, const void * );
+
+// Eva event field table, retail VA 0x010F1B68: parsers 0x00852AC0 and 0x004255F0.
+extern "C" const FieldParse bfmeStrEBJ[] =
+{
+	{ "Priority", __identifier("?parseUnsignedInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x0c },
+	{ "TimeBetweenEventsMS", __identifier("?parseUnsignedInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x00 },
+	{ "ExpirationTimeMS", __identifier("?parseUnsignedInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x04 },
+	{ "QuietTimeMS", __identifier("?parseUnsignedInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x08 },
+	{ "SideSound", __identifier("?parseRecordIntoMap@Rva004255F0@@SAXPAVINI@@PAX1PBX@Z"), 0, 0x10 },
+	{ 0, 0, 0, 0 }
+};
 
 // The retail wrapper is a four-byte StringBase pointer.  Its constructor and
 // release helper are already matched in string_base.cpp; keeping the wrapper
@@ -115,6 +136,8 @@ private:
 	char m_unmodelled[0x0c];
 };
 
+// Both names are the retail body 0x004256E0.
+#pragma comment(linker, "/alternatename:??4Rva004256E0Record@@QAEAAV0@ABV0@@Z=??0Gen_004256E0@@QAE@ABV0@@Z")
 class Rva004256E0Record
 {
 public:
@@ -195,5 +218,5 @@ void Eva::iniParsePredefinedEvaEvent( INI *ini )
 		record = *source;
 	}
 
-	ini->initFromINI( &record, (const FieldParse *)bfmeStrEBJ );
+	ini->initFromINI( &record, bfmeStrEBJ );
 }

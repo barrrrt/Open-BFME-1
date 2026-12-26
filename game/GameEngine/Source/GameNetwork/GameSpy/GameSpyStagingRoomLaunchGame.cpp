@@ -29,15 +29,21 @@ template <class T> struct StringData
 	T text[1];
 };
 
+class AsciiString;
+class UnicodeString;
+
 template <class T> class StringBase
 {
 protected:
-	StringBase() : m_data(0) {}
-	StringBase(const StringBase &s);
-	~StringBase() { releaseBuffer(); }
 	StringData<T> *m_data;
 
 private:
+	// Private in the retail names (??0?$StringBase@D@@AAE@ABV0@@Z, 0x00887B60).
+	StringBase() : m_data(0) {}
+	StringBase(const StringBase &s);
+	~StringBase() { releaseBuffer(); }
+	friend class AsciiString;
+	friend class UnicodeString;
 	void releaseBuffer();
 
 public:
@@ -151,6 +157,8 @@ extern GameSpyInfoInterface *TheGameSpyInfo;
 
 class Transport;
 
+// The inline accessor below is this file's view only.
+#define getTransport getTransport_LocalView
 // NAT::getTransport keeps the landed address-derived body name at 0x00670CA0.
 class Gen_00670ca0
 {

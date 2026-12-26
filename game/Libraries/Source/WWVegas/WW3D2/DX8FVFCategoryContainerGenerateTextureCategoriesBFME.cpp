@@ -6,6 +6,8 @@
 // Insert_To_Texture_Category at 0x009485C0. BFME holds textures through the
 // BfmeHandleCX handle, as the matched Change_Polygon_Renderer_* siblings do.
 
+// Retail 0x01340578 is DX8Wrapper::CurrentCaps (dxwrapper.cpp).
+#pragma comment(linker, "/alternatename:?BfmeCurrentCaps@@3PAEA=?CurrentCaps@DX8Wrapper@@1PAVDX8Caps@@A")
 #include "../WWLib/multilist.h"
 
 class TextureClass
@@ -181,7 +183,8 @@ protected:
 	void Generate_Texture_Categories(Vertex_Split_Table &split_table, unsigned vertex_offset);
 };
 
-void DX8FVFCategoryContainer::Generate_Texture_Categories(Vertex_Split_Table &split_table, unsigned vertex_offset)
+// Inline, because DX8RigidFVFCategoryContainerAddMesh.cpp emits the same COMDAT.
+inline __declspec(noinline) void DX8FVFCategoryContainer::Generate_Texture_Categories(Vertex_Split_Table &split_table, unsigned vertex_offset)
 {
 	int polygon_count = split_table.Get_Polygon_Count();
 	int index_count = polygon_count * 3 * split_table.Get_Pass_Count();
@@ -214,4 +217,17 @@ void DX8FVFCategoryContainer::Generate_Texture_Categories(Vertex_Split_Table &sp
 			Insert_To_Texture_Category(split_table, reinterpret_cast<TextureClass **>(textures), mat, shader, pass, vertex_offset);
 		}
 	}
+}
+
+// ?force@DX8FVFCategoryContainer_LocalView@@QAEXAAVVertex_Split_Table@@@Z absent-from-retail
+// Keeps the inline body above emitted here.
+class DX8FVFCategoryContainer_LocalView : public DX8FVFCategoryContainer
+{
+public:
+	void force(Vertex_Split_Table &split_table);
+};
+
+void DX8FVFCategoryContainer_LocalView::force(Vertex_Split_Table &split_table)
+{
+	Generate_Texture_Categories(split_table, 0);
 }

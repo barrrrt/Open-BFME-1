@@ -163,6 +163,8 @@ extern MultiplayerSettings *TheMultiplayerSettings;
 // Retail has separate copies: the plain vector<int> symbol resolves elsewhere.
 // Each element carries one color integer; the size and vector layout are the
 // same ones witnessed by the constructor and PlayerColor provider.
+// Retail 0x0052B540, matched in BfmePlayerTableZG.cpp.
+#pragma comment(linker, "/alternatename:?rva0052B540@BfmeAptScreenObjectives@@QAEXHHABVUnicodeString@@@Z=?bfmePlayerTableZG@@YGXHHABVUnicodeStringZG@@@Z")
 struct Gen_t_0052c1e0_p4pod { int a[1]; };
 class BfmeAptScreenObjectives {
 public:

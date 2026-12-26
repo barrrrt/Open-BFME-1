@@ -193,6 +193,7 @@ void HideSaveLoadMenu( void );
 // UnicodeString::TheEmptyString; the WWLib UnicodeString model has no static member.
 extern const UnicodeString Rva01336E54EmptyUnicode;
 void rva00569D80( void );
+extern void j_000225ed( void );
 
 WindowMsgHandledType ControlBarSystem( GameWindow *window, UnsignedInt msg,
                                        WindowMsgData mData1, WindowMsgData mData2 )
@@ -213,7 +214,12 @@ WindowMsgHandledType ControlBarSystem( GameWindow *window, UnsignedInt msg,
         case GBM_MOUSE_LEAVING:
         {
             GameWindow *control = (GameWindow *)mData1;
-            TheControlBar->processCommandTransitionUI( control, (GadgetGameMessage)msg );
+            // Retail calls the linker thunk 0x000225ED, which reaches the matched
+            // ControlBar::processCommandTransitionUI at 0x004A6520.
+            typedef CBCommandStatus (ControlBar::*TransitionOperation)( GameWindow *, GadgetGameMessage );
+            union { void (*asFunction)( void ); TransitionOperation asMember; } transition;
+            transition.asFunction = j_000225ed;
+            (TheControlBar->*transition.asMember)( control, (GadgetGameMessage)msg );
             break;
         }
 
@@ -332,3 +338,6 @@ WindowMsgHandledType ControlBarSystem( GameWindow *window, UnsignedInt msg,
 
     return MSG_HANDLED;
 }
+
+// The empty string at VA 0x01336E54 is UnicodeString::TheEmptyString.
+#pragma comment(linker, "/alternatename:?Rva01336E54EmptyUnicode@@3VUnicodeString@@B=?TheEmptyString@UnicodeString@@2V1@B")

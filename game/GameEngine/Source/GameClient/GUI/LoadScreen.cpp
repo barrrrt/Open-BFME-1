@@ -1284,26 +1284,7 @@ void ShellGameLoadScreen::init( GameInfo *game )
 
 // MultiPlayerLoadScreen Class //////////////////////////////////////////////////
 //-----------------------------------------------------------------------------
-// ??0MultiPlayerLoadScreen@@ present-unmatched
-MultiPlayerLoadScreen::MultiPlayerLoadScreen( void )
-{
-	//Added By Sadullah Nader
-	//Initializations missing and needed
-	m_mapPreview = NULL;
-
-	//
-	for(Int i = 0; i < MAX_SLOTS; ++i)
-	{
-		//Added By Sadullah Nader
-		//Initializations missing and needed
-		m_buttonMapStartPosition[i] = NULL;
-		//
-		m_progressBars[i] = NULL;
-		m_playerNames[i] = NULL;
-		m_playerSide[i]= NULL;
-		m_playerLookup[i] = -1;
-	}
-}
+// ??0MultiPlayerLoadScreen@@QAE@XZ: retail body 0x00490790 lives in game/GameEngine/Source/GameClient/GUI/MultiPlayerLoadScreenConstructor.cpp; the Zero Hour body here was a second definition.
 
 // byte-exact reconstruction: game/GameEngine/Source/GameClient/GUI/GUICallbacks/Menus/MultiPlayerLoadScreen_destructor_Thunk.cpp
 // ??1MultiPlayerLoadScreen@@ present-unmatched

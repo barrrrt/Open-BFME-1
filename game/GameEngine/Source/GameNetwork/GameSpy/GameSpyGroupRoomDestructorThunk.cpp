@@ -22,6 +22,14 @@ private:
 };
 
 // ??1GameSpyGroupRoom@@QAE@XZ
-GameSpyGroupRoom::~GameSpyGroupRoom()
+// Inline, because six callers emit the same COMDAT for their implicit destructor.
+inline __declspec(noinline) GameSpyGroupRoom::~GameSpyGroupRoom()
 {
+}
+
+// ?forceGameSpyGroupRoomDestructor@@YAXPAVGameSpyGroupRoom@@@Z absent-from-retail
+// Keeps the inline destructor emitted here.
+void forceGameSpyGroupRoomDestructor(GameSpyGroupRoom *room)
+{
+	room->~GameSpyGroupRoom();
 }

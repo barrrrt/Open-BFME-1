@@ -21,14 +21,18 @@
 #include "Common/AsciiString.h"
 #include "GameLogic/TerrainLogic.h"
 #pragma intrinsic(strlen)
-template<> inline void StringBase<char>::set(const char* s) { set(s, s ? strlen(s) : 0); }
-template<> inline int StringBase<char>::compareNoCase(const char* s, int len) const {
-    const int myLen = m_data ? m_data->length : 0;
-    const char* data = m_data ? m_data->data : "";
+static __forceinline void setText(StringBase<char>& out, const char* s) { out.set(s, s ? strlen(s) : 0); }
+// Retail expands the first comparison and calls StringBase<char>::compareNoCase
+// for the second; the helper carries only the expanded one.
+struct StringBlock001A8820 { int refs; unsigned short length, capacity; char data[1]; };
+struct StringFields001A8820 { StringBlock001A8820* m_data; };
+static __forceinline int compareNoCaseInline(const StringFields001A8820& self, const char* s, int len) {
+    const int myLen = self.m_data ? self.m_data->length : 0;
+    const char* data = self.m_data ? self.m_data->data : "";
     int result = _memicmp(data, s, myLen < len ? myLen : len);
     if (result != 0) return result; return myLen - len;
 }
-template<> inline int StringBase<char>::compareNoCase(const char* s) const { return compareNoCase(s, s ? strlen(s) : 0); }
+static __forceinline int compareNoCaseInline(const StringFields001A8820& self, const char* s) { return compareNoCaseInline(self, s, s ? strlen(s) : 0); }
 inline AsciiString::~AsciiString() { ((StringBase<char>*)this)->releaseBuffer(); }
 
 // Retail 0x012ED5C8 is GlobalData *TheWritableGlobalData
@@ -79,17 +83,17 @@ void TerrainLogic::enableWaterGrid(bool enable) {
     if (enable == true) {
         int waterSettingIndex = -1;
         for (int i = 0; i < 4; i++) {
-            if (localWritableGlobalData()->m_mapName.compareNoCase(localWritableGlobalData()->m_vertexWaterAvailableMaps[i].str()) == 0) {
+            if (compareNoCaseInline((const StringFields001A8820&)localWritableGlobalData()->m_mapName, localWritableGlobalData()->m_vertexWaterAvailableMaps[i].str()) == 0) {
                 waterSettingIndex = i; break;
             }
             AsciiString strippedMapNameOnly;
             AsciiString strippedCompareMapNameOnly;
             const char* c;
             c = strrchr(localWritableGlobalData()->m_mapName.str(), '\\');
-            if(c) strippedMapNameOnly.set(c);
+            if(c) setText((StringBase<char>&)strippedMapNameOnly, c);
             else strippedMapNameOnly = localWritableGlobalData()->m_mapName;
             c = strrchr(localWritableGlobalData()->m_vertexWaterAvailableMaps[i].str(), '\\');
-            if(c) strippedCompareMapNameOnly.set(c);
+            if(c) setText((StringBase<char>&)strippedCompareMapNameOnly, c);
             else strippedCompareMapNameOnly = localWritableGlobalData()->m_vertexWaterAvailableMaps[i];
             if(strippedMapNameOnly.compareNoCase(strippedCompareMapNameOnly.str()) == 0) { waterSettingIndex = i; break; }
         }

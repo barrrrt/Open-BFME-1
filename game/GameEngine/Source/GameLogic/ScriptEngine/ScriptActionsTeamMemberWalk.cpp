@@ -11,6 +11,12 @@
 //
 // doTeamStop's disband arm is the walk: it makes every member recruitable again
 // and then merges the team into its player's default team.
+// Same retail datum, VA 0x01336E50.
+#pragma comment(linker, "/alternatename:?TheEmptyString@@3VAsciiString@@A=?TheEmptyString@AsciiString@@2V1@A")
+// These inline views are expanded in place here; keep their out-of-line copies
+// off the names whose retail bodies other sources own.
+#define getName getName_MemberWalkLocalView
+
 #include "ObjectDlinkPmf.h"
 
 #include "../../../Include/Common/ScalarTypes.h"

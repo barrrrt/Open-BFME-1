@@ -79,8 +79,8 @@ extern Display *TheDisplay;
 class LivingWorldLogic;
 extern LivingWorldLogic *TheLivingWorldLogic;
 #define Glo012F1028 ( reinterpret_cast<Glo012F1028Type *>( TheLivingWorldLogic ) )
-extern float g_010FA1F8;
-extern float g_010FA1FC;
+// Literals retail keeps at VA 0x010FA1F8 (0x3F19C000) and 0x010FA1FC (0x3EC48000).
+
 void __cdecl Rva00494EC0(void *p);
 class Rva00494EC0EntryView
 {
@@ -139,9 +139,9 @@ void Rva00494EC0EntryView::rva00494FA0(const AsciiString &name, unsigned int fla
   }
   else
    scale = 0.88932294f;
-  int x = (int)((float)((Rva00494FA0DisplayView *)TheDisplay)->getWidth() * g_010FA1FC);
+  int x = (int)((float)((Rva00494FA0DisplayView *)TheDisplay)->getWidth() * 0.3837890625f);
   int y = (int)((float)((Rva00494FA0DisplayView *)TheDisplay)->getHeight() * scale);
-  int width = (int)((float)((Rva00494FA0DisplayView *)TheDisplay)->getWidth() * g_010FA1F8);
+  int width = (int)((float)((Rva00494FA0DisplayView *)TheDisplay)->getWidth() * 0.6005859375f);
   ((Rva00494FA0DisplayView *)TheDisplay)->slot5c(m_at08->m_at08->m_at18,
    (float)x, (float)y, width, 8, 25000, 0x3f3f3f3f);
  }

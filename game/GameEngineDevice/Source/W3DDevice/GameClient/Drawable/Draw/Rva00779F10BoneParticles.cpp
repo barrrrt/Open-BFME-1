@@ -64,7 +64,9 @@ public:
 	void setSaveable(Bool saveable);
 	void stop();
 
-	ParticleSystemID getSystemID() const { return m_systemID; }
+	// Not the seven byte body at 0x0049C950: this view keeps the id at another offset.
+	// ?systemIDInline@ParticleSystem@@QBE?AW4ParticleSystemID@@XZ absent-from-retail
+	ParticleSystemID systemIDInline() const { return m_systemID; }
 	void applyIndicatorColor(Color color)
 	{
 		Rva00779F10ColorSink *sink = m_colorSink;
@@ -349,7 +351,7 @@ __forceinline void W3DModelDraw::createBoneParticleSystem(const Rva0076A930Eleme
 	tracker.retired = false;
 
 	if (info.callback)
-		info.callback(info.userData, handle->getSystemID());
+		info.callback(info.userData, handle->systemIDInline());
 
 	if (handle->m_localTransformMode)
 		m_particleSystemIDs.push_front(tracker);
@@ -438,3 +440,8 @@ void Rva0077B3F0::rva00779F10()
 		rva00779910();
 	}
 }
+
+// Both names are the body at 0x00764FA0.
+#pragma comment(linker, "/alternatename:??$_Construct@URva0076A930Element@@U1@@_STL@@YAXPAURva0076A930Element@@ABU1@@Z=?Open2Construct764FA0@@YAXPAVOpen2Rec764FA0@@ABV1@@Z")
+// Both names are the body at 0x00765040.
+#pragma comment(linker, "/alternatename:??$_Construct@URva0076AA30Element@@U1@@_STL@@YAXPAURva0076AA30Element@@ABU1@@Z=?Open2Construct65040@@YAXPAVOpen265040Record@@ABV1@@Z")

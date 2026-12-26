@@ -53,7 +53,9 @@ class GameSpyInfo : public SlotRun<21>
 public:
 	virtual BuddyMap *getBuddyMap() = 0;
 };
-extern GameSpyInfo *TheGameSpyInfo;
+// Retail global 0x012F7194; canonical definition in GameNetwork/GameSpy/PeerDefs.cpp.
+class GameSpyInfoInterface;
+extern GameSpyInfoInterface *TheGameSpyInfo;
 
 class GameWindowManager : public SlotRun<47>
 {
@@ -77,7 +79,7 @@ void Rva00533EA0( GameWindow *listbox )
 	if( !listbox || !TheGameSpyInfo )
 		return;
 
-	BuddyMap *buddies = TheGameSpyInfo->getBuddyMap();
+	BuddyMap *buddies = ((GameSpyInfo *)TheGameSpyInfo)->getBuddyMap();
 	int entries = GadgetListBoxGetNumEntries( listbox );
 	int *selected;
 	GadgetListBoxGetSelected( listbox, (int *)&selected );

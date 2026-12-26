@@ -16,8 +16,10 @@ extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(Int64 *
 class WW3D
 {
 public:
-	static WW3DErrorType Begin_Render(bool clear, bool clearz, const Vector3 &color, float dest_alpha = 0.0f, void (*network_callback)(void) = 0);
-	static WW3DErrorType End_Render(bool flip_frame = true);
+	// 0x008FE280 returns a byte; WW3D_Begin_Render_Bfme.cpp defines it with a bool result.
+	static bool Begin_Render(bool clear, bool clearz, const Vector3 &color, float dest_alpha = 0.0f, void (*network_callback)(void) = 0);
+	// 0x008FD880 returns a byte; WW3DEndRender.cpp defines it with a bool result.
+	static bool End_Render(bool flip_frame = true);
 };
 
 class RTS3DScene;

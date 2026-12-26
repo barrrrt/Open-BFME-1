@@ -1,18 +1,13 @@
 // cl: /DNDEBUG /MD /EHsc /Igame/Libraries/Source/WWVegas/WWMath
 // AISkirmishPlayer vtable 0x01096FB0 slot 13 points through ILT 0x0000F399
 // to this body. Slot 14 dispatches repairStructure when a broken bridge is found.
+// Retail calls ILT 0x0004A327, body 0x003EDF90 (PathfinderRva003EDF90.cpp).
+#pragma comment(linker, "/alternatename:?clientSafeQuickDoesPathExistRva003EDF90@Pathfinder@@QAE_NPAVObject@@PBVCoord3D@@1H@Z=?slowDoesPathExistRva003EDF90@Pathfinder@@QAE_NPAVObject@@PBUCoord3D@@1W4ObjectID@@@Z")
 #include "coord3d.h"
 
 inline Coord3D::Coord3D() {}
 inline Coord3D::~Coord3D() {}
-inline Coord3D::Coord3D(const Coord3D &source) { *(Coord3DBase *)this = *(const Coord3DBase *)&source; }
-inline Coord3DBase &Coord3DBase::operator=(const Coord3DBase &source)
-{
-    x = source.x;
-    y = source.y;
-    z = source.z;
-    return *this;
-}
+inline Coord3D::Coord3D(const Coord3D &source) { x = source.x; y = source.y; z = source.z; }
 
 class Object
 {

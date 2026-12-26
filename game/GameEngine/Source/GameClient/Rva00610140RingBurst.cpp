@@ -79,6 +79,8 @@ public:
 	virtual void screenToWorld( const ICoord2D *screen, Rva00610140Position *world ) = 0;
 };
 extern BfmeStateDF *g_bfmeStateDF;
+// Retail 0x012F7048 is defined by LivingWorld.cpp under this name.
+#pragma comment(linker, "/alternatename:?g_bfmeStateDF@@3PAVBfmeStateDF@@A=?g_rva012F7048LivingWorld@@3PAVRva006092D0State@@A")
 
 class AsciiString;
 
@@ -94,7 +96,11 @@ class LwsAudioEventRTS
 {
 public:
 	LwsAudioEventRTS( const AsciiString &name, const Coord3D *position, int extra );
+	// The call target is ILT 0x000113C4 (AudioEventRTS constructor, body 0x000B2F00).
+	#pragma comment(linker, "/alternatename:??0LwsAudioEventRTS@@QAE@ABVAsciiString@@PBUCoord3D@@H@Z=?j_000113c4@@YAXXZ")
 	~LwsAudioEventRTS();
+	// The call target is ILT 0x00026F35 (AudioEventRTS destructor, body 0x000B31F0).
+	#pragma comment(linker, "/alternatename:??1LwsAudioEventRTS@@QAE@XZ=?j_00026f35@@YAXXZ")
 	char m_storage[ 0x70 ];
 };
 

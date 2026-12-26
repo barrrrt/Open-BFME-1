@@ -99,7 +99,7 @@ public:
 	}
 	Int getLength(void) const
 	{
-		return AsciiString::getLength();
+		return StringBase<char>::getLength();
 	}
 	const char *str(void) const
 	{
@@ -278,3 +278,6 @@ void ControlBarSchemeManager::setControlBarSchemeByPlayer(Player *p)
 		m_currentScheme->init();
 	}
 }
+
+// 0x00015DA7 (ILT, body 0x0049EDE0): the matched body is declared public.
+#pragma comment(linker, "/alternatename:?setControlCommand@ControlBar@@AAEXPAVGameWindow@@PBVCommandButton@@@Z=?setControlCommand@ControlBar@@QAEXPAVGameWindow@@PBVCommandButton@@@Z")

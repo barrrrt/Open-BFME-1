@@ -161,8 +161,12 @@ class Rva00382960
 public:
 	Rva00382960();
 };
-Rva00382960::Rva00382960()
+// Select-any: two callers inline this constructor and keep an equal copy.
+inline __declspec(noinline) Rva00382960::Rva00382960()
 {
 	if( TheTransitionHandler )
 		((Glo00EF3330 *)TheTransitionHandler)->h004893E0();
 }
+// ?forceRva00382960Ctor@@YAXXZ absent-from-retail
+// Emits the select-any body above.
+void forceRva00382960Ctor() { Rva00382960 value; }

@@ -1,4 +1,4 @@
-// cl: /DNDEBUG /MD /EHsc /Igame/Libraries/Source/WWVegas/WWLib
+// cl: /D_STLP_NO_EXCEPTIONS /DNDEBUG /MD /EHsc /Igame/Libraries/Source/WWVegas/WWLib
 // Open-BFME: ActiveBody::attemptDamage, retail 0x00211D40, 1803 bytes.
 //
 // Identity: ilt_oracle confirms ?attemptDamage@ActiveBody@@UAEXPAVDamageInfo@@@Z

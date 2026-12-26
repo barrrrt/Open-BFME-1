@@ -9,9 +9,17 @@
 
 // Retail expands both accessors: the canonical Header has a 16-bit length
 // at +4 and its characters at +8. Keep the canonical class and layout.
-template <> inline bool StringBase<char>::isNotEmpty() const {
-    return m_data && m_data->length != 0;
-}
+// Read through a local view so no copy of StringBase<char>::isNotEmpty is
+// emitted here.
+class AsciiStringView : public AsciiString {
+public:
+    __forceinline bool hasBoneText() const
+    {
+    	// StringBase<char>: one pointer to { int refs; unsigned short length; ... }.
+    	const unsigned short *data = *(const unsigned short *const *)this;
+    	return data && data[2] != 0;
+    }
+};
 
 class GeometryInfo { public: float getMaxHeightAbovePosition() const; };
 class BfmeHostYA { public: float bfmeGetYA(); }; // Checked landed 001C3460 ABI.
@@ -55,7 +63,7 @@ class GameEngine { public: char unknown00[0x30]; int mode30; int unknown34; floa
 class GameClient;
 extern GameClient *TheGameClient;
 extern GameEngine *TheGameEngine;
-extern int AttachmentFailures007629F0;
+int AttachmentFailures007629F0;	// 0x01305A4C, zero in the image; no other owner
 void stepAngleToward(float *, float);
 struct State007629F0 { char unknown00[0x38]; unsigned flags38; };
 struct W3DModelDrawModuleData { char unknown00[0x40]; AsciiString AttachToBoneInAnotherModule; };
@@ -107,7 +115,7 @@ void AttachmentTransform007629F0::adjust(Matrix3D &mtx)
         }
     }
     const W3DModelDrawModuleData *d = m_moduleData;
-    if (d->AttachToBoneInAnotherModule.isNotEmpty()) {
+    if (((const AsciiStringView &)d->AttachToBoneInAnotherModule).hasBoneText()) {
         Matrix3D boneMtx;
         if (m_drawable->getCurrentWorldspaceClientBonePositions(d->AttachToBoneInAnotherModule.str(), boneMtx))
             mtx = boneMtx;

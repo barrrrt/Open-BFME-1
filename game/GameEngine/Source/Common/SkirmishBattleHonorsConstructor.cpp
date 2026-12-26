@@ -29,8 +29,11 @@ class UserPreferences
 public:
 	UserPreferences(void);
 	virtual ~UserPreferences(void);
-	virtual Bool load(const UnicodeString &filename);
+	// Vtable 0x01080460 holds load(UnicodeString) at +0x04, load(AsciiString) at +0x08 and
+	// write at +0x0C; MSVC lays adjacent overloads out in reverse order.
 	virtual Bool load(AsciiString filename);
+	virtual Bool load(const UnicodeString &filename);
+	virtual Bool write(void);
 	void setAsciiString(AsciiString key, AsciiString value);
 	void setBool(AsciiString key, Bool value);
 
@@ -126,6 +129,10 @@ class SkirmishBattleHonors : public UserPreferences
 {
 public:
 	SkirmishBattleHonors(UnicodeString userName);
+	// Retail 0x0009C1E0 stores the vtable 0x01080460 before it jumps to ~UserPreferences,
+	// which only a user-written empty destructor does.
+	virtual ~SkirmishBattleHonors(void) {}
+	virtual Bool write(void);
 
 private:
 	Rva004D8EE0 m_values;

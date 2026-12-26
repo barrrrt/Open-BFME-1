@@ -5,6 +5,8 @@
 // identify this body as the no-hint Gen_p12pod map insertion.
 
 #define _BFME_RETAIL_TREE_INSERT_LAYOUT
+// Retail _M_insert (0x00927C30) allocates the node without an exception frame.
+#define _STLP_NO_EXCEPTIONS 1
 #include <map>
 
 struct Gen_p12pod

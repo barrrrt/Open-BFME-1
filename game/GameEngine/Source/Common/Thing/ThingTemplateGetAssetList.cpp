@@ -10,14 +10,16 @@ class StringBase
 {
 public:
 	StringBase() {}
-	StringBase(const StringBase<T> &other);
-
 	char *m_data;
 private:
+	StringBase(const StringBase<T> &other);
 	void releaseBuffer(void);
 	friend class AsciiString;
 };
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define isNotEmpty isNotEmpty_LocalView
 class AsciiString : private StringBase<char>
 {
 public:

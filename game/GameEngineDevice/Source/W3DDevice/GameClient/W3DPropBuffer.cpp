@@ -159,9 +159,7 @@ void W3DPropBuffer::clearAllProps(void)
 			m_propTypes[i].m_robj->Release_Ref();
 			m_propTypes[i].m_robj = NULL;
 		}
-		#pragma inline_depth(0)
-		m_propTypes[i].m_robjName.clear();
-		#pragma inline_depth(255)
+		((StringBase<char> *)&m_propTypes[i].m_robjName)->clear();
 	}
 	m_numPropTypes = 0;
 }

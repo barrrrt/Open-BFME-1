@@ -57,6 +57,29 @@ struct Rva005C9FC0ListNode {
 };
 class ParticleSystemTemplate;
 namespace rts { template<class T> struct hash { unsigned int operator()(T value) const; }; }
+extern "C" int __cdecl memcmp(const void *, const void *, unsigned int);
+#pragma intrinsic(memcmp)
+struct CompareBlock005C9FC0 { int refs; unsigned short length, capacity; char data[1]; };
+struct CompareFields005C9FC0 { CompareBlock005C9FC0 *m_data; };
+// The retail body, 0x0005FEB0: the hash lookup expands it, equal_to calls it.
+template <> inline int StringBase<char>::compare(const StringBase<char> &other) const
+{
+	const CompareFields005C9FC0 *that = (const CompareFields005C9FC0 *)&other;
+	const CompareFields005C9FC0 *self = (const CompareFields005C9FC0 *)this;
+	const int len = that->m_data ? that->m_data->length : 0;
+	const char *data = that->m_data ? &that->m_data->data[0] : "";
+	const int myLen = self->m_data ? self->m_data->length : 0;
+	const char *myData = self->m_data ? &self->m_data->data[0] : "";
+	const int result = memcmp(myData, data, myLen < len ? myLen : len);
+	return result != 0 ? result : myLen - len;
+}
+template<> struct _STL::equal_to<AsciiString>
+{
+    bool operator()(const AsciiString &left, const AsciiString &right) const
+    {
+        return ((const StringBase<char> &)left).compare((const StringBase<char> &)right) == 0;
+    }
+};
 typedef _STL::hash_map<AsciiString,ParticleSystemTemplate *,rts::hash<AsciiString>,_STL::equal_to<AsciiString> > Rva005C9FC0TemplateMap;
 struct BfmeFormattedText { char *text; int tag; };
 class XferException

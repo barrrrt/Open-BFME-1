@@ -8,6 +8,8 @@
 // stlport
 
 #define _BFME_RETAIL_TREE_INSERT_LAYOUT
+// Retail _M_insert (0x00927C30) allocates the node without an exception frame.
+#define _STLP_NO_EXCEPTIONS 1
 #include <map>
 
 struct Gen_p12pod
@@ -33,7 +35,8 @@ typedef _STL::_Rb_tree<Gen_p12pod, GenP12Pair,
 	_STL::_Select1st<GenP12Pair>, _STL::less<Gen_p12pod>,
 	_STL::allocator<GenP12Pair> > GenP12Tree;
 
-template <>
+// Inline, because RvaMapIndexGenP12pod00928690.cpp needs the same body in sight.
+template <> inline __declspec(noinline)
 GenP12Tree::iterator GenP12Tree::insert_unique(
 	GenP12Tree::iterator __position, const GenP12Pair &__v)
 {

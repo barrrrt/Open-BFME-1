@@ -26,19 +26,24 @@ private:
     StringBase(const StringBase<T> &);
     StringBase(const T *);
     void releaseBuffer();	// 0x00887940: retail's string release; ~StringBase's 0x0005E490 stub is never called here
+public:
     void concat(const T *, int);
+private:
     BfmeStringData *m_data;
 	friend class UnicodeString;
 };
 
 // The retail call sites inline these wrappers around the private char base.
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
 class AsciiString : private StringBase<char>
 {
 public:
     AsciiString(const char *text) : StringBase<char>(text) {}
     AsciiString(const AsciiString &other) : StringBase<char>(other) {}
     ~AsciiString() { releaseBuffer(); }
-    void concat(const char *text, int length);
+    using StringBase<char>::concat;	// 0x00887D60
     Int getLength() const { return m_data ? m_data->m_len : 0; }
     const char *str() const { return m_data ? reinterpret_cast<const char *>(m_data + 1) : ""; }
 };

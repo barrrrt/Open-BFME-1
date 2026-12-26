@@ -55,15 +55,9 @@ class GeometryInfo
 {
 public:
 	GeometryInfo(const GeometryInfo &other);
-	// ??1Rva000FFCA0@@QAE@XZ
-	~GeometryInfo()
-	{
-		typedef void (__fastcall *DestroyCall)(GeometryInfo *);
-		((DestroyCall)j_000309f4)(this);
-	}
+	virtual ~GeometryInfo();	// 0x000FFCA0 through ILT 0x000309F4
 
 private:
-	void *m_vtable;
 	unsigned char m_unmodelled[0x58];
 };
 

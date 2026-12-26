@@ -63,6 +63,9 @@ ShareBufferClass<Type>::ShareBufferClass(const ShareBufferClass<Type> &that) :
 
 // Defined with its retail body in MatBufferDestructor0092A220.cpp.
 template <> ShareBufferClass<VertexMaterialClass *>::~ShareBufferClass(void);
+// The empty destructor above would not free the buffer; other TUs emit the
+// full one, so only declare it here.
+template <> ShareBufferClass<unsigned int>::~ShareBufferClass(void);
 
 template ShareBufferClass<unsigned int>::ShareBufferClass(
     const ShareBufferClass<unsigned int> &);

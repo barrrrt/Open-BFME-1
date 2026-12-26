@@ -192,6 +192,8 @@ struct Rva005976B0
 	void update(void *);
 };
 extern AptPalantir *TheAptPalantir;
+// Retail tail call: ILT 0x00033F19 -> 0x004B1720.
+#pragma comment(linker, "/alternatename:?bfmeTailB1044@BfmeB1044@@QAEXXZ=?j_00033f19@@YAXXZ")
 class BfmeB1044
 {
 public:

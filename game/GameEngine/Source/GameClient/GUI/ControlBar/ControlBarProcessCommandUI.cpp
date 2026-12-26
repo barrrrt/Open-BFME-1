@@ -30,10 +30,13 @@ enum CBCommandStatus { CBC_COMMAND_NOT_USED = 0, CBC_COMMAND_USED };
 
 template <class T> class StringBase
 {
-protected:
+	friend class AsciiString;
+
+private:
 	StringBase(const T *text);
 	StringBase(const StringBase &other);
-	~StringBase();
+	~StringBase() { releaseBuffer(); }	// retail 0x0005E490 is a bare jmp to 0x00887940
+	void releaseBuffer();
 
 public:
 	Bool isNotEmpty() const throw();
@@ -241,7 +244,6 @@ public:
 	int getMaxShotsToFire() const { return m_maxShotsToFire; }
 	const _STL::vector<ScienceType> &getScienceVec() const { return m_science; }
 	const _STL::vector<AsciiString> &getBuildUpgrades() const { return m_buildUpgrades; }
-	void setFlashCount(int count) const { m_flashCount = count; }
 	const ThingTemplate *getThingTemplate() const { return ((const Rva0049B2A0 *)this)->method(); }
 	AsciiString getCommandTrigger() const;
 	void markUsed(Object *obj, Bool flag) const { ((const Rva0049BA80 *)this)->call(obj, flag); }
@@ -562,7 +564,7 @@ CBCommandStatus ControlBar::processCommandUI(const CommandButton *commandButton,
 	}
 
 	if (ready || (cancellable && !primary))
-		commandButton->setFlashCount(0);
+		commandButton->m_flashCount = 0;	// retail stores the field here; 0x006FCF50 is the only setFlashCount body
 	else if (!cancellable || primary)
 		return CBC_COMMAND_NOT_USED;
 

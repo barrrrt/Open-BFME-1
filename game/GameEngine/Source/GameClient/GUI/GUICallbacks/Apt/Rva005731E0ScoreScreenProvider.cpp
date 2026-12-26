@@ -14,8 +14,7 @@ struct StringHeader
 	char data[ 1 ];
 };
 
-// ?nullStringAI@@YAXXZ absent-from-retail
-void nullStringAI();
+void __cdecl terminate();
 
 // The lookup's value type: an AsciiString view whose copy is the call at +0x278.
 class AsciiStringAI : public AsciiString
@@ -47,7 +46,7 @@ public:
 	char *peekAI() const
 	{
 		if( rawDataAI() == 0 )
-			nullStringAI();
+			terminate();
 		return &rawDataAI()->data[ 0 ];
 	}
 };
@@ -97,7 +96,6 @@ private:
 
 extern "C" __declspec( dllimport ) int __cdecl sprintf(
 	char *destination, const char *format, ... );
-extern char g_aptPalantirNumberFormat[];
 class GlobalData;
 extern GlobalData *TheWritableGlobalData;
 
@@ -114,33 +112,33 @@ void BfmeAptScreenScoreScreen::rva005731E0(
 	if( selector == 0 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat, m_rows.size() );
+			sprintf( output, "%d", m_rows.size() );
 	}
 	else if( selector == 1 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat,
+			sprintf( output, "%d",
 				m_gameType == 3 || m_gameType == 2 );
 	}
 	else if( selector == 2 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat, m_gameType == 0 );
+			sprintf( output, "%d", m_gameType == 0 );
 	}
 	else if( selector == 3 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat, m_slot28c );
+			sprintf( output, "%d", m_slot28c );
 	}
 	else if( selector == 4 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat, m_heroVetUpgrades.size() );
+			sprintf( output, "%d", m_heroVetUpgrades.size() );
 	}
 	else if( selector == 5 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat, m_slot2fc );
+			sprintf( output, "%d", m_slot2fc );
 	}
 	else if( selector == 6 )
 	{
@@ -150,7 +148,7 @@ void BfmeAptScreenScoreScreen::rva005731E0(
 	else if( selector == 7 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat, m_slot304 );
+			sprintf( output, "%d", m_slot304 );
 	}
 	else if( selector == 8 )
 	{
@@ -167,7 +165,7 @@ void BfmeAptScreenScoreScreen::rva005731E0(
 	else if( selector == 9 )
 	{
 		if( !setting )
-			sprintf( output, g_aptPalantirNumberFormat,
+			sprintf( output, "%d",
 				*(int *)( (char *)TheWritableGlobalData + 0x123c ) );
 	}
 	else if( selector == 10 )

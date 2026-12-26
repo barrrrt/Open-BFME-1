@@ -143,3 +143,6 @@ void Rva00170610Owner::setValue( int value )
 		m_inner = new Rva001705A0Inner;
 	m_inner->applyAlternate( value, true );
 }
+
+// Retail 0x000195B0 jumps to the matched Rva0018B8B0Holder::apply at 0x0018B8B0.
+#pragma comment(linker, "/alternatename:?applyAlternate@Rva001705A0Inner@@QAEXH_N@Z=?j_000195b0@@YAXXZ")

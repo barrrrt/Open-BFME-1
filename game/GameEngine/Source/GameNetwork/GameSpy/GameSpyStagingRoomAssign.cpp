@@ -73,7 +73,7 @@ GameSpyStagingRoom &GameSpyStagingRoom::operator=(const GameSpyStagingRoom &othe
 		reinterpret_cast<const StringBase<unsigned short> &>(other.m_gameName));
 	m_id = other.m_id;
 	m_transport = other.m_transport;
-	m_localName.set(other.m_localName);
+	m_localName.StringBase<char>::set(other.m_localName);
 	m_requiresPassword = other.m_requiresPassword;
 	m_allowObservers = other.m_allowObservers;
 	m_version = other.m_version;
@@ -82,8 +82,8 @@ GameSpyStagingRoom &GameSpyStagingRoom::operator=(const GameSpyStagingRoom &othe
 	m_extra438 = other.m_extra438;
 	m_isQM = other.m_isQM;
 	m_extra440 = other.m_extra440;
-	m_ladderIP.set(other.m_ladderIP);
-	m_pingStr.set(other.m_pingStr);
+	m_ladderIP.StringBase<char>::set(other.m_ladderIP);
+	m_pingStr.StringBase<char>::set(other.m_pingStr);
 	m_pingInt = other.m_pingInt;
 	m_ladderPort = other.m_ladderPort;
 	m_reportedNumPlayers = other.m_reportedNumPlayers;

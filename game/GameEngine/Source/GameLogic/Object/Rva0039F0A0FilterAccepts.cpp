@@ -11,8 +11,9 @@
 // then the KindOf rule (any, all or none).
 //
 // The two StringBase<char>::compare bodies are the matched ones of StringBase.cpp,
-// inline as in the original header: VC7.1 calls the first comparison and
-// expands the second, as retail does.
+// inline as in the original header: retail calls the first comparison (0x0005F530)
+// and expands the second. The expansion is written out below, since its early
+// return spelling makes a copy of 0x0005F530 that differs from the matched one.
 
 #include <vector>
 
@@ -26,9 +27,10 @@ inline int StringBase<char>::compare(const char *str, int len) const
 	const int myLen = m_data ? m_data->length : 0;
 	const char *data = m_data ? &m_data->data[0] : "";
 	int result = memcmp(data, str, myLen < len ? myLen : len);
-	if (result != 0)
-		return result;
-	return myLen - len;
+	if (result == 0) {
+		result = myLen - len;
+	}
+	return result;
 }
 
 template <>
@@ -37,6 +39,34 @@ inline int StringBase<char>::compare(const StringBase<char> &str) const
 	const int len = str.m_data ? str.m_data->length : 0;
 	const char *data = str.m_data ? &str.m_data->data[0] : "";
 	return compare(data, len);
+}
+
+// The one pointer of StringBase<char>, whose member is private.
+struct Rva0039F0A0Name
+{
+	struct Header { int ref_count; unsigned short length; unsigned short capacity; char data[1]; };
+	const Header *m_data;
+	int compareRaw(const char *str, int len) const;
+	int compareName(const Rva0039F0A0Name &str) const;
+};
+
+// ?compareRaw@Rva0039F0A0Name@@QBEHPBDH@Z absent-from-retail
+__forceinline int Rva0039F0A0Name::compareRaw(const char *str, int len) const
+{
+	const int myLen = m_data ? m_data->length : 0;
+	const char *data = m_data ? &m_data->data[0] : "";
+	int result = memcmp(data, str, myLen < len ? myLen : len);
+	if (result != 0)
+		return result;
+	return myLen - len;
+}
+
+// ?compareName@Rva0039F0A0Name@@QBEHABU1@@Z absent-from-retail
+__forceinline int Rva0039F0A0Name::compareName(const Rva0039F0A0Name &str) const
+{
+	const int len = str.m_data ? str.m_data->length : 0;
+	const char *data = str.m_data ? &str.m_data->data[0] : "";
+	return compareRaw(data, len);
 }
 
 class Team;
@@ -197,7 +227,8 @@ bool Rva0039F0A0::accepts(const void *thing, Player *player, Player *context)
 	{
 		Int count = data->getExclusionNames().size();
 		for (Int i = 0; i < count; ++i)
-			if (name.compare(data->getExclusionNames()[i]->getName()) == 0)
+			if (reinterpret_cast<const Rva0039F0A0Name &>(name).compareName(
+				reinterpret_cast<const Rva0039F0A0Name &>(data->getExclusionNames()[i]->getName())) == 0)
 				return false;
 	}
 	{
@@ -235,3 +266,6 @@ bool Rva0039F0A0::accepts(const void *thing, Player *player, Player *context)
 	bool result = data->m_kindOfRule == 3;
 	return result;
 }
+
+// Both names are the datum at 0x012ED8B8.
+#pragma comment(linker, "/alternatename:?KINDOFMASK_NONE@@3V?$BitFlags@$0HE@@@B=?KINDOFMASK_NONE@@3V?$BitFlags@$0MA@@@B")

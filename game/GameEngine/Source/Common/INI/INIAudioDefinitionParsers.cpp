@@ -80,7 +80,8 @@ public:
 
 
 extern "C" __declspec(dllimport) long __stdcall InterlockedIncrement(long volatile *value);
-__declspec(noinline) AudioEventInfoRef &AudioEventInfoRef::operator=(const AudioEventInfoRef &other)
+// Inline: Rva000BDD20ParseAudioRefs.cpp holds an identical copy.
+inline __declspec(noinline) AudioEventInfoRef &AudioEventInfoRef::operator=(const AudioEventInfoRef &other)
 {
     if (this != &other) {
         if (other.m_info) InterlockedIncrement(&other.m_info->m_refCount);

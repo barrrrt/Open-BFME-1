@@ -26,11 +26,15 @@ private:
 
 typedef void (__cdecl *AptCallback)();
 
+// Each retail wrapper vtable holds two slots, the deleting destructor and the
+// call that forwards its arguments to the stored function: 0x010F6F90 has
+// 0x0045EEA0 and 0x0045EE00, 0x010F7348 has 0x0046FB70 and 0x0046F180, and
+// 0x010F6F84 has 0x0045EE60 and 0x0045EDA0.
 class AptCallbackHead
 {
 public:
 	AptCallbackHead() : m_refCount( 0 ) {}
-	virtual void anchor();
+	virtual ~AptCallbackHead() {}
 
 	unsigned int m_refCount;
 };
@@ -39,6 +43,7 @@ class BannerAptCallbackWrapper : public AptCallbackHead
 {
 public:
 	BannerAptCallbackWrapper( AptCallback callback ) : m_callback( callback ) {}
+	virtual void invoke( void *a ) { ((void (__cdecl *)( void * ))m_callback)( a ); }
 
 	AptCallback m_callback;
 };
@@ -47,6 +52,10 @@ class PalantirPlayerSideWrapper : public AptCallbackHead
 {
 public:
 	PalantirPlayerSideWrapper( AptCallback callback ) : m_callback( callback ) {}
+	virtual void invoke( int a, int b, int c )
+	{
+		((void (__cdecl *)( int, int, int ))m_callback)( a, b, c );
+	}
 
 	AptCallback m_callback;
 };
@@ -55,6 +64,10 @@ class PalantirCallbackWrapper : public AptCallbackHead
 {
 public:
 	PalantirCallbackWrapper( AptCallback callback ) : m_callback( callback ) {}
+	virtual void invoke( int a, int b, int c, int d )
+	{
+		((void (__cdecl *)( int, int, int, int ))m_callback)( a, b, c, d );
+	}
 
 	AptCallback m_callback;
 };
@@ -191,3 +204,10 @@ void registerAptCallbacks0046FD40()
 		g_rva012F19E8WindowManager->registerPalantirCallback( name, j_00003fa8 );
 	}
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x0046DE20
+#pragma comment(linker, "/alternatename:?registerPalantirCallback@WindowManager@@QAEXABVBFMERetailAsciiString@@VPalantirCallbackHolder@@@Z=?registerAptCallback@WindowManager@@QAEXABVAsciiString@@VAptMapPreviewFunctorHolder@@@Z")
+// 0x0046DBC0
+#pragma comment(linker, "/alternatename:?registerPalantirPlayerSide@WindowManager@@QAEXABVBFMERetailAsciiString@@HVPalantirPlayerSideHolder@@@Z=?bindShownWithArg@WindowManager@@QAEXABVAsciiString@@PAXVRva0050F920FunctorHolder@@@Z")

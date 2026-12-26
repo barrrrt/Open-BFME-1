@@ -1,5 +1,8 @@
-// cl: /DNDEBUG /MD /EHsc
+// cl: /DNDEBUG /MD /EHsc /D_STLP_USE_STATIC_LIB
 // stlport
+// Same STLport configuration as BitVectorInitialize.cpp, so the vector<bool>
+// helpers equal retail's 0x002CB350, 0x002CB3A0 and 0x002CC290.
+#define _STLP_NO_EXCEPTIONS 1
 #include <vector>
 // RVA 0x006D0F40: 332 bytes; five-argument thiscall ending ret 0x14.
 // ZH BaseHeightMap::updateViewImpassableAreas is a control-flow donor,

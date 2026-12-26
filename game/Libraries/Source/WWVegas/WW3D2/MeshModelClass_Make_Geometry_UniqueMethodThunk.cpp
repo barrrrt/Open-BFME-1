@@ -6,6 +6,11 @@
 #include "vector4.h"
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/meshmdl.h
+// The copy constructors live in their own objects (retail 0x0094E1B0 and
+// 0x0094E580); instantiating them here emits differing copies.
+template <> ShareBufferClass<Vector3>::ShareBufferClass(const ShareBufferClass<Vector3> &);
+template <> ShareBufferClass<Vector4>::ShareBufferClass(const ShareBufferClass<Vector4> &);
+
 class MeshModelClass
 {
 public:

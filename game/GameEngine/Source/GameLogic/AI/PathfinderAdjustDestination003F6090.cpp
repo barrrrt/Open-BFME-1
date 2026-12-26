@@ -53,7 +53,8 @@ public:
  Int m_flagsC8;
 };
 // Complete override walker from Overridable.h; compare helper separately.
-BfmeOverridable *BfmeOverridable::friend_getFinalOverride() {
+// Select-any, like the equal copies in the other two Pathfinder sources.
+inline BfmeOverridable *BfmeOverridable::friend_getFinalOverride() {
  if (m_override) return m_override->friend_getFinalOverride();
  return this;
 }

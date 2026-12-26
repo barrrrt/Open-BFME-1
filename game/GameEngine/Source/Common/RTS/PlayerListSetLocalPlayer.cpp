@@ -155,14 +155,15 @@ private:
 };
 
 // ?m_008F7380@ShroudManager@@QAEXHP6AXHHH@Z@Z
-__declspec(noinline) void ShroudManager::m_008F7380( Int tag, SubsystemRefreshProc3 refresh )
+// Select-any: PlayerListNewGame.cpp keeps an equal copy of this and of setLocalPlayer.
+inline __declspec(noinline) void ShroudManager::m_008F7380( Int tag, SubsystemRefreshProc3 refresh )
 {
 	((Rva008F8C30 *)*(void **)((char *)this + 12))->set( tag, (int)(void *)refresh );
 }
 
 //-----------------------------------------------------------------------------
 // ?setLocalPlayer@PlayerList@@QAEXPAVPlayer@@@Z
-void PlayerList::setLocalPlayer( Player *player )
+inline void PlayerList::setLocalPlayer( Player *player )
 {
 	if (player == 0)
 		player = getNeutralPlayer();
@@ -205,17 +206,12 @@ void PlayerList::init()
 }
 
 //-----------------------------------------------------------------------------
-// ?getNthPlayer@PlayerList@@QAEPAVPlayer@@H@Z
-//
-// The bound is 32, and that one byte is why this body is here and not in
-// PlayerList.cpp: retail compares against 0x20 where the vendored
-// MAX_PLAYER_COUNT gives 0x10. The same byte splits getEachPlayerFromMask
-// below, twice.
-Player *PlayerList::getNthPlayer(Int i)
+// ?forcePlayerListSetLocalPlayer@@YAXPAVPlayerList@@PAVPlayer@@@Z absent-from-retail
+// Emits the select-any setLocalPlayer in this file.
+void forcePlayerListSetLocalPlayer( PlayerList *list, Player *player )
 {
-	if( i < 0 || i >= 32 )
-	{
-		return 0;
-	}
-	return m_players[i];
+	void (PlayerList::*volatile address)( Player * ) = &PlayerList::setLocalPlayer;
+	(list->*address)( player );
 }
+
+// getNthPlayer (retail 0x000DF240) is matched from PlayerList.cpp.

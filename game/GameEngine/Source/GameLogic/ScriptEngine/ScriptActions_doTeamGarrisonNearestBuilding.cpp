@@ -1,10 +1,12 @@
-// cl: /DNDEBUG /DWIN32 /MD /EHsc /Iinputs/reference/shims/stringinline /Igame/Libraries/Include
+// cl: /DNDEBUG /DWIN32 /MD /EHsc /D_STLP_USE_STATIC_LIB /D_STLP_NO_EXCEPTIONS /Iinputs/reference/shims/stringinline /Igame/Libraries/Include
+// stlport
 //
 // ScriptActions::doTeamGarrisonNearestBuilding, retail RVA 0x00302240 (536 B, ret 4).
 // The executeAction TEAM_GARRISON_NEAREST_BUILDING arm names this operation.
 // This TU keeps the BFME-only wide iterator and Object/DLINK layouts local;
 // the vendored Zero Hour declarations use a different iterator ABI here.
 
+#include <vector>
 #include "StringInline.h"
 
 #include "../../../Include/Common/ScalarTypes.h"
@@ -21,16 +23,6 @@ class Player;
 
 
 
-
-namespace _STL
-{
-	template <bool __threads, int __inst>
-	class __node_alloc
-	{
-	public:
-		static void _M_deallocate(void *p, unsigned int bytes);
-	};
-}
 
 class BfmeStringArgBase
 {
@@ -331,57 +323,35 @@ public:
 	int m_source;
 };
 
-struct BfmeRangeNode
+struct BfmeIterEntry
 {
 	Object *m_object;
 	UnsignedInt m_padding;
 };
 
-class Rva00302240RangePayload
+// Named after the matched owner of the retail destructor 0x000C4CF0, so that
+// ??1BfmeWideResult (retail 0x000C5FC0) is the same copy as in its other users.
+class BfmeObjectIterator
 {
 public:
-	Object *next(void)
-	{
-		BfmeRangeNode *end = m_end;
-		if (m_current == end)
-			return 0;
-		return (m_current++)->m_object;
-	}
-
-	__forceinline void deleteInstance(void)
-	{
-		BfmeRangeNode *begin = m_begin;
-		if (begin != 0)
-		{
-			unsigned int bytes = (m_capacity - begin) * sizeof(BfmeRangeNode);
-			if (bytes > 0x80)
-				::operator delete(begin);
-			else
-				_STL::__node_alloc<true, 0>::_M_deallocate(begin, bytes);
-		}
-		::operator delete(this);
-	}
-
-	BfmeRangeNode *m_begin;
-	BfmeRangeNode *m_end;
-	BfmeRangeNode *m_capacity;
-	BfmeRangeNode *m_current;
+	_STL::vector<BfmeIterEntry> m_values;
+	BfmeIterEntry *m_current;
 	Int m_refCount;
 };
 
 struct BfmeWideResult
 {
-	Rva00302240RangePayload *m_value;
+	BfmeObjectIterator *m_value;
 
-	__forceinline ~BfmeWideResult(void)
+	~BfmeWideResult(void)
 	{
 		--m_value->m_refCount;
 		if (m_value->m_refCount == 0)
-			m_value->deleteInstance();
+			delete m_value;
 	}
 	Object *next(void)
 	{
-		BfmeRangeNode *end = m_value->m_end;
+		BfmeIterEntry *end = m_value->m_values.end();
 		if (m_value->m_current == end)
 			return 0;
 		return (m_value->m_current++)->m_object;

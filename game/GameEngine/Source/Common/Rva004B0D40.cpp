@@ -11,6 +11,9 @@
 #include <map>
 #include <vector>
 #include <math.h>
+// The inline copy below differs from the out-of-line Coord2D::Rotate (0x004AFAA0,
+// coord2d.cpp) in operand order, so it must not carry that name.
+#define Rotate Rotate_LocalView
 #include "coord2d.h"
 
 #include "../../Include/Common/ScalarTypes.h"
@@ -68,10 +71,11 @@ struct Rva004B0C80Value
 class BfmeB1044
 {
 public:
-	void bfmeTailA1044();	// 0x004B0850 via ILT 0x00006E83
+	void bfmeTailA1044004B0850();	// via ILT 0x00006E83
 };
 
-extern Real g_Va012B6624;	// 0x012B6624 (650.0f)
+// Retail .data holds 650.0f at 0x012B6624.
+Real g_Va012B6624 = 650.0f;	// 0x012B6624
 
 // Window size; height stays in a register but keeps its frame slot.
 struct Rva004B0D40Size
@@ -89,6 +93,7 @@ inline Coord2D::Coord2D(float px, float py) { x = px; y = py; }
 inline Coord2D::~Coord2D() {}
 
 // Coord2D::Rotate (coord2d.cpp), inlined here as retail does.
+// ?Rotate_LocalView@Coord2D@@QAEAAV1@M@Z absent-from-retail
 __forceinline Coord2D &Coord2D::Rotate(float angle)
 {
 	float sine;
@@ -140,7 +145,7 @@ void Gen_004B1720::rva004B0D40()
 	if (count == 0)
 		return;
 
-	((BfmeB1044 *)this)->bfmeTailA1044();
+	((BfmeB1044 *)this)->bfmeTailA1044004B0850();
 	if (!m_active)
 		return;
 

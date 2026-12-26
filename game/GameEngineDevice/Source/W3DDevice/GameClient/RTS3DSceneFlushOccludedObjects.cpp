@@ -30,7 +30,7 @@ class Player
 {
 public:
 	Int getPlayerIndex() const { return m_playerIndex; }
-	Int getPlayerColor() const { return m_color; }
+	Int playerColorField() const { return m_color; }
 
 private:
 	char m_pad000[0x24];
@@ -176,7 +176,7 @@ protected:
 #define NUMBER_PLAYER_COLOR_BITS 4
 
 // Reverses the four low bits, so that color indices leave the low stencil bits free.
-inline Int playerIndexToColorIndex( Int playerIndex )
+static inline Int playerIndexToColorIndex( Int playerIndex )
 {
 	Int tmp = playerIndex;
 	Int result = 0;
@@ -255,7 +255,7 @@ void RTS3DScene::flushOccludedObjectsIntoStencil( RenderInfoClass &rinfo )
 				playerColorIndex[i] = playerIndexToColorIndex( usedPlayerColorIndex++ );
 				draw = ( (DrawableInfo *)playerObjects[i][0]->Get_User_Data() )->m_drawable;
 				Object *object = draw->getObject();
-				Int color = object->getControllingPlayer()->getPlayerColor();
+				Int color = object->getControllingPlayer()->playerColorField();
 				RGB_To_HSV( hsv, Vector3( ( ( color >> 16 ) & 0xff ) / 255.0f, ( ( color >> 8 ) & 0xff ) / 255.0f, ( color & 0xff ) / 255.0f ) );
 				hsv.Z *= TheWritableGlobalData->m_occludedLuminanceScale;
 				HSV_To_RGB( rgb, hsv );

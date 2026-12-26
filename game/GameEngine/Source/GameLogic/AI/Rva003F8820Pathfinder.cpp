@@ -156,8 +156,8 @@ struct Rva003F82C0Classify
 typedef void (Rva003F82C0Classify::*Rva003F82C0Call)(Int, Int, PathfindCell *,
 	Bridge *, Bool, PathfindCell *, Real);
 
-extern Int g_rva012B4C34[8];	// i deltas of the eight neighbours
-extern Int g_rva012B4C0C[8];	// j deltas of the eight neighbours
+Int g_rva012B4C34[8] = { -1, 1, 0, 0, -1, 1, -1, 1 };	// i deltas of the eight neighbours
+Int g_rva012B4C0C[8] = { 0, 0, -1, 1, -1, -1, 1, 1 };	// j deltas of the eight neighbours
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/AIPathfind.h
 class Pathfinder

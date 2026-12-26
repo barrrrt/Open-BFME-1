@@ -11,6 +11,11 @@
 // +0x3D0 is the end of that compiler-generated table, followed by INT3 padding.
 // UI vslot 63 and interface slots are witnessed by this body and landed
 // InGameUISiegeDockSelection.cpp; unnamed interface methods stay address-tagged.
+// Retail calls ILT 0x00046ABF (body 0x000C4390) here.
+#pragma comment(linker, "/alternatename:?rva000C4390@BFMEActionManager@@QAE_NPBVObject@@0W4CommandSourceType@@@Z=?j_00046abf@@YAXXZ")
+// Retail calls ILT 0x000044E9 (body 0x000C46A0) here.
+#pragma comment(linker, "/alternatename:?rva000C46A0@BFMEActionManager@@QAE_NPBVObject@@0W4CommandSourceType@@@Z=?j_000044e9@@YAXXZ")
+
 enum KindOfType { KINDOF_INVALID = 0 };
 #include "../../Include/Common/ObjectID.h"
 #include "../GameLogic/command_source_type.h"

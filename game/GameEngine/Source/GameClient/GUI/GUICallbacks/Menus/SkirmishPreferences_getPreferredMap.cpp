@@ -33,6 +33,9 @@ private:
 	// scope exits call StringBase<char>::releaseBuffer (0x00887940) directly.
 	~StringBase() { releaseBuffer(); }
 	void set( const StringBase<T> &src );
+public:
+	void trim();	// 0x00888CA0
+private:
 	void releaseBuffer();
 	StringInlineData<T> *m_data;
 };
@@ -61,7 +64,8 @@ public:
 		return m_data == 0 || m_data->m_length == 0;
 	}
 
-	void trim();
+	// Retail calls StringBase<char>::trim (0x00888CA0) directly.
+	using StringBase<char>::trim;
 
 	const char *str() const
 	{

@@ -9,6 +9,11 @@
 // update receives the secondary UpdateModuleInterface at complete object+0x10.
 #define _STLP_USE_NEWALLOC 1
 #define _STLP_NO_EXCEPTIONS 1
+// These helpers are inlined here and have no retail body of their own, so their
+// local copies take local names and cannot stand in for another file's copy.
+#define testStatus testStatus_AssaultTransportView
+#define isAttackPointless isAttackPointless_LocalView
+#define isMemberHealthy isMemberHealthy_LocalView
 #include <hash_map>
 #include <list>
 #include "../../../../../Include/Common/ScalarTypes.h"

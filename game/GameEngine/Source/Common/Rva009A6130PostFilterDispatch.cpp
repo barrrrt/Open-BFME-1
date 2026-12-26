@@ -51,8 +51,8 @@ typedef void (__cdecl *Rva009A6130CopyY)(unsigned char *, unsigned char *,
 	unsigned int, unsigned int, unsigned int);
 typedef void (__cdecl *Rva009A6130Noise)(unsigned char *, unsigned int,
 	unsigned int, unsigned int, int);
-extern Rva009A6130CopyY g_rva01356E6C;
-extern Rva009A6130Noise g_rva01356E60;
+Rva009A6130CopyY g_rva01356E6C = 0; // 0x01356E6C
+Rva009A6130Noise g_rva01356E60 = 0; // 0x01356E60
 
 struct Rva009A6130Context
 {

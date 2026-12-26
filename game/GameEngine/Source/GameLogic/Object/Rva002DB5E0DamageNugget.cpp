@@ -201,3 +201,10 @@ void Made001E5940::rva002DB5E0(Rva002DB5E0Info *info, const Coord3D *pos)
 	const Real &value = (m_5C > one) ? m_5C : one;
 	((Gen_0028BFF0 *)module)->bfmeSetup(9, &events, 0, *(const int *)&value, b1, b2);
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x000EDBB0
+#pragma comment(linker, "/alternatename:??0BfmeDelayedLuaEventList@@QAE@XZ=??0DelayedLuaEventList@@QAE@XZ")
+// 0x000EDC40
+#pragma comment(linker, "/alternatename:??1BfmeDelayedLuaEventList@@UAE@XZ=??1Rva000EDC40@@QAE@XZ")

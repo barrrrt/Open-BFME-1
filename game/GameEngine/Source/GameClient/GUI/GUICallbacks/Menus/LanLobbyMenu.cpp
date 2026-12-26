@@ -92,7 +92,7 @@ extern void j_00001a19();
 
 Bool LANisShuttingDown = false;
 Bool LANbuttonPushed = false;
-Bool LANSocketErrorDetected = FALSE;
+extern Bool LANSocketErrorDetected;	// 0x012F3D4B, defined in LANAPIUpdate.cpp
 char *LANnextScreen = NULL;
 
 static Int	initialGadgetDelay = 2;

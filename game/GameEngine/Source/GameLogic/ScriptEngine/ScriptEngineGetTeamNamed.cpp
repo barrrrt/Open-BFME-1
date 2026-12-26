@@ -1,5 +1,12 @@
 // cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /D_STLP_USE_STATIC_LIB /D_STLP_NO_EXCEPTIONS /Igame/Libraries/Source/WWVegas/WWLib
 
+// Same retail datum, VA 0x01336E50.
+#pragma comment(linker, "/alternatename:?Rva01336E50EmptyAscii@@3VAsciiString@@B=?TheEmptyString@AsciiString@@2V1@A")
+// These inline views are expanded in place here; keep their out-of-line copies
+// off the names whose retail bodies other sources own.
+#define getFirstItemIn_TeamInstanceList getFirstItemIn_TeamInstanceList_LocalView
+#define getName getName_GetTeamNamedLocalView
+
 // stlport
 #include "ascii_string.h"
 #define _BFME_RETAIL_TREE_INSERT_LAYOUT

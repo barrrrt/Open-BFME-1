@@ -125,6 +125,9 @@ struct Rva0046AF20Mapped
 	Rva0046C2A0Counted *m_counted;
 };
 
+extern "C" int __cdecl memcmp(const void *buf1, const void *buf2, unsigned int count);
+#pragma intrinsic(memcmp)
+
 namespace rts
 {
 	template <class T> struct hash;
@@ -135,10 +138,39 @@ namespace rts
 		unsigned int operator()(AsciiString value) const;
 	};
 
-	template <> struct equal_to<AsciiString>
+// Retail's lookups (0x0046A130, 0x0046A200, 0x0046A610) inline this compare: the
+// length halfword at +4 and the characters at +8, as RvaHashFindAsciiString.cpp has it.
+struct StringBody
+{
+	int m_refCount;
+	unsigned short m_length;
+	unsigned short m_capacity;
+	char m_text[1];
+};
+
+struct StringView
+{
+	StringBody *m_data;
+
+	__forceinline int compare( const StringView &other ) const
 	{
-		int operator()(const AsciiString &left, const AsciiString &right) const;
-	};
+		const int length = other.m_data ? other.m_data->m_length : 0;
+		const char *text = other.m_data ? &other.m_data->m_text[0] : "";
+		const int ownLength = m_data ? m_data->m_length : 0;
+		const char *ownText = m_data ? &m_data->m_text[0] : "";
+		int result = memcmp( ownText, text, ownLength < length ? ownLength : length );
+		return result != 0 ? result : ownLength - length;
+	}
+};
+
+template <> struct equal_to<AsciiString>
+{
+	__forceinline int operator()( const AsciiString &left, const AsciiString &right ) const
+	{
+		return reinterpret_cast<const StringView &>( left ).compare(
+			reinterpret_cast<const StringView &>( right ) ) == 0;
+	}
+};
 }
 
 #include <hash_map>

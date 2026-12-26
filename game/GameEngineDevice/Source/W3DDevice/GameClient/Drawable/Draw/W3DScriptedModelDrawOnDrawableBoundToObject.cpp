@@ -20,8 +20,8 @@
 template <int N> class BitFlags
 {
 public:
-	BitFlags() { memset(m_word, 0, sizeof(m_word)); }
-
+	// No constructor here: BitFlags<117>::BitFlags at retail 0x001C4AB0 clears
+	// four words, but this function clears the ten words of its local itself.
 	unsigned int m_word[10];
 };
 typedef BitFlags<117> ModelConditionFlags;
@@ -222,6 +222,8 @@ public:
 	virtual unsigned int getFrame();			// +0x68
 };
 extern ClientRoot4120 *TheGameClient;
+// The same global, VA 0x012F1464, as defined in GameClient.cpp.
+#pragma comment(linker, "/alternatename:?TheGameClient@@3PAVClientRoot4120@@A=?TheGameClient@@3PAVGameClient@@A")
 
 class ObjectDrawInterface
 {
@@ -381,6 +383,7 @@ static __forceinline int animationDetail(const Drawable *drawable)
 void W3DScriptedModelDraw::onDrawableBoundToObject()
 {
 	ModelConditionFlags emptyFlags;
+	memset(emptyFlags.m_word, 0, sizeof(emptyFlags.m_word));
 	const W3DModelDrawModuleData *data = getModuleData();
 	const ModelConditionInfo *info = data->findBestInfo(emptyFlags);
 	if (!info)

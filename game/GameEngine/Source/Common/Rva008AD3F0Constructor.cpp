@@ -9,7 +9,7 @@
 // initialize(), preserving retail's allocation-failure and EH lifetimes.
 // No source-visible field names are established beyond these ABI offsets.
 extern void *(*Rva008C5D70Alloc)(unsigned int);
-extern "C" void (*TheBfmeFree)(void *, unsigned int);
+extern void (*TheBfmeFree)(void *, unsigned int);
 struct Rva00899C20Registry;
 extern Rva00899C20Registry *g_Va013387D8;
 extern "C" int bfmeObjDAE[178];
@@ -24,10 +24,11 @@ public:
     virtual void slot4();
     virtual unsigned char slot5();
 };
+// 0x0089CC70, this destructor, is the jump that the row j_0089cc70 owns.
+#pragma comment(linker, "/alternatename:??1Rva0089C860State@@QAE@XZ=?j_0089cc70@@YAXXZ")
 class Rva0089C860State
 {
 public:
-    Rva0089C860State(int value) { initialize(value); }
     Rva0089C860State *initialize(int value);
     ~Rva0089C860State();
     static void *operator new(unsigned int bytes)
@@ -38,6 +39,17 @@ public:
     int m_flags;
     BfmeStateNode *m_node;
     int m_tail;
+};
+// Retail calls initialize() from an inlined constructor. That wrapper gets a name
+// of its own, so that its copy does not claim ??0Rva0089C860State (0x0089C860).
+// ??0Rva0089C860StateNew@@QAE@H@Z absent-from-retail
+class Rva0089C860StateNew
+{
+public:
+	Rva0089C860StateNew(int value) { reinterpret_cast<Rva0089C860State *>(this)->initialize(value); }
+	static void *operator new(unsigned int bytes) { return Rva008C5D70Alloc(bytes); }
+	static void operator delete(void *p, unsigned int bytes) { TheBfmeFree(p, bytes); }
+	int m_words[4];
 };
 class Gen_008BE660
 {
@@ -95,7 +107,7 @@ Gen_008AC620::Gen_008AC620()
     m_20 = 0;
     m_member24.m_field28 = 0;
     m_1c = (m_1c & 0xf2000000) | 0x02000000;
-    m_10 = new Rva0089C860State(8);
+    m_10 = (Rva0089C860State *)new Rva0089C860StateNew(8);
     m_18 = -1;
     m_2c = 0;
     BfmeLookupResult *result = (BfmeLookupResult *)

@@ -25,6 +25,12 @@ public:
 	int tag;
 };
 
+// The throw record at 0x011DFE5C is recorded as g_guardTargetTypeThrowInfo, and
+// the _CxxThrowException entry 0x009F6D00 is defined as ji_009f6d00.
+#pragma comment(linker, "/alternatename:?_CxxThrowException@@YGXPAX0@Z=?ji_009f6d00@@YAXXZ")
+extern void __declspec(noreturn) __stdcall _CxxThrowException(void *, void *);
+extern int g_guardTargetTypeThrowInfo;
+
 class FlagXfer0020F000
 {
 public:
@@ -66,15 +72,48 @@ public:
 	virtual FlagXfer0020F000 &xferBool(bool &);
 };
 
-class Xfer;
+// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/Xfer.h
+class Xfer
+{
+public:
+	virtual void unused0() = 0;
+	virtual void unused1() = 0;
+	virtual void unused2() = 0;
+	virtual void unused3() = 0;
+	virtual void unused4() = 0;
+	virtual void unused5() = 0;
+	virtual void unused6() = 0;
+	virtual void unused7() = 0;
+	virtual void unused8() = 0;
+	virtual void xferUser(void *data, int dataSize) = 0;
+};
 
+#include <bitset>
+#include <string.h>
+
+// Retail keeps this second copy of the eleven-bit packed Xfer at 0x0020ECA0,
+// apart from BitFlags<11>::xfer at 0x001C4150.
 class PackedFlags0020ECA0
 {
 public:
 	void xfer(Xfer *xfer);
+
+private:
+	_STL::bitset<11> m_bits;
 };
 
-#include <bitset>
+inline __declspec(noinline) void PackedFlags0020ECA0::xfer(Xfer *xfer)
+{
+	unsigned char packed[2];
+	memset(packed, 0, sizeof(packed));
+	for (int i = 0; i < 11; ++i)
+	{
+		if (m_bits._Unchecked_test(i))
+			packed[i / 8] |= (1 << (i % 8));
+	}
+	xfer->xferUser(packed, sizeof(packed));
+}
+
 #include "Common/BitFlags.h"
 int __cdecl bfmeLookupC(void *name);
 
@@ -138,7 +177,9 @@ void BitFlagSnapshot0020F000::xfer(FlagXfer0020F000 *xfer)
 			int flag = bfmeLookupC((void*)string.str());
 			if (flag < 0)
 			{
-				throw XferException(0, 0);
+				union { char storage[sizeof(XferException)]; int alignment; } error;
+				((XferException *)&error)->XferException::XferException(0, 0);
+				_CxxThrowException(&error, &g_guardTargetTypeThrowInfo);
 			}
 			bits |= 1 << (flag & 31);
 		}

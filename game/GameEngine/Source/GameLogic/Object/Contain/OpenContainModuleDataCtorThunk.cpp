@@ -18,21 +18,48 @@
 //
 // Three levers recover the old bank's scheduling/register residue:
 //   - unsigned words[3] cleared with memset at +0x12C;
-//   - native STLport vector<AsciiString> at +0x158, explicit erase declaration;
+//   - the three-pointer AsciiString vector at +0x158, erase at 0x00065960;
 //   - m_sounds.clear() before the plain +0x164 = 100 store.
 //
 #define _STLP_NO_EXCEPTIONS 1
 #include <memory>
 #include "ascii_string.h"
 
+// The unwind funclets of 0x00227200 reach these destructors by ILT: the base
+// 0x000374D4 -> 0x00122D40, the handles 0x0001A401 -> 0x0039D550, the lists
+// 0x0003E21B -> 0x00129BB0 and 0x00038DF2. The handle constructor is 0x003A0410.
+// 0x01336E50 is the object Rva00C6DC10StaticInit.cpp defines without const.
+#pragma comment(linker, "/alternatename:??1Gen_dtor_00125260@@UAE@XZ=?m@Gen_00122d40@@QAEXXZ")
+#pragma comment(linker, "/alternatename:??0AttributeHandleStandIn@@QAE@XZ=??0Gen003A0410@@QAE@XZ")
+#pragma comment(linker, "/alternatename:??1Gen_uwm_0003e21b@@QAE@XZ=?j_0003e21b@@YAXXZ")
+#pragma comment(linker, "/alternatename:??1Gen_uwm_00038df2@@QAE@XZ=?j_00038df2@@YAXXZ")
+#pragma comment(linker, "/alternatename:?Rva01336E50EmptyString@@3VAsciiString@@B=?Rva01336E50EmptyString@@3VAsciiString@@A")
+// The clear at the end calls the erase instance at 0x00065960 (ILT 0x00024C17).
+#pragma comment(linker, "/alternatename:?erase@Rva0076F980Mid@@QAEPAVAsciiString@@PAV2@0@Z=?erase@?$vector@UGen_t_00065960_p4cd@@V?$allocator@UGen_t_00065960_p4cd@@@_STL@@@_STL@@QAEPAUGen_t_00065960_p4cd@@PAU3@0@Z")
+#pragma comment(linker, "/alternatename:??1Rva0076F980Mid@@QAE@XZ=??1?$vector@VAsciiString@@V?$allocator@VAsciiString@@@_STL@@@_STL@@QAE@XZ")
+// The twelve bytes of _STL::vector<AsciiString>, without its COMDAT copies.
+class Rva0076F980Mid
+{
+public:
+	Rva0076F980Mid() : m_start( 0 ), m_finish( 0 ), m_endOfStorage( 0 ) {}
+	~Rva0076F980Mid();
+	AsciiString *erase( AsciiString *first, AsciiString *last );
+	void clear() { erase( m_start, m_finish ); }
+
+private:
+	AsciiString *m_start;
+	AsciiString *m_finish;
+	AsciiString *m_endOfStorage;
+};
+
 // The vptr-bearing base the body installs at +0x00.  Retail never touches
 // +0x04, and the base's own constructor is trivial, so the derived constructor
 // installs the derived vtable directly (the same elision
 // LargeGroupBonusUpdateModuleDataCtor.cpp records for its base).
-class OpenContainModuleDataBase
+class Gen_dtor_00125260
 {
 public:
-	virtual ~OpenContainModuleDataBase();
+	virtual ~Gen_dtor_00125260();
 };
 
 // Already-landed base module data constructor, byte-verified at retail
@@ -56,11 +83,11 @@ private:
 
 // Already-landed interned attribute handle, byte-verified at retail 0x003A0410
 // in game/GameEngine/Source/GameLogic/Object/Update/Gen003A0410Constructor.cpp.
-class Gen003A0410
+class AttributeHandleStandIn
 {
 public:
-	Gen003A0410();
-	~Gen003A0410();
+	AttributeHandleStandIn();
+	~AttributeHandleStandIn();
 
 private:
 	unsigned int m_handle;
@@ -98,12 +125,12 @@ struct Rva00211CListNode
 	unsigned char m_value[ 0x1C ];
 };
 
-class Rva00211CList
+class Gen_uwm_0003e21b
 {
 public:
-	~Rva00211CList();
+	~Gen_uwm_0003e21b();
 
-	Rva00211CList()
+	Gen_uwm_0003e21b()
 	{
 		m_node = 0;
 		Rva00211CListNode *node = static_cast<Rva00211CListNode *>(
@@ -131,12 +158,12 @@ struct Rva002120ListNode
 	unsigned char m_rest[ 0x2C ];
 };
 
-class Rva002120List
+class Gen_uwm_00038df2
 {
 public:
-	~Rva002120List();
+	~Gen_uwm_00038df2();
 
-	Rva002120List()
+	Gen_uwm_00038df2()
 	{
 		m_node = 0;
 		m_node = static_cast<Rva002120ListNode *>(
@@ -154,9 +181,7 @@ private:
 };
 
 // Retail constructor EH state 7 reaches vector<AsciiString> destructor
-// 0x000658A0 via ILT 0x00026AB2: <=128 bytes use pool deallocation and
-// larger allocations use scalar delete. Preserve the native allocator.
-#include <vector>
+// 0x000658A0 via ILT 0x00026AB2 (Rva0076F980Mid above).
 #include <string.h>
 class Rva00212CThreePointer {
 public:
@@ -164,11 +189,9 @@ public:
 private:
  unsigned int m_words[3];
 };
-typedef _STL::vector<AsciiString> Rva002158StringVector;
-template <> _STL::vector<AsciiString>::iterator
-_STL::vector<AsciiString>::erase(iterator first, iterator last);
+typedef Rva0076F980Mid Rva002158StringVector;
 
-class OpenContainModuleData : public OpenContainModuleDataBase
+class OpenContainModuleData : public Gen_dtor_00125260
 {
 public:
 	OpenContainModuleData();
@@ -179,10 +202,10 @@ private:
 	Rva002551A0DieMuxData m_dieMuxData;                 // +0x08, ctor called
 	AudioEventRTS m_enterSound;                         // +0x34, ctor called
 	AudioEventRTS m_exitSound;                          // +0xA4, ctor called
-	Gen003A0410 m_handle114;                            // +0x114, ctor called
-	Gen003A0410 m_handle118;                            // +0x118, ctor called
-	Rva00211CList m_list11C;                            // +0x11C
-	Rva002120List m_list120;                            // +0x120
+	AttributeHandleStandIn m_handle114;                            // +0x114, ctor called
+	AttributeHandleStandIn m_handle118;                            // +0x118, ctor called
+	Gen_uwm_0003e21b m_list11C;                            // +0x11C
+	Gen_uwm_00038df2 m_list120;                            // +0x120
 	unsigned int m_word128;                             // +0x128, untouched by retail
 	Rva00212CThreePointer m_three12C;                   // +0x12C
 	float m_real138;                                    // +0x138
@@ -232,9 +255,9 @@ OpenContainModuleData::OpenContainModuleData()
 
 typedef char VerifyDieMuxSize[sizeof( Rva002551A0DieMuxData ) == 0x2C ? 1 : -1];
 typedef char VerifyAudioSize[sizeof( AudioEventRTS ) == 0x70 ? 1 : -1];
-typedef char VerifyHandleSize[sizeof( Gen003A0410 ) == 4 ? 1 : -1];
-typedef char VerifyList11CSize[sizeof( Rva00211CList ) == 4 ? 1 : -1];
-typedef char VerifyList120Size[sizeof( Rva002120List ) == 8 ? 1 : -1];
+typedef char VerifyHandleSize[sizeof( AttributeHandleStandIn ) == 4 ? 1 : -1];
+typedef char VerifyList11CSize[sizeof( Gen_uwm_0003e21b ) == 4 ? 1 : -1];
+typedef char VerifyList120Size[sizeof( Gen_uwm_00038df2 ) == 8 ? 1 : -1];
 typedef char VerifyThree12CSize[sizeof( Rva00212CThreePointer ) == 12 ? 1 : -1];
 typedef char VerifyVectorSize[sizeof( Rva002158StringVector ) == 12 ? 1 : -1];
 typedef char VerifyObjectSize[sizeof( OpenContainModuleData ) == 0x168 ? 1 : -1];

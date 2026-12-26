@@ -12,6 +12,8 @@ public:
 	int toInteger() const;
 };
 
+// Retail 0x008983D0.
+#pragma comment(linker, "/alternatename:?bfmeF1239@BfmeE1239@@QAEMXZ=?toNumber@AptValue@@QAEMXZ")
 class BfmeE1239
 {
 public:
@@ -47,8 +49,9 @@ struct BfmePickWorld1284
 };
 
 extern BfmePickWorld1284 *g_bfmeHolderBU;     // retail 0x013377D8
-extern AptValue **g_bfmeArgBase;              // retail 0x01338750
-struct Rva008AE770Stack { int m_count; };     // retail 0x01338748
+// The argument array pointer 0x01338750 is the member at +8 of that stack.
+struct Rva008AE770Stack { int m_count; int m_04; AptValue **m_08;
+	AptValue *top(int i) { AptValue **base = m_08; return base[m_count - i]; } };     // retail 0x01338748
 extern Rva008AE770Stack Rva008AE770TheStack;
 // retail 0x013379BC: defined as AptValue* in Bfme5AppendFallback8CAFF0.cpp.
 extern AptValue *g_bfmeFallbackDB;
@@ -65,7 +68,7 @@ void *Rva008AED50Ctor(Rva008AED50Obj *obj, int argc)
 	g_bfmeHolderBU->m_rectC = -9999.0f;
 	g_bfmeHolderBU->m_rectD = -9999.0f;
 
-	if (argc == 0 || !g_bfmeArgBase[Rva008AE770TheStack.m_count - 1]->toInteger())
+	if (argc == 0 || !Rva008AE770TheStack.top(1)->toInteger())
 	{
 		g_bfmeHolderBU->m_fallbackX = (float)g_bfmeHolderBU->m_baseX - obj->m_field20;
 		g_bfmeHolderBU->m_fallbackY = (float)g_bfmeHolderBU->m_baseY - obj->m_field24;
@@ -73,22 +76,22 @@ void *Rva008AED50Ctor(Rva008AED50Obj *obj, int argc)
 
 	if (argc > 0)
 	{
-		g_bfmeHolderBU->m_rectA = ((BfmeE1239 *)g_bfmeArgBase[Rva008AE770TheStack.m_count - 2])->bfmeF1239();
+		g_bfmeHolderBU->m_rectA = ((BfmeE1239 *)Rva008AE770TheStack.top(2))->bfmeF1239();
 		g_bfmeHolderBU->m_rectB = 0.0f;
 		g_bfmeHolderBU->m_rectC = 0.0f;
 		g_bfmeHolderBU->m_rectD = 0.0f;
 	}
 	if (argc > 1)
 	{
-		g_bfmeHolderBU->m_rectB = ((BfmeE1239 *)g_bfmeArgBase[Rva008AE770TheStack.m_count - 3])->bfmeF1239();
+		g_bfmeHolderBU->m_rectB = ((BfmeE1239 *)Rva008AE770TheStack.top(3))->bfmeF1239();
 	}
 	if (argc > 2)
 	{
-		g_bfmeHolderBU->m_rectC = ((BfmeE1239 *)g_bfmeArgBase[Rva008AE770TheStack.m_count - 4])->bfmeF1239();
+		g_bfmeHolderBU->m_rectC = ((BfmeE1239 *)Rva008AE770TheStack.top(4))->bfmeF1239();
 	}
 	if (argc > 3)
 	{
-		g_bfmeHolderBU->m_rectD = ((BfmeE1239 *)g_bfmeArgBase[Rva008AE770TheStack.m_count - 5])->bfmeF1239();
+		g_bfmeHolderBU->m_rectD = ((BfmeE1239 *)Rva008AE770TheStack.top(5))->bfmeF1239();
 	}
 
 	return g_bfmeFallbackDB;

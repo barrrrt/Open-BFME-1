@@ -51,11 +51,15 @@
 // SYSTEM INCLUDES ////////////////////////////////////////////////////////////
 //-----------------------------------------------------------------------------
 #define _STLP_NO_EXCEPTIONS 1	// Open-BFME7: this TU was built with STLport exceptions off (STLport helpers inline as in retail)
+// The shim's inline peek() is this unit's view only; keep its copies off the
+// names other AsciiString layouts emit.
+#define peek peek_LocalView
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
 //-----------------------------------------------------------------------------
 // USER INCLUDES //////////////////////////////////////////////////////////////
 //-----------------------------------------------------------------------------
 #include "GameClient/ControlBar.h"
+#include "../../../../../Libraries/Source/WWVegas/WWLib/string_base.h"
 #include "GameClient/ControlBarResizer.h"
 #include "GameClient/GameWindow.h"
 #include "GameClient/GameWindowManager.h"
@@ -113,7 +117,7 @@ ResizerWindow *ControlBarResizer::newResizerWindow( AsciiString name )
 	if(!newRwin)
 		return NULL;
 
-	newRwin->m_name = name;
+	((StringBase<char> *)&newRwin->m_name)->set((const StringBase<char> &)name); // 0x00887C90
 	win = TheWindowManager->winGetWindowFromId(NULL, TheNameKeyGenerator->nameToKey(name));
 	if( !win )
 	{

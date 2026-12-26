@@ -68,7 +68,7 @@ extern "C" void _ReadWriteBarrier(void);
 
 static inline int rvaCompareData(const AsciiString &self, const char *thatData, int thatLen)
 {
-	const int thisLen = self.getLength();
+	const int thisLen = self.StringBase<char>::getLength();
 	const char *thisData = self.str();
 	_ReadWriteBarrier();
 	int result = memcmp(thisData, thatData, thisLen < thatLen ? thisLen : thatLen);
@@ -79,7 +79,7 @@ static inline int rvaCompareData(const AsciiString &self, const char *thatData, 
 
 static inline int rvaCompareNames(const AsciiString &self, const AsciiString &other)
 {
-	const int thatLen = other.getLength();
+	const int thatLen = other.StringBase<char>::getLength();
 	const char *thatData = other.str();
 	return rvaCompareData(self, thatData, thatLen);
 }
@@ -87,7 +87,8 @@ static inline int rvaCompareNames(const AsciiString &self, const AsciiString &ot
 class Rva00359530StringRecordTable
 {
 public:
-	int findRecordIndex(AsciiString *name)
+	// Inlined here; the out-of-line body is 0x00359530.
+	__forceinline int findRecordIndexInline(AsciiString *name)
 	{
 		unsigned int nameIndex = findNameIndex(name);
 		if (nameIndex < m_nameIndexes.size())
@@ -101,7 +102,7 @@ public:
 
 	bool isReleased(AsciiString *name)
 	{
-		int recordIndex = findRecordIndex(name);
+		int recordIndex = findRecordIndexInline(name);
 		if (recordIndex != -1)
 			return m_records[recordIndex].m_released;
 		return true;

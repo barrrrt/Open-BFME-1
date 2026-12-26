@@ -1,4 +1,10 @@
 // cl: /Igame/Libraries/Source/WWVegas/WW3D2 /DNDEBUG /DWIN32 /D_WINDOWS /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/debug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc
+// Retail 0x0091F2F0 is the DX8VertexBufferClass constructor (dx8vertexbuffer.cpp).
+#pragma comment(linker, "/alternatename:??0BfmeDX8VertexBuffer@@QAE@IGW4UsageType@0@I@Z=??0DX8VertexBufferClass@@QAE@IGW4UsageType@0@I@Z")
+// Retail 0x0091D0A0 is the DX8IndexBufferClass constructor (dx8indexbuffer.cpp).
+#pragma comment(linker, "/alternatename:??0BfmeDX8IndexBuffer@@QAE@GW4UsageType@0@@Z=??0DX8IndexBufferClass@@QAE@IW4UsageType@0@@Z")
+// Retail 0x007175B0 is W3DShaderManager::getChipset, reached through ILT 0x000162A7.
+#pragma comment(linker, "/alternatename:?bfmeCheck986B@@YAHXZ=?getChipset@W3DShaderManager@@SA?AW4ChipsetType@@XZ")
 #include "dx8wrapper.h"
 
 // W3DShrubBuffer::allocateTreeBuffers, retail 0x0071C470: the twin of W3DTreeBuffer's at 0x00732B00

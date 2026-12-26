@@ -35,7 +35,7 @@ public:
 	void set( const StringBase<T> &source );
 
 private:
-	StringBase() {}
+	StringBase() : m_data( 0 ) {}
 	StringBase( const T *text );
 	void releaseBuffer();
 	char *m_data;
@@ -50,7 +50,7 @@ struct BfmeStringView
 class AsciiString
 {
 public:
-	AsciiString() { m_data.m_data = NULL; }
+	AsciiString() {}
 	AsciiString( const char *text ) : m_data( text ) {}
 	~AsciiString() { m_data.releaseBuffer(); }
 
@@ -68,7 +68,7 @@ public:
 
 	Bool isNotEmpty() const { return !isEmpty(); }
 
-	__forceinline void clear()
+	__forceinline void setEmpty()
 	{
 		m_data.set( TheEmptyString.m_data );
 	}
@@ -125,7 +125,7 @@ void GlobalLanguage::onGameEngineExit()
 					if( !it->value.isEmpty() )
 					{
 						removeFontResourceEx( it->value.str(), 0x30, NULL );
-						it->value.clear();
+						it->value.setEmpty();
 					}
 				}
 			}

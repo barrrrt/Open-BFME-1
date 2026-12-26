@@ -42,6 +42,10 @@ extern "C" __declspec(dllimport) int __cdecl iswspace(WideChar c);
 
 extern const unsigned short BFMEEmptyUnicodeString;
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
+#define getCharAt getCharAt_LocalView
 class UnicodeString : private StringBase<unsigned short>
 {
 public:
@@ -192,3 +196,6 @@ void BfmeAptScreenLanLobby::sendChatRva00518350()
 
 	TheLAN->RequestChat(message, LANAPIInterface::LANCHAT_NORMAL);
 }
+
+// 0x00086540: LANPreferences::getUserName.
+#pragma comment(linker, "/alternatename:?getUserName@LanLobbyUserNamePrefs@@QAE?AVUnicodeString@@XZ=?getUserName@LANPreferences@@QAE?AVUnicodeString@@XZ")

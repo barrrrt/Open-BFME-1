@@ -4,22 +4,25 @@
 #define _STLP_NO_EXCEPTIONS 1
 #include <vector>
 
-struct Rva009F39F0Pair
+// Element and owner carry the names of the matched iterator (its destructor is
+// retail 0x000C4CF0), so ??1BfmeWideResult is the retail copy at 0x000C5FC0.
+struct BfmeIterEntry
 {
 	int first;
 	int second;
 };
 
-struct Rva009F39F0Payload
+class BfmeObjectIterator
 {
-	_STL::vector<Rva009F39F0Pair> m_items;
+public:
+	_STL::vector<BfmeIterEntry> m_items;
 	void *m_cursor;
 	int m_refCount;
 };
 
 struct Rva009F39F0Result
 {
-	Rva009F39F0Payload *value;
+	BfmeObjectIterator *value;
 	Rva009F39F0Result();
 };
 
@@ -35,11 +38,7 @@ struct BfmeWideResult
 	__forceinline ~BfmeWideResult()
 	{
 		if (--m_value.value->m_refCount == 0)
-		{
-			Rva009F39F0Payload *value = m_value.value;
-			value->m_items.~vector();
-			::operator delete(value);
-		}
+			delete m_value.value;
 	}
 };
 
@@ -58,7 +57,32 @@ struct Rva009F4130Range
 
 class BfmeThingEQ;
 typedef float (__cdecl *Rva009F4130Distance)(void *, void *, float);
-extern Rva009F4130Distance g_Va012DBD60[];
+
+struct Coord2DBase;
+struct Coord3DBase;
+struct Coord3D;
+class BfmePosEJ;
+class BfmeObjEJ;
+class Object;
+class Rva009F4070PositionProvider;
+class Rva009F40A0PositionProvider;
+class Rva009F66F0Provider;
+float Rva009F4070DistanceSquared(const Coord2DBase *, Rva009F4070PositionProvider *);
+float bfmeSignedEJ(const BfmePosEJ *, BfmeObjEJ *);
+float distanceSquared(const Coord3DBase *, Rva009F40A0PositionProvider *);
+float distCalcProc_BoundaryAndBoundary_3D(const Coord3D *, const Object *, int);
+float Rva009F66F0(const Coord3D *, Rva009F66F0Provider *, float);
+
+// Retail 0x012DBD60, five words: the distance procedures at 0x009F4070,
+// 0x009F4800, 0x009F40A0, 0x009F4860 and 0x009F66F0.
+Rva009F4130Distance g_Va012DBD60[5] =
+{
+	(Rva009F4130Distance)Rva009F4070DistanceSquared,
+	(Rva009F4130Distance)bfmeSignedEJ,
+	(Rva009F4130Distance)distanceSquared,
+	(Rva009F4130Distance)distCalcProc_BoundaryAndBoundary_3D,
+	(Rva009F4130Distance)Rva009F66F0
+};
 
 class Rva009F4130Owner
 {

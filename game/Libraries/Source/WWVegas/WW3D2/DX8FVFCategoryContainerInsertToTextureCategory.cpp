@@ -73,11 +73,11 @@ public:
 	virtual ~DX8TextureCategoryClass();
 
 	DX8TextureCategoryClass(
-		DX8FVFCategoryContainer *container,
+		int pass,
 		TextureClass **textures,
 		ShaderClass shader,
 		VertexMaterialClass *material,
-		int pass);
+		DX8FVFCategoryContainer *container);
 
 	unsigned Add_Mesh(
 		Vertex_Split_Table &split_table,
@@ -134,9 +134,11 @@ protected:
 		ShaderClass shader,
 		int pass,
 		unsigned vertex_offset);
+
+	friend void *forceInsertToTextureCategory();
 };
 
-inline bool Equal_Material(
+inline bool Equal_Material_LocalView(
 	const VertexMaterialClass *left,
 	const VertexMaterialClass *right)
 {
@@ -145,7 +147,9 @@ inline bool Equal_Material(
 	return left_crc == right_crc;
 }
 
-void DX8FVFCategoryContainer::Insert_To_Texture_Category(
+// Inline like the copy DX8RigidFVFCategoryContainerAddMesh.cpp needs in view,
+// so the two definitions fold.
+inline __declspec(noinline) void DX8FVFCategoryContainer::Insert_To_Texture_Category(
 	Vertex_Split_Table &split_table,
 	TextureClass **texs,
 	VertexMaterialClass *mat,
@@ -163,7 +167,7 @@ void DX8FVFCategoryContainer::Insert_To_Texture_Category(
 				(reinterpret_cast<const Gen_00945490 *>(tex_category)->bfmeGet(stage) == texs[stage]);
 		}
 		if (all_textures_same &&
-			Equal_Material(tex_category->Peek_Material(), mat) &&
+			Equal_Material_LocalView(tex_category->Peek_Material(), mat) &&
 			tex_category->Get_Shader() == shader) {
 			unknown_DC += tex_category->Add_Mesh(
 				split_table, vertex_offset, unknown_DC, unknown_D8, pass);
@@ -174,8 +178,10 @@ void DX8FVFCategoryContainer::Insert_To_Texture_Category(
 	}
 
 	if (!fit_in_existing_category) {
+		// The ledger names the constructor at 0x00946460 by (pass, ..., container).
 		DX8TextureCategoryClass *new_tex_category = new DX8TextureCategoryClass(
-			this, texs, shader, mat, pass);
+			reinterpret_cast<int>(this), texs, shader, mat,
+			reinterpret_cast<DX8FVFCategoryContainer *>(pass));
 		unknown_DC += new_tex_category->Add_Mesh(
 			split_table, vertex_offset, unknown_DC, unknown_D8, pass);
 
@@ -194,4 +200,14 @@ void DX8FVFCategoryContainer::Insert_To_Texture_Category(
 			texture_category_list[pass].Add_Tail(new_tex_category);
 		}
 	}
+}
+
+// ?forceInsertToTextureCategory@@YAPAXXZ absent-from-retail
+// Keeps the matched body above in this object.
+void *forceInsertToTextureCategory()
+{
+	void (DX8FVFCategoryContainer::*fn)(Vertex_Split_Table &, TextureClass **,
+		VertexMaterialClass *, ShaderClass, int, unsigned) =
+		&DX8FVFCategoryContainer::Insert_To_Texture_Category;
+	return *reinterpret_cast<void **>(&fn);
 }

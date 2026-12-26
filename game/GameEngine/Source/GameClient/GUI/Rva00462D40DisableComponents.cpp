@@ -22,7 +22,14 @@
 #include <hash_map>
 #include "GameClient/GameWindowManager.h"
 
-class BFMERetailAsciiString : public AsciiString {};
+// Copies go through the base-typed constructor, expanded to 0x00887B60 as in
+// retail; the implicit copy constructor would emit a forwarder retail lacks.
+class BFMERetailAsciiString : public AsciiString
+{
+public:
+	BFMERetailAsciiString(const AsciiString &other) : AsciiString(other) {}
+	BFMERetailAsciiString(const BFMERetailAsciiString &other);
+};
 BFMERetailAsciiString bfmeDoBSD(void *what);
 
 // The record's +0x14 unit; update 0x00462A20 calls its slot 5.
@@ -49,7 +56,7 @@ class Rva0045F0A0
 {
 public:
 	Rva0045F0A0(char enabled, void *name) : m_enabled(enabled), m_name(bfmeDoBSD(name)) {}
-	Rva0045F0A0(const Rva0045F0A0 &other) : m_enabled(other.m_enabled), m_name(other.m_name) {}
+	Rva0045F0A0(const Rva0045F0A0 &other) : m_enabled(other.m_enabled), m_name((const AsciiString &)other.m_name) {}
 	~Rva0045F0A0() {}
 
 	void process(Rva0045F0A0Input *input);
@@ -69,6 +76,12 @@ struct Rva0045F0A0ExtractKey
 typedef _STL::hashtable<Rva0045F0A0Input, AsciiString, rts::hash<AsciiString>,
 	Rva0045F0A0ExtractKey, _STL::equal_to<AsciiString>,
 	_STL::allocator<Rva0045F0A0Input> > Rva0045F0A0Table;
+
+// The walk itself, retail 0x00462710, is defined in Rva00462710ModeCheckForEach.cpp.
+namespace _STL
+{
+template <> Rva0045F0A0 for_each(Rva0045F0A0Table::iterator first, Rva0045F0A0Table::iterator last, Rva0045F0A0 functor);
+}
 
 struct Rva012F19A4Table
 {

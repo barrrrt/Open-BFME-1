@@ -82,7 +82,7 @@ class Overridable;
 typedef _STL::map<const ThingTemplate *, Int> ObjectCountMap;
 typedef ObjectCountMap::iterator ObjectCountMapIt;
 
-// addObjectBuilt calls its own copies of this map's find and operator[]
+// All six bodies call their own copies of this map's find and operator[]
 // (0x000E9460 and 0x000EA510). The first is reached through the find facade
 // pinned at its thunk, the second is recorded in zhstl_007.cpp under this comparator.
 struct BfmeAttackPriorityNode;
@@ -91,10 +91,10 @@ class BfmeAttackPriorityMap
 public:
 	void bfmeFind( BfmeAttackPriorityNode **result, const ThingTemplate **key );
 };
-static __forceinline ObjectCountMapIt findBuilt( ObjectCountMap &counts, const ThingTemplate *key )
+static __forceinline ObjectCountMapIt findBuilt( ObjectCountMap &counts, const ThingTemplate *const &key )
 {
 	BfmeAttackPriorityNode *found;
-	reinterpret_cast<BfmeAttackPriorityMap &>(counts).bfmeFind(&found, &key);
+	reinterpret_cast<BfmeAttackPriorityMap &>(counts).bfmeFind(&found, const_cast<const ThingTemplate **>(&key));
 	return ObjectCountMapIt(reinterpret_cast<ObjectCountMapIt::_Link_type>(found));
 }
 #pragma comment(linker, "/alternatename:?bfmeFind@BfmeAttackPriorityMap@@QAEXPAPAUBfmeAttackPriorityNode@@PAPBVThingTemplate@@@Z=?j_0001ff05@@YAXXZ")
@@ -106,6 +106,15 @@ struct Gen_lt_000ea510
 	}
 };
 typedef _STL::map<const ThingTemplate *, Int, Gen_lt_000ea510> BuiltCountMap;
+
+// operator[] has its own file (gen_small/zhstl_007.cpp); declared only here, so
+// this file adds no differing copies of the tree insert it reaches. The two pair
+// constructors the ledger keeps here are instantiated by name.
+_STLP_BEGIN_NAMESPACE
+_STLP_TEMPLATE_NULL Int &BuiltCountMap::operator[](const ThingTemplate *const &);
+_STLP_END_NAMESPACE
+template _STL::pair<const ThingTemplate *const, Int>::pair(const ThingTemplate *const &, const Int &);
+template _STL::pair<ObjectCountMap::iterator, bool>::pair(const ObjectCountMap::iterator &, const bool &);
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/BitFlags.h
 template <int Bits>
@@ -362,10 +371,10 @@ void ScoreKeeper::removeObjectBuilt(const Object *o)
 		return;
 
 	int existingCount = 0;
-	ObjectCountMapIt it = m_objectsBuilt.find(o->getTemplate());
+	ObjectCountMapIt it = findBuilt(m_objectsBuilt, o->getTemplate());
 	if (it != m_objectsBuilt.end())
 		existingCount = it->second;
-	m_objectsBuilt[o->getTemplate()] = existingCount - 1;
+	reinterpret_cast<BuiltCountMap &>(m_objectsBuilt)[o->getTemplate()] = existingCount - 1;
 }
 
 // ?addObjectDestroyed@ScoreKeeper@@QAEXPBVObject@@@Z
@@ -401,10 +410,10 @@ void ScoreKeeper::addObjectDestroyed(const Object *o)
 	if (addToCount)
 	{
 		Int existingCount = 0;
-		ObjectCountMapIt it = keeper->m_objectsDestroyed[playerIdx].find(object->getTemplate());
+		ObjectCountMapIt it = findBuilt(keeper->m_objectsDestroyed[playerIdx], object->getTemplate());
 		if (it != keeper->m_objectsDestroyed[playerIdx].end())
 			existingCount = it->second;
-		keeper->m_objectsDestroyed[playerIdx][object->getTemplate()] = existingCount + 1;
+		reinterpret_cast<BuiltCountMap &>(keeper->m_objectsDestroyed[playerIdx])[object->getTemplate()] = existingCount + 1;
 	}
 }
 
@@ -415,10 +424,10 @@ void ScoreKeeper::addObjectDestroyedCount(const ThingTemplate *tmpl, const Playe
 	m_totalUnitsDestroyed[playerIdx] += amount;
 	ObjectCountMap &counts = m_objectsDestroyed[playerIdx];
 	int existingCount = 0;
-	ObjectCountMapIt it = counts.find(tmpl);
+	ObjectCountMapIt it = findBuilt(counts, tmpl);
 	if (it != counts.end())
 		existingCount = it->second;
-	counts[tmpl] = existingCount + amount;
+	reinterpret_cast<BuiltCountMap &>(counts)[tmpl] = existingCount + amount;
 }
 
 // ?addObjectBuilt@ScoreKeeper@@QAEXPAVObject@@@Z
@@ -444,10 +453,10 @@ void ScoreKeeper::addObjectBuilt(Object *o)
 		return;
 
 	int existingCount = 0;
-	ObjectCountMapIt it = m_objectsLost.find(o->getTemplate());
+	ObjectCountMapIt it = findBuilt(m_objectsLost, o->getTemplate());
 	if (it != m_objectsLost.end())
 		existingCount = it->second;
-	m_objectsLost[o->getTemplate()] = existingCount + 1;
+	reinterpret_cast<BuiltCountMap &>(m_objectsLost)[o->getTemplate()] = existingCount + 1;
 }
 
 // ?addObjectCount@ScoreKeeper@@QAEXPBVThingTemplate@@H@Z
@@ -455,8 +464,8 @@ void ScoreKeeper::addObjectCount(const ThingTemplate *tmpl, Int amount)
 {
 	m_totalUnitsLost += amount;
 	int existingCount = 0;
-	ObjectCountMapIt it = m_objectsLost.find(tmpl);
+	ObjectCountMapIt it = findBuilt(m_objectsLost, tmpl);
 	if (it != m_objectsLost.end())
 		existingCount = it->second;
-	m_objectsLost[tmpl] = existingCount + amount;
+	reinterpret_cast<BuiltCountMap &>(m_objectsLost)[tmpl] = existingCount + amount;
 }

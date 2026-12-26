@@ -129,7 +129,9 @@ public:
 		bool unused, int *frames, bool allowOverlap);
 };
 
-bool MeleePosition00238D10::findPosition00238D10(Object *member, Coord3D *result, Object *target, const Coord3D *targetPos,
+// HordeMeleeTarget002440E0.cpp carries a visible copy of this body, so both copies
+// are inline and the link keeps one of them; each compiles to the retail bytes.
+inline __declspec(noinline) bool MeleePosition00238D10::findPosition00238D10(Object *member, Coord3D *result, Object *target, const Coord3D *targetPos,
 	bool unused, int *frames, bool allowOverlap)
 {
 	PathfindLayerEnum layer = (PathfindLayerEnum)member->getLayer();
@@ -284,4 +286,11 @@ bool MeleePosition00238D10::findPosition00238D10(Object *member, Coord3D *result
 		*frames = 20;
 	}
 	return found;
+}
+
+// Emits the body above.
+// ?forceFindPosition00238D10@@YAXPAVMeleePosition00238D10@@PAVObject@@PAUCoord3D@@PAH@Z absent-from-retail
+void forceFindPosition00238D10(MeleePosition00238D10 *self, Object *object, Coord3D *position, int *frames)
+{
+	self->findPosition00238D10(object, position, object, position, false, frames, false);
 }

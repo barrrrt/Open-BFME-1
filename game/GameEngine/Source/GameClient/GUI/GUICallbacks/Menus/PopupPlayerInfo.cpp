@@ -2,6 +2,8 @@
 // stlport
 // The retail call site leaves the narrow AsciiString constructor out of line.
 // Keep that choice local to this TU; the shared header supports it per caller.
+// Retail 0x004DD2B0, reached through ILT 0x00026B39 (PopupPlayerInfo_responses.cpp).
+#pragma comment(linker, "/alternatename:?HandlePersistentStorageResponses@@YAXXZ=?d_004dd2b0@@YAXXZ")
 #define BFME_ASCIISTRING_CSTR_CTOR_NOINLINE
 #define Matrix4x4 Matrix4  // BFME renamed it
 #define __PLACEMENT_VEC_NEW_INLINE  // always.h/GameMemory.h define array placement-new themselves
@@ -1051,6 +1053,8 @@ void PopulatePlayerInfoWindows( AsciiString parentWindowName )
 
 
 
+// Retail 0x004DD2B0 is matched in PopupPlayerInfo_responses.cpp (?d_004dd2b0@@YAXXZ); this Zero Hour body keeps off its name.
+#define HandlePersistentStorageResponses HandlePersistentStorageResponses_LocalView
 void HandlePersistentStorageResponses( void )
 {
 	if (TheGameSpyPSMessageQueue)
@@ -1207,6 +1211,7 @@ void HandlePersistentStorageResponses( void )
 		}
 	}
 }
+#undef HandlePersistentStorageResponses
 
 //-------------------------------------------------------------------------------------------------
 /** Initialize the Overlay */

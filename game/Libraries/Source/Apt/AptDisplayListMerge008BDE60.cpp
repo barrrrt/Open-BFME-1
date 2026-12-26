@@ -3,6 +3,10 @@
 // spliced in, and an item that is no longer present is dropped.
 // Called from BfmeThingCBC::bfmeStepCBC (0x008D2130).
 // cl: /O2 /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc
+// VA 0x01337830 (one pointer) and VA 0x013377D8 (one pointer) are defined under
+// other types in Rva00F37830SizedDeallocation.cpp and as g_bfmeHolderBU.
+#pragma comment(linker, "/alternatename:?TheBfmeBufferFree@@3P6AXPAXH@ZA=?TheBfmeFree@@3P6AXPAXI@ZA")
+#pragma comment(linker, "/alternatename:?Rva008A5380Holder@@3PADA=?g_bfmeHolderBU@@3PAUBfmePickWorld1284@@A")
 extern void (*TheBfmeBufferFree)(void *, int);
 
 class EAStringC
@@ -131,9 +135,16 @@ struct Rva0089C860Members
 class Rva0089C860State
 {
 public:
-	~Rva0089C860State() { ((Gen0089C880 *)this)->handle(); ((Rva0089C860Members *)this)->destroy(); }
-	static void operator delete(void *p, unsigned int bytes) { TheBfmeBufferFree(p, bytes); }
 	int m_00[4];
+};
+// The destructor that retail expands in rva008BDE60. It has a name of its own, so
+// that its copy does not claim ??1Rva0089C860State, the body at 0x0089CC70.
+// ??1Rva0089C860StateInlined@@QAE@XZ absent-from-retail
+class Rva0089C860StateInlined : public Rva0089C860State
+{
+public:
+	~Rva0089C860StateInlined() { ((Gen0089C880 *)this)->handle(); ((Rva0089C860Members *)this)->destroy(); }
+	static void operator delete(void *p, unsigned int bytes) { TheBfmeBufferFree(p, bytes); }
 };
 
 struct Rva008D2130List
@@ -273,6 +284,6 @@ void Rva008D2130List::rva008BDE60(BfmeThingBE *incoming, Rva0089C860State *tempo
 			in = in->m_next;
 		}
 	}
-	delete temporary;
+	delete (Rva0089C860StateInlined *)temporary;
 	delete incoming;
 }

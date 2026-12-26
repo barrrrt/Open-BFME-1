@@ -12,10 +12,9 @@ public:
 class WindowManager;
 extern WindowManager *g_rva012F19E8WindowManager;
 
-extern char g_bfmeFmtA1072[];
 extern unsigned char g_optByte12F4AD1;
 
-extern "C" __declspec(dllimport) int __cdecl sprintf(char *b, char *f, int a);
+extern "C" __declspec(dllimport) int __cdecl sprintf(char *b, const char *f, int a);
 
 class BfmeQ1072
 {
@@ -39,8 +38,8 @@ void BfmeQ1072::bfmeGo1072A(int a, int b)
 	char buf1[0x40];
 	char buf2[0x40];
 
-	sprintf(buf1, g_bfmeFmtA1072, m_bfme80[a]);
-	sprintf(buf2, g_bfmeFmtA1072, b);
+	sprintf(buf1, "%d", m_bfme80[a]);
+	sprintf(buf2, "%d", b);
 	((BfmeR1072 *)g_rva012F19E8WindowManager)->bfmeRun1072(m_bfme5c, "SetBarTo", 2, buf1, buf2, 0, 0, 0);
 }
 
@@ -69,3 +68,8 @@ void BfmeQ1072::bfmeGo1072C(char a)
 		m_bfme3d4 |= 2;
 	}
 }
+
+// Retail reaches these callees at the addresses below, where the matched bodies
+// carry the names on the right.
+// 0x004675F0
+#pragma comment(linker, "/alternatename:?bfmeRun1072@BfmeR1072@@QAEXPAVBfmeX1072@@PADH11111@Z=?bfmeBuildAN@BfmeLevelAN@@QAEPADIHHHHHHH@Z")

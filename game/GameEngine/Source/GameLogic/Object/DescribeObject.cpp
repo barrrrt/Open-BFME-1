@@ -8,11 +8,18 @@
 #include "unicode_string.h"
 
 // The empty test and the wide string's destructor expand inline here.
-template <class T>
-inline bool StringBase<T>::isNotEmpty() const
+// The empty test goes through a local view so no copy of
+// StringBase<char>::isNotEmpty is emitted here.
+class AsciiStringView : public AsciiString
 {
-	return m_data && m_data->length != 0;
-}
+public:
+	__forceinline bool hasNameText() const
+	{
+		// StringBase<char>: one pointer to { int refs; unsigned short length; ... }.
+		const unsigned short *data = *(const unsigned short *const *)this;
+		return data && data[2] != 0;
+	}
+};
 
 inline UnicodeString::~UnicodeString()
 {
@@ -94,7 +101,8 @@ public:
 class Object
 {
 public:
-	Player *getControllingPlayer(void) const
+	// Inlined here; the out-of-line body is 0x001BE3F0.
+	__forceinline Player *getControllingPlayerInline(void) const
 	{
 		return m_team ? m_team->getControllingPlayer() : 0;
 	}
@@ -119,10 +127,10 @@ AsciiString DescribeObject(const Object *obj)
 	if (!obj)
 		return "<No Object>";
 
-	Player *player = obj->getControllingPlayer();
+	Player *player = obj->getControllingPlayerInline();
 	AsciiString ret;
 
-	if (obj->getName().isNotEmpty())
+	if (((const AsciiStringView &)obj->getName()).hasNameText())
 	{
 		ret.format("Object %d (%s) [%s, owned by player %d (%ls)]",
 			obj->getID(), obj->getName().str(), obj->getTemplate()->getName().str(),
@@ -133,8 +141,8 @@ AsciiString DescribeObject(const Object *obj)
 	{
 		ret.format("Object %d [%s, owned by player %d (%ls)]",
 			obj->getID(), obj->getTemplate()->getName().str(),
-			player ? obj->getControllingPlayer()->getPlayerIndex() : 0,
-			player ? obj->getControllingPlayer()->getPlayerDisplayName().str() : L"<unknown>");
+			player ? obj->getControllingPlayerInline()->getPlayerIndex() : 0,
+			player ? obj->getControllingPlayerInline()->getPlayerDisplayName().str() : L"<unknown>");
 	}
 
 	return ret;

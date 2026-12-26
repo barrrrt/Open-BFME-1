@@ -67,8 +67,13 @@ public:
 	static VertexMaterialClass *Get_Preset(PresetType type);
 };
 
-// DX8Wrapper's current material (render_state.material in Zero Hour).
-extern VertexMaterialClass *Rva01340EC4Material;
+// Leading members of DX8Wrapper::render_state, retail 0x01340EC0; the current
+// material is the word at 0x01340EC4.
+struct RenderStateStruct
+{
+	ShaderClass shader;
+	VertexMaterialClass *material;
+};
 
 class DX8Wrapper
 {
@@ -83,14 +88,15 @@ public:
 	{
 		if (material)
 			material->Add_Ref();
-		if (Rva01340EC4Material)
-			Rva01340EC4Material->Release_Ref();
-		Rva01340EC4Material = material;
+		if (render_state.material)
+			render_state.material->Release_Ref();
+		render_state.material = material;
 		render_state_changed |= 0x4000;
 	}
 
 protected:
 	static IDirect3DDevice8 *D3DDevice;
+	static RenderStateStruct render_state;
 	static unsigned render_state_changed;
 };
 
@@ -116,6 +122,8 @@ struct WaterOpacityView
 };
 
 void bfmeDrawFilterUV(int color, int flags, Coord2D *uvScale);
+// Retail ILT 0x000196A0 -> 0x00716AD0, the matched viewport quad renderer.
+#pragma comment(linker, "/alternatename:?bfmeDrawFilterUV@@YAXHHPAUCoord2D@@@Z=?j_000196a0@@YAXXZ")
 
 #include "../../../../GameEngine/Include/Common/Enums/FilterTypes.h"
 

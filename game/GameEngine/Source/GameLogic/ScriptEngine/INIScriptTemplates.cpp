@@ -23,7 +23,15 @@
 
 enum { MAX_PARMS = 12 };
 
-struct FieldParse;
+class INI;
+typedef void (*INIFieldParseProc)( INI *ini, void *instance, void *store, const void *userData );
+struct FieldParse
+{
+	const char *token;
+	INIFieldParseProc parse;
+	const void *userData;
+	int offset;
+};
 
 // Spelled under its own name so initFromINI resolves to the row the ledger
 // already carries at 0x008520A0 rather than needing a pin of its own.
@@ -32,6 +40,7 @@ class INI
 {
 public:
 	void initFromINI( void *what, const FieldParse *table );
+	static void parseAsciiString( INI *ini, void *instance, void *store, const void *userData );
 };
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/Scripts.h
@@ -58,6 +67,17 @@ public:
 	AsciiString m_helpText;
 
 	static const FieldParse m_fieldParseTable[];
+};
+
+// Retail table at VA 0x010E7470: four strings read by INI::parseAsciiString
+// (0x00851EE0), then the zero terminator.
+const FieldParse Template::m_fieldParseTable[] =
+{
+	{ "InternalName", INI::parseAsciiString, 0, 0x08 },
+	{ "UIName", INI::parseAsciiString, 0, 0x00 },
+	{ "UIName2", INI::parseAsciiString, 0, 0x04 },
+	{ "HelpText", INI::parseAsciiString, 0, 0x78 },
+	{ 0, 0, 0, 0 }
 };
 
 class BfmeScriptEngineTemplates

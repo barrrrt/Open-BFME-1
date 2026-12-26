@@ -36,12 +36,12 @@ public:
 	~AsciiString() {}
 
 	void translate(const UnicodeString &source);
-	void concat(const char *source)
+	void concatInline(const char *source)
 	{
 		((StringBase<char> *)this)->concat(source,
 			source ? (Int)strlen(source) : 0);
 	}
-	void concat(const char source)
+	void concatInline(const char source)
 	{
 		((StringBase<char> *)this)->concat(&source, 1);
 	}
@@ -200,7 +200,7 @@ void ScriptActions::doDisplayCinematicText(const AsciiString &displayText,
 	for (c = buf; c != '\0'; *c++)
 	{
 		if (*c != ' ' && *c++ != '-')
-			fontName.concat(c);
+			fontName.concatInline(c);
 		else
 			break;
 	}
@@ -212,7 +212,7 @@ void ScriptActions::doDisplayCinematicText(const AsciiString &displayText,
 	for (; *c != '\0'; *c++)
 	{
 		if (*c != '\0' && *c != ' ')
-			fontSize.concat(*c);
+			fontSize.concatInline(*c);
 		else
 			break;
 	}
@@ -229,3 +229,6 @@ void ScriptActions::doDisplayCinematicText(const AsciiString &displayText,
 	Int frames = 5 * timeInSeconds;
 	((BFMERetailDisplayVTable *)TheDisplay)->setCinematicTextFrames(frames);
 }
+
+// 0x0000ABC3 (ILT, body 0x004772D0): the row spells the class and the bold flag differently.
+#pragma comment(linker, "/alternatename:?getFont@FontLibrary@@QAEPAVGameFont@@PAVAsciiString@@M_N@Z=?getFont@FontLibraryBFMERetail@@QAEPAVGameFont@@PAVAsciiString@@ME@Z")

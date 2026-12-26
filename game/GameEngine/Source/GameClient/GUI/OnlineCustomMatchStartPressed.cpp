@@ -73,10 +73,20 @@ public:
 
 class GameInfo;
 
+// ILT to 0x004F15B0, the staging room assignment. The copy the linker keeps
+// under its own name differs from it.
+extern void j_00048adb();
+
 class GameSpyStagingRoom
 {
 public:
-	GameSpyStagingRoom &operator=( const GameSpyStagingRoom &other );
+	__forceinline GameSpyStagingRoom &assign_LocalView( const GameSpyStagingRoom &other )
+	{
+		typedef GameSpyStagingRoom &(GameSpyStagingRoom::*Fn)( const GameSpyStagingRoom & );
+		union { void (*code)(); Fn member; } bits;
+		bits.code = j_00048adb;
+		return (this->*bits.member)( other );
+	}
 
 	unsigned char m_unmodelled[ 0x460 ];
 	Int m_field460;
@@ -183,7 +193,7 @@ void Rva0053DA20Screen::bfmeStartPressed( Bool everyoneReady, void * )
 		req.m_unmodelled[ 0 ] = m_preferences.Rva000AC8F0();
 		TheGameSpyPeerMessageQueue->addRequest( req );
 		SendStatsToOtherPlayers( (const GameInfo *)room );
-		*TheGameSpyGame = *room;
+		TheGameSpyGame->assign_LocalView( *room );
 		( (BfmeStartGameInfo *)TheGameSpyGame )->startGame( 0 );
 	}
 	else

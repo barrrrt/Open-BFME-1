@@ -67,7 +67,7 @@ void GameLogic::bfme_appendGameOverDetails() {
         return;
     m_gameOverDetailsAppended = true;
     AsciiString line;
-    last->concat("    Game Over Details:\n");
+    last->StringBase<char>::concat("    Game Over Details:\n");
     for (int i = 0; i < 8; ++i) {
         PlayerLeaveStatus *info = getPlayerLeaveStatus(i);
         if (info) {
@@ -107,6 +107,6 @@ void GameLogic::bfme_appendGameOverDetails() {
                 line.format("      Slot %d: Present at final frame\n", i);
         } else
             line.format("      Slot %d: PlayerLeaveStatus does not exist.\n", i);
-        last->StringBase<char>::concat(line.str(), line.getLength());
+        last->StringBase<char>::concat(line.str(), line.StringBase<char>::getLength());
     }
 }

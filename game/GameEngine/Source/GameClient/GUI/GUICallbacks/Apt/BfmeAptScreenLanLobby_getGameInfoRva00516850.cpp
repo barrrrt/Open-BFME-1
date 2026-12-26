@@ -354,8 +354,8 @@ class Rva0061EE90GameInfo
 public:
     int countNonClosed(void) const;
 };
-extern char g_bfmeFmtB1073[];
-extern char g_bfmeFmt1078[];
+char g_bfmeFmtB1073[] = "DisableJoinGame"; // 0x01105714
+char g_bfmeFmt1078[] = "EnableJoinGame"; // 0x011056EC
 
 bool BfmeAptScreenLanLobby::getGameInfoRva00516850(int index, void **game)
 {

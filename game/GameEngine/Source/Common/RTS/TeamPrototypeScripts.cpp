@@ -69,16 +69,38 @@ private:
 class UnicodeString : private StringBase<char>
 {
 public:
-	UnicodeString() {}
-	~UnicodeString() {}
 	void set(const UnicodeString &other);
+	__forceinline void release_LocalView() { releaseBuffer(); }
 };
+
+// The local temporary, under its own name: an emitted ??1UnicodeString would
+// compete with retail's 0x0005EEA0.
+class ScriptNameTemp_LocalView
+{
+public:
+	ScriptNameTemp_LocalView() : m_data(0) {}
+	~ScriptNameTemp_LocalView() { text().release_LocalView(); }
+	UnicodeString &text() { return *(UnicodeString *)this; }
+
+private:
+	void *m_data;
+};
+
+// ILT to 0x0035B680, the retail script copy. The body the linker keeps under
+// Script::duplicate differs from it.
+extern void j_0004589f();
 
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/ScriptEngine.h
 class Script
 {
 public:
-	Script *duplicate(void) const;					// ILT 0x0004589F
+	__forceinline Script *duplicate_LocalView(void) const
+	{
+		typedef Script *(Script::*Fn)(void) const;
+		union { void (*code)(); Fn member; } bits;
+		bits.code = j_0004589f;
+		return (this->*bits.member)();
+	}
 
 	UnsignedInt getFrameToEvaluate(void) const { return m_frameToEvaluateAt; }
 	void setFrameToEvaluate(UnsignedInt frame) { m_frameToEvaluateAt = frame; }
@@ -183,16 +205,16 @@ Script *TeamPrototype::getGenericScript(Int scriptToRetrieve, UnicodeString *out
 		for (Int i = 0; i < MAX_GENERIC_SCRIPTS; ++i)
 		{
 			Script *scriptToSave = 0;
-			UnicodeString tmp;
+			ScriptNameTemp_LocalView tmp;
 			if (!m_teamGenericScripts[i].isEmpty())
 			{
-				Script *tmpScript = TheScriptEngine->findScriptByName(&m_name, &m_teamGenericScripts[i], &tmp);
+				Script *tmpScript = TheScriptEngine->findScriptByName(&m_name, &m_teamGenericScripts[i], &tmp.text());
 				if (tmpScript)
-					scriptToSave = tmpScript->duplicate();
+					scriptToSave = tmpScript->duplicate_LocalView();
 			}
 			m_genericScriptsToRun[i] = scriptToSave;
 			if (scriptToSave)
-				m_genericScriptNames[i].set(tmp);
+				m_genericScriptNames[i].set(tmp.text());
 		}
 	}
 
@@ -253,7 +275,7 @@ Bool TeamPrototype::evaluateProductionCondition(void)
 			break;
 		}
 
-		m_productionConditionScript = pScript->duplicate();
+		m_productionConditionScript = pScript->duplicate_LocalView();
 		return TheScriptEngine->evaluateConditions(&m_scriptNameOut, m_productionConditionScript, 0, m_owningPlayer);
 	}
 

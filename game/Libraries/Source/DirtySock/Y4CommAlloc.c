@@ -4,6 +4,10 @@
  * address neighbourhood and by which allocator each body calls.
  */
 
+/* Rva007F0000Allocator.cpp and BfmeConv1019.cpp define the two entry points. */
+#pragma comment(linker, "/alternatename:_Rva007F0000=?Rva007F0000Alloc@@YAPAXH@Z")
+#pragma comment(linker, "/alternatename:_Rva007F0030=?bfmeGo1019C@@YAXH@Z")
+
 /* The FESL allocator entry point at 0x007F0000.  It is OPTIMISED code -- no
  * frame pointer, a lazy global and a virtual call -- so it is pinned rather
  * than converted here; it takes a size cdecl and returns the block.  If no
@@ -265,11 +269,9 @@ int Rva00812220( struct Rva00812320Module *module, const char *keyA,
 int Rva00811E20( struct Rva00812320Module *module, const char *keyA,
 	const char *keyB, char *out, int outSize, int bIncludePending );
 
-/* Uninitialised data.  Whatever filter string this holds is written at run
- * time, so it is not recoverable from the image; it sits two bytes below the
- * module's reference count, which is why the group of globals reads as one
- * small block rather than three unrelated addresses. */
-extern char g_Rva0130ACFAFilter[];
+/* One zero byte at 0x0130ACFA, referenced only by the call at 0x0080F1D0: the
+ * unpooled empty string the call passes as its second key. */
+char g_Rva0130ACFAFilter[1] = "";
 
 /* The caller's own object.  Only the two fields these wrappers touch are
  * named -- a default key at +0x04 and the module pointer at +0x64. */

@@ -43,10 +43,19 @@ typedef void (__cdecl *Rva009B3800Filter)(
 	Rva009B3800Context *, unsigned char *, unsigned int, int *);
 
 extern int *g_rva01356A9C;
-extern int g_rva011428E8[];
+// Retail .rdata VA 0x011428E8, 64 words; the next table starts at 0x011429E8.
+#pragma section(".rdata", read)
+__declspec(allocate(".rdata")) int g_rva011428E8[64] =
+{
+	30, 25, 20, 20, 15, 15, 14, 14, 13, 13, 12, 12, 11, 11, 10, 10,
+	 9,  9,  8,  8,  7,  7,  7,  7,  6,  6,  6,  6,  5,  5,  5,  5,
+	 4,  4,  4,  4,  3,  3,  3,  3,  2,  2,  2,  2,  2,  2,  2,  2,
+	 0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0
+};
 extern Rva009B3800Setup g_rva01356E64;
-extern Rva009B3800Filter g_rva01356E84;
-extern Rva009B3800Filter g_rva01356EC4;
+// Callback slots at VA 0x01356E84 and 0x01356EC4, zero in the image.
+Rva009B3800Filter g_rva01356E84;
+Rva009B3800Filter g_rva01356EC4;
 
 void __cdecl Rva009B3800PlaneCopy(
 	Rva009B3800Context *ctx, int sourceOffset, int destinationOffset)

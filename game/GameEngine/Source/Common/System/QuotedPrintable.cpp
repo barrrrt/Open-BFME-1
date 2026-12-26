@@ -36,6 +36,9 @@
 // Author: Matt Campbell, February 2002
 // Description: Quoted-printable encode/decode
 ////////////////////////////////////////////////////////////////////////////
+// The shim's inline peek() is this unit's view only; keep its copies off the
+// names other AsciiString layouts emit.
+#define peek peek_LocalView
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
 
 #include "Common/QuotedPrintable.h"

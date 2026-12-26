@@ -38,6 +38,9 @@ public:
 
 	const char *getNextToken( const char *seps = 0 );
 	void initFromINI( void *what, const FieldParse *parseTable );
+	static void parseBool( INI *ini, void *instance, void *store, const void *userData );
+	static void parseInt( INI *ini, void *instance, void *store, const void *userData );
+	static void parseReal( INI *ini, void *instance, void *store, const void *userData );
 
 private:
 	unsigned char m_unmodelled_00[ 8 ];
@@ -107,7 +110,39 @@ private:
 };
 
 extern LargeGroupAudio *TheLargeGroupAudio;				// 0x012F1044
-extern const FieldParse g_Va010EE310[];	// 0x010EE310
+struct FieldParse
+{
+	const char *token;
+	void (*parse)( INI *ini, void *instance, void *store, const void *userData );
+	const void *userData;
+	int offset;
+};
+
+extern void j_00042b4a();		// ILT to LargeGroupAudioMap::parseSound 0x003D0C40
+extern void j_0002ba94();		// ILT to 0x000B9CC0
+extern void j_00038708();		// ILT to 0x000B9D20
+extern void j_00022be7();		// ILT to 0x00369AD0
+class Rva00029B9AThunk { public: static void parseFromINI( INI *ini, void *instance, void *store, const void *userData ); };
+typedef void (*FieldParseProc)( INI *ini, void *instance, void *store, const void *userData );
+
+// Retail .rdata VA 0x010EE310 (176 B + 16 B terminator): the LargeGroupAudioMap
+// block fields. Slots and offsets are read from the retail table.
+extern const FieldParse g_Va010EE310[];
+const FieldParse g_Va010EE310[] =
+{
+	{ "Size", INI::parseReal, 0, 0x0C },
+	{ "Sound", (FieldParseProc)j_00042b4a, 0, 0x18 },
+	{ "StartThreshold", INI::parseInt, 0, 0x8C },
+	{ "StopThreshold", INI::parseInt, 0, 0x90 },
+	{ "HandOffModeDuration", (FieldParseProc)j_0002ba94, 0, 0x94 },
+	{ "MaximumAudioSpeed", (FieldParseProc)j_00038708, 0, 0x10 },
+	{ "RequiredModelConditionFlags", (FieldParseProc)j_00022be7, 0, 0x24 },
+	{ "ExcludedModelConditionFlags", (FieldParseProc)j_00022be7, 0, 0x4C },
+	{ "RequiredObjectStatusBits", Rva00029B9AThunk::parseFromINI, 0, 0x74 },
+	{ "ExcludedObjectStatusBits", Rva00029B9AThunk::parseFromINI, 0, 0x80 },
+	{ "IgnoreStealthedUnits", INI::parseBool, 0, 0x96 },
+	{ 0, 0, 0, 0 }
+};
 
 // ?parseLargeGroupAudioMapDefinition@LargeGroupAudio@@SAXPAVINI@@@Z
 void LargeGroupAudio::parseLargeGroupAudioMapDefinition( INI *ini )
@@ -119,12 +154,12 @@ void LargeGroupAudio::parseLargeGroupAudioMapDefinition( INI *ini )
 
 	_STL::vector<AudioMap *>::iterator it;
 	for( it = TheLargeGroupAudio->m_audioMaps.begin(); it != TheLargeGroupAudio->m_audioMaps.end(); ++it )
-		if( (*it)->getName().compareNoCase( name ) == 0 )
+		if( (*it)->getName().StringBase<char>::compareNoCase( (const StringBase<char> &)name ) == 0 )
 			break;
 
 	_STL::vector<AudioMap *>::iterator baseIt;
 	for( baseIt = TheLargeGroupAudio->m_baseAudioMaps.begin(); baseIt != TheLargeGroupAudio->m_baseAudioMaps.end(); ++baseIt )
-		if( (*baseIt)->getName().compareNoCase( name ) == 0 )
+		if( (*baseIt)->getName().StringBase<char>::compareNoCase( (const StringBase<char> &)name ) == 0 )
 			break;
 
 	AudioMap *audioMap;

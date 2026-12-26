@@ -15,28 +15,23 @@
 
 class Xfer;
 
-// upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/Common/Snapshot.h
-class Snapshot
-{
-public:
-	Snapshot() {}
-	virtual ~Snapshot();
-
-protected:
-	virtual void crc( Xfer *xfer ) = 0;
-	virtual void xfer( Xfer *xfer ) = 0;
-	virtual void loadPostProcess() = 0;
-};
-
+// Retail reaches 0x00352C20 through ILT 0x0003F94F; BfmeConv1653.cpp holds that body.
+#pragma comment(linker, "/alternatename:??1Script@@MAE@XZ=??1Script@@UAE@XZ")
+// Vtable 0x010E858C: destructor, 0x00352C00, 0x00352C10 and 0x00350EF0.
+#pragma comment(linker, "/alternatename:?getSnapshotName@Script@@UBEPBDXZ=?name@Rva00352C10Named@@QBEPBDXZ")
+#pragma comment(linker, "/alternatename:?xfer@Script@@UAEXPAVXfer@@@Z=?run@Rva00350EF0@@QAEXPAVGen00350EF0Arg@@@Z")
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameLogic/Scripts.h
-class Script : public Snapshot
+class Script
 {
+	friend class Rva0035D2B0Node; // without the destructor the constructor is not expanded
 public:
 	Script();
+protected:
 	virtual ~Script();
-	virtual void crc( Xfer *xfer );
-	virtual void xfer( Xfer *xfer );
 	virtual void loadPostProcess();
+public:
+	virtual const char *getSnapshotName() const;
+	virtual void xfer( Xfer *xfer );
 
 private:
 	AsciiString m_scriptName;

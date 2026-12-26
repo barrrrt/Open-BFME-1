@@ -1,7 +1,5 @@
 // cl: /DNDEBUG /MD /EHsc
 
-#include "../WWLib/vector.h"
-
 // Retail RVA 0x0093F310..0x0093F3F0 (224 bytes), complete RET at +0xDF.
 // The rendering-family caller and the upstream Render2DSentenceClass
 // declaration establish the native Record_Sentence_Chunk identity.
@@ -40,15 +38,40 @@ private:
 	int char_height;
 };
 
+// The record vector and its Add at 0x0093E420, as Render2DSentenceSentenceDataVectorAdd.cpp
+// defines them. vector.h's DynamicVectorClass::Add compiles to other bytes.
+struct BfmeSentenceDataStruct;
+class BfmeSentenceDataVector
+{
+public:
+	virtual ~BfmeSentenceDataVector(void);
+	virtual bool Equal(const BfmeSentenceDataVector &that) const;
+	virtual bool Resize(int size, const BfmeSentenceDataStruct *array = 0);
+	virtual void Clear(void);
+
+	bool Add(const BfmeSentenceDataStruct &object);
+
+private:
+	BfmeSentenceDataStruct *vector;
+	int vector_max;
+	bool is_valid;
+	bool is_allocated;
+	bool pad[2];
+	int active_count;
+	int growth_step;
+};
+
 class Render2DSentenceClass
 {
 public:
 	// The retail local and vector element are 36 bytes: one four-byte surface
 	// wrapper followed by eight four-byte geometry values.  The canonical nested
-	// spelling is intentional: DynamicVectorClass::Add below is the existing
+	// spelling is intentional: the record type of the existing
 	// verified callee whose implementation is BfmeSentenceDataVector::Add.
 	struct SentenceDataStruct : public W3DRadarResetSurface
 	{
+		// Tagged: the inlined constructor has no retail body to share a name with.
+		explicit SentenceDataStruct(int) {}
 		// Native record stubs, used by the existing vector implementation.
 		bool operator==(const SentenceDataStruct &) { return false; }
 		bool operator!=(const SentenceDataStruct &) { return true; }
@@ -67,7 +90,7 @@ public:
 	void Rva0093F980_Method(FontCharsClass *font);
 
 private:
-	DynamicVectorClass<Render2DSentenceClass::SentenceDataStruct> sentence_data;
+	BfmeSentenceDataVector sentence_data;
 	char pending_surfaces[0x18];
 	char renderers[0x18];
 	FontCharsClass *font;
@@ -89,7 +112,7 @@ typedef char rva0093f310_surface_wrapper_must_be_4[(sizeof(W3DRadarResetSurface)
 typedef char rva0093f310_sentence_record_must_be_36[
 	(sizeof(Render2DSentenceClass::SentenceDataStruct) == 36) ? 1 : -1];
 typedef char rva0093f310_sentence_vector_must_be_24[
-	(sizeof(DynamicVectorClass<Render2DSentenceClass::SentenceDataStruct>) == 24) ? 1 : -1];
+	(sizeof(BfmeSentenceDataVector) == 24) ? 1 : -1];
 
 void Render2DSentenceClass::Record_Sentence_Chunk()
 {
@@ -98,7 +121,7 @@ void Render2DSentenceClass::Record_Sentence_Chunk()
 	{
 		float char_height = font->Get_Char_Height();
 
-		Render2DSentenceClass::SentenceDataStruct sentence_data;
+		Render2DSentenceClass::SentenceDataStruct sentence_data(0);
 		// Re-read cur_surface after each COM call: this is the retail reload
 		// sequence, not a cached helper parameter.
 		if (cur_surface)
@@ -115,7 +138,7 @@ void Render2DSentenceClass::Record_Sentence_Chunk()
 		sentence_data.uv_right = texture_offset_i;
 		sentence_data.uv_bottom = texture_offset_j + char_height;
 
-		this->sentence_data.Add(sentence_data);
+		this->sentence_data.Add(reinterpret_cast<const BfmeSentenceDataStruct &>(sentence_data));
 	}
 }
 
@@ -133,7 +156,7 @@ void Render2DSentenceClass::Rva0093F980_Method(FontCharsClass *font)
 	{
 		float char_height = font->Get_Char_Height();
 
-		Render2DSentenceClass::SentenceDataStruct sentence_data;
+		Render2DSentenceClass::SentenceDataStruct sentence_data(0);
 		// Re-read cur_surface after each COM call: this is the retail reload
 		// sequence, not a cached helper parameter.
 		if (cur_surface)
@@ -150,6 +173,6 @@ void Render2DSentenceClass::Rva0093F980_Method(FontCharsClass *font)
 		sentence_data.uv_right = texture_offset_i;
 		sentence_data.uv_bottom = texture_offset_j + char_height;
 
-		this->sentence_data.Add(sentence_data);
+		this->sentence_data.Add(reinterpret_cast<const BfmeSentenceDataStruct &>(sentence_data));
 	}
 }

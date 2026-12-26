@@ -14,6 +14,12 @@
 #include "../../../Include/Common/Enums/PathfindLayerEnum.h"
 
 // class-gate: allow Coord3D retail calls Coord3D::Add with a Coord3DBase here and the canonical struct has neither
+// Retail reaches both callees below under their owners' names: Add is
+// 0x000EC6F0 (Coord3D is a class there), the segment count is 0x003FE1E0
+// through ILT 0x00014015 (a stdcall body that ignores the this in ecx).
+#pragma comment(linker, "/alternatename:?Add@Coord3D@@QAEAAU1@ABUCoord3DBase@@@Z=?Add@Coord3D@@QAEAAV1@ABUCoord3DBase@@@Z")
+#pragma comment(linker, "/alternatename:?bfmeScaledCount@Path@@QAEHMM@Z=?bfmeScaledCount@@YGHMM@Z")
+
 struct Coord3DBase
 {
 	Real x, y, z;
@@ -43,6 +49,15 @@ inline __declspec(noinline) Real bfmeUnitAngle(const Coord3D *a, const Coord3D *
 }
 static __forceinline Real angleBetween(const Vector3 &a, const Vector3 &b) { return bfmeUnitAngle((const Coord3D *)&a, (const Coord3D *)&b); }
 
+// As in PathAppendNodeCopy.cpp: gives the constructor retail's 0x0016A430 bytes.
+static __forceinline Coord3D &copyCoordinates(Coord3D &destination, const Coord3D &source)
+{
+	destination.x = source.x;
+	destination.y = source.y;
+	destination.z = source.z;
+	return destination;
+}
+
 class PathNode
 {
 public:
@@ -51,7 +66,7 @@ public:
 		m_next = 0;
 		m_prev = 0;
 		m_nextOpti = 0;
-		m_pos.x = pos->x; m_pos.y = pos->y; m_pos.z = pos->z;
+		copyCoordinates(m_pos, *pos);
 		m_layer = layer;
 		m_canOptimize = false;
 		m_waypointID = 0x7FFFFFFF;

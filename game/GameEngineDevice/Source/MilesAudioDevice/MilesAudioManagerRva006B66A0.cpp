@@ -28,7 +28,13 @@ class __node_alloc
 }
 
 extern float g_bfmeElapsedScale;	// 0x0111BB98
-extern float g_Va0112E8B0;
+// +infinity at 0x0112E8B0; same union as its owner FloatConstantGetters.cpp.
+union Rva0112E8B0Value
+{
+	unsigned int bits;
+	float value;
+};
+extern const Rva0112E8B0Value g_Va0112E8B0;
 
 // ILT thunk to the still-unnamed record allocator at 0x006955C0.
 extern void j_00023f79();
@@ -85,7 +91,8 @@ public:
 	unsigned int getSoundClass() const;
 
 	Rva006B66A0AudioInfo *getEventInfo() const { return m_eventInfo; }
-	float getDelay() const { return m_delay; }
+	// AudioEventRTS.cpp owns the public name.
+	float getDelay_LocalView() const { return m_delay; }
 	unsigned int getViewType() const { return m_viewType; }
 	void setFlag47(bool value) { m_flag47 = value; }
 };
@@ -232,17 +239,17 @@ bool Rva006B66A0AudioOwner::rva006B66A0(
 	bool available = reinterpret_cast<SoundManager *>(this)->canPlayNow(event->get());
 	if (!available)
 	{
-		if ((*event)->getDelay() < g_bfmeElapsedScale && (*event)->hasMoreLoops())
+		if ((*event)->getDelay_LocalView() < g_bfmeElapsedScale && (*event)->hasMoreLoops())
 		{
 			(*event)->bfmeGenerateFilename();
 			if ((*event)->hasMoreLoops())
 			{
 				(*event)->advanceNextPlayPortion();
 				(*event)->m_flag44 = true;
-				reinterpret_cast<Gen_000B2860 *>(event->get())->bfmeClamp(34.3333321f, g_Va0112E8B0);
+				reinterpret_cast<Gen_000B2860 *>(event->get())->bfmeClamp(34.3333321f, g_Va0112E8B0.value);
 			}
 		}
-		if (!((*event)->getDelay() >= g_bfmeElapsedScale) && !(*event)->hasMoreLoops())
+		if (!((*event)->getDelay_LocalView() >= g_bfmeElapsedScale) && !(*event)->hasMoreLoops())
 			return false;
 	}
 
@@ -263,8 +270,8 @@ bool Rva006B66A0AudioOwner::rva006B66A0(
 
 	if ((*event)->getEventInfo()->soundType() == 2)
 	{
-		int priority = (*event)->getDelay() >= g_bfmeElapsedScale ? 0 : 1;
-		if ((*event)->getDelay() < g_bfmeElapsedScale && !allowLocal)
+		int priority = (*event)->getDelay_LocalView() >= g_bfmeElapsedScale ? 0 : 1;
+		if ((*event)->getDelay_LocalView() < g_bfmeElapsedScale && !allowLocal)
 			priority = 2;
 		record->m_file = reinterpret_cast<const Rva00691140Handle &>(
 			m_worker->rva00694130(*reinterpret_cast<const AudioEventRef *>(event), priority));

@@ -93,12 +93,10 @@ PlayerList::PlayerList() :
 // BFME dtor differs from ZH: no try/init, MAX_PLAYER_COUNT=32, clears ThePlayerList.
 
 //-----------------------------------------------------------------------------
-// This TU's own copy is never claimed (the real ?getNthPlayer@PlayerList@@QAEPAVPlayer@@H@Z
-// row is matched from PlayerListSetLocalPlayer.cpp), but it still gets inlined into
-// getEachPlayerFromMask below within this TU, so its bound has to agree with retail's
-// 0x20 (32), not the ZH-header MAX_PLAYER_COUNT of 16 -- same split documented in
-// PlayerListSetLocalPlayer.cpp.
-Player *PlayerList::getNthPlayer(Int i)
+// Retail 0x000DF240. getEachPlayerFromMask below inlines it, so its bound is retail's
+// 0x20 (32), not the ZH-header MAX_PLAYER_COUNT of 16. Inline, so that the copies of
+// other units and this one are select-any.
+inline Player *PlayerList::getNthPlayer(Int i)
 {
 	if( i < 0 || i >= 32 )
 	{

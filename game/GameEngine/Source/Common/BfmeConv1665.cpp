@@ -27,12 +27,21 @@ public:
 	TextureBaseClass *m_bfme00;
 };
 
-class BfmeBaseVVE
+// Slot 0 of the vtables at 0x011135AC and 0x0113C308 is the thunk 0x00005D5D of
+// RefCountClass::Delete_This.
+class __declspec(novtable) RefCountClass
 {
 public:
-	BfmeBaseVVE() : m_bfmeRefs( 1 ) {}
+	enum NoInitClass { NoInit };
+	__forceinline RefCountClass( NoInitClass ) {}
+	virtual void Delete_This();
+};
+
+class BfmeBaseVVE : public RefCountClass
+{
+public:
+	BfmeBaseVVE() : RefCountClass( NoInit ), m_bfmeRefs( 1 ) {}
 	~BfmeBaseVVE() { }
-	virtual void bfmeSlot0VVE();
 	int m_bfmeRefs;
 };
 
@@ -71,3 +80,6 @@ BfmeOwnVVE::~BfmeOwnVVE()
 {
 	delete [] m_bfme08;
 }
+
+// Retail 0x00030652 jumps to the matched texture handle destructor at 0x0005CC00.
+#pragma comment(linker, "/alternatename:??1BfmeElemVVE@@QAE@XZ=?j_00030652@@YAXXZ")

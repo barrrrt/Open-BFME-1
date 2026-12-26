@@ -105,18 +105,12 @@ public:
 	Rva00216D90AbilityIface m_iface20;		// +0x20
 };
 
-// ??1Rva000FFCA0 is the ledger's name for GeometryInfo's destructor.
-class Rva000FFCA0
-{
-public:
-	~Rva000FFCA0();
-};
-
-class GeometryInfo : public Rva000FFCA0
+class GeometryInfo
 {
 public:
 	GeometryInfo(const GeometryInfo &other);
-	unsigned char m_data[0x5c];
+	virtual ~GeometryInfo();	// 0x000FFCA0 through ILT 0x000309F4
+	unsigned char m_data[0x58];
 };
 
 class Thing : public Rva00216D90Slots<13>

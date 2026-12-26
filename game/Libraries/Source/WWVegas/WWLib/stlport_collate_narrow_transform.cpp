@@ -11,7 +11,9 @@ namespace _STL
 // retail call through ILT 0x0002A531 -> 0x002D8760. The complete helper is
 // independently byte-exact at 97B. A declaration alone prevents VC7.1 from
 // reusing the hidden return-pointer home for the empty iterator tag.
-template <> template <> __declspec(noinline)
+// inline: the other users of this instantiation emit a pick-any copy, and a
+// strong definition here would collide with it.
+template <> template <> inline __declspec(noinline)
 void basic_string<char, char_traits<char>, allocator<char> >::_M_range_initialize<const char *>(
     const char *first, const char *last, const forward_iterator_tag &)
 {
@@ -23,7 +25,7 @@ void basic_string<char, char_traits<char>, allocator<char> >::_M_range_initializ
 
 // Retail tracks the partially constructed string base in its unwind map:
 // handler C55AE8 -> FuncInfo E44CC4 -> state 0 cleanup C55AE0 -> A41C0.
-template <> __declspec(noinline) _String_base<char, allocator<char> >::~_String_base()
+template <> inline __declspec(noinline) _String_base<char, allocator<char> >::~_String_base()
 {
     _M_deallocate_block();
 }

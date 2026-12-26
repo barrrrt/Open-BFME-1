@@ -85,7 +85,8 @@ public:
 
 private:
 	// NDEBUG compiles the duplicate-name DEBUG_CRASH out; the lookup remains.
-	void addTemplate(ThingTemplate *tmplate)
+	// Inlined below; ThingFactory.cpp defines the out-of-line member of the plain name.
+	void addTemplate_LocalView(ThingTemplate *tmplate)
 	{
 		m_templateHashMap.find(tmplate->m_nameString);
 		tmplate->m_nextTemplate = m_firstTemplate;
@@ -135,7 +136,7 @@ ThingTemplate *ThingFactory::newTemplate(const AsciiString &name)
 	newTemplate->m_nameString = name;
 
 	// add to list
-	addTemplate(newTemplate);
+	addTemplate_LocalView(newTemplate);
 
 	// return the newly created template
 	return newTemplate;

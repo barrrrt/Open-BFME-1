@@ -8,7 +8,7 @@
 #pragma comment(linker, "/alternatename:?bfmeCopyChV24@@YAXPAD0@Z=?j_000180cf@@YAXXZ")
 
 void bfmeCopyChV24(char *a, char *b);
-extern "C" void *(__cdecl *bfme_memmove_ptr)(void *, const void *, unsigned int);
+extern "C" void *(__cdecl *_imp__memmove)(void *, const void *, unsigned int);
 void *bfmeBigAllocPR(unsigned n);
 void *bfmeNodeAllocV46(unsigned n);
 void *bfmeCopyTrivialV46(void *a, void *b, void *c);
@@ -66,7 +66,7 @@ char *__stdcall bfmeInsertChV46(char *at, char ch)
 		push ecx
 		mov edx, dword ptr [ebp-0x28]
 		push edx
-		call dword ptr [bfme_memmove_ptr]
+		call dword ptr [_imp__memmove]
 		add esp, 12
 		mov dword ptr [ebp-0x50], eax
 	L2:
@@ -202,3 +202,8 @@ char *__stdcall bfmeInsertChV46(char *at, char ch)
 		mov eax, dword ptr [ebp-0x4]
 	}
 }
+
+// Both names are the body at 0x000A3FF0.
+#pragma comment(linker, "/alternatename:?bfmeCopyTrivialV46@@YAPAXPAX00@Z=?j_00038eab@@YAXXZ")
+// Both names are the body at 0x000A3C40.
+#pragma comment(linker, "/alternatename:?bfmeDeallocV46@BfmeStrV46@@QAEXXZ=?j_0001eace@@YAXXZ")

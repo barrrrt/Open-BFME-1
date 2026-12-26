@@ -213,7 +213,7 @@ ParticleSystem::~ParticleSystem()
 
 	m_attachedToDrawableID = 0;
 	m_attachedToObjectID = 0;
-	m_nameBC.clear();
+	m_nameBC.StringBase<char>::clear();
 
 	if (m_controlParticle)
 		m_controlParticle->bfmeUnlinkOF();

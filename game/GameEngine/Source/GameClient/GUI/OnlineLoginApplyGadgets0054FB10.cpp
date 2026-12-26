@@ -15,7 +15,9 @@
 #define _WCTYPE_INLINE_DEFINED
 #include "ascii_string.h"
 #include "unicode_string.h"
-template<class T> inline T StringBase<T>::getCharAt(int i) const { if(m_data) return m_data->data[i]; return 0; }
+// Retail inlines this read; the out-of-line getCharAt stays with StringBase.cpp.
+struct WideHeader0054FB10 { int refs; unsigned short length, capacity; unsigned short data[1]; };
+static __forceinline unsigned short charAt0054FB10(const void *s, int i) { const WideHeader0054FB10 *p=*(WideHeader0054FB10*const*)s; if(p) return p->data[i]; return 0; }
 inline UnicodeString::~UnicodeString() { ((StringBase<unsigned short>*)this)->releaseBuffer(); }
 #undef iswalnum
 extern "C" __declspec(dllimport) int __cdecl iswalnum(unsigned short);
@@ -74,9 +76,9 @@ bool BfmeAptScreenOnlineLogin::applyLoginGadgets0054FB10() {
    UnicodeString text78=bfmeGetTextAt78();
    unsigned index=0x342c2be0;
    for(;;) {
-    unsigned len78=text78.getLength();
+    unsigned len78=((const StringBase<unsigned short> *)&text78)->getLength();
     if(Rva0054E5E0(index,Rva0054E860(len78,len78))==0x342c2be0) break;
-    if(iswalnum(text78.getCharAt(Rva0054E9E0(index,index)))) ++count;
+    if(iswalnum(charAt0054FB10(&text78,Rva0054E9E0(index,index)))) ++count;
     index=Rva0054E7E0(index,0x352d2ff1);
    }
    unsigned encodedCount=Rva0054E8E0(count,count);

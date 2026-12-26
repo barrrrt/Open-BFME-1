@@ -26,7 +26,7 @@ inline const unsigned short *StringBase<unsigned short>::str() const {
 inline UnicodeString::~UnicodeString() {
   ((StringBase<wchar_t> *)this)->releaseBuffer();
 }
-template <> __declspec(noinline) bool StringBase<char>::isEmpty() const {
+template <> inline __declspec(noinline) bool StringBase<char>::isEmpty() const {
   return m_data == 0 || m_data->length == 0;
 }
 

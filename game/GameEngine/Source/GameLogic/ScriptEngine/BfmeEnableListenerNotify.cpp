@@ -19,6 +19,9 @@ struct StringHeader
 
 #include "string_base.h"
 
+// This unit's string view emits inline copies that differ from the retail
+// bodies; rename them so only retail-equal copies carry the names in the link.
+#define getLength getLength_LocalView
 class AsciiString : private StringBase<char>
 {
 public:
@@ -30,15 +33,27 @@ public:
 		return m_data ? m_data->data : g_bfmeEmptyAscii;
 	}
 	Int getLength() const { return m_data ? m_data->length : 0; }
-	void concat(const char *str, Int len);
+	using StringBase<char>::concat;	// 0x00887D60
 	Int compare(const AsciiString &other) const;
 };
 
 class UnicodeString : private StringBase<char>
 {
 public:
-	UnicodeString() {}
-	~UnicodeString() {}
+	__forceinline void release_LocalView() { releaseBuffer(); }
+};
+
+// The local temporary, under its own name: an emitted ??1UnicodeString would
+// compete with retail's 0x0005EEA0.
+class ScriptNameTemp_LocalView
+{
+public:
+	ScriptNameTemp_LocalView() : m_data(0) {}
+	~ScriptNameTemp_LocalView() { text().release_LocalView(); }
+	UnicodeString &text() { return *(UnicodeString *)this; }
+
+private:
+	void *m_data;
 };
 
 class Script;
@@ -89,8 +104,8 @@ Bool BfmeEnableListener::notify(const AsciiString &name,
 		{
 			AsciiString *genericScript =
 				&m_teamPrototype->m_teamGenericScripts[i];
-			UnicodeString scriptName;
-			Script *script = m_teamPrototype->getGenericScript(i, &scriptName);
+			ScriptNameTemp_LocalView scriptName;
+			Script *script = m_teamPrototype->getGenericScript(i, &scriptName.text());
 			Bool matchesName = false;
 			if (script != 0)
 			{

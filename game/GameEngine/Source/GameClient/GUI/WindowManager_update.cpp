@@ -13,6 +13,8 @@
 
 #include <exception>
 #include <hash_map>
+#include <string.h>
+#pragma intrinsic(memcmp)
 
 #include "../../../Include/Common/ScalarTypes.h"
 
@@ -144,9 +146,38 @@ template <> struct hash<AsciiString>
 	unsigned int operator()(AsciiString value) const;
 };
 
+// Retail's lookups (0x0046A130, 0x0046A200, 0x0046A610) inline this compare: the
+// length halfword at +4 and the characters at +8, as RvaHashFindAsciiString.cpp has it.
+struct StringBody
+{
+	int m_refCount;
+	unsigned short m_length;
+	unsigned short m_capacity;
+	char m_text[1];
+};
+
+struct StringView
+{
+	StringBody *m_data;
+
+	__forceinline int compare( const StringView &other ) const
+	{
+		const int length = other.m_data ? other.m_data->m_length : 0;
+		const char *text = other.m_data ? &other.m_data->m_text[0] : "";
+		const int ownLength = m_data ? m_data->m_length : 0;
+		const char *ownText = m_data ? &m_data->m_text[0] : "";
+		int result = memcmp( ownText, text, ownLength < length ? ownLength : length );
+		return result != 0 ? result : ownLength - length;
+	}
+};
+
 template <> struct equal_to<AsciiString>
 {
-	int operator()(const AsciiString &left, const AsciiString &right) const;
+	__forceinline int operator()( const AsciiString &left, const AsciiString &right ) const
+	{
+		return reinterpret_cast<const StringView &>( left ).compare(
+			reinterpret_cast<const StringView &>( right ) ) == 0;
+	}
 };
 }
 

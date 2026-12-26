@@ -59,6 +59,8 @@ extern const Real g_rva0107533C;
 class GeometryInfo : public Snapshot
 {
 public:
+	// ??1GeometryInfo@@UAE@XZ (0x000FFCA0) is emitted by the TUs that inline-destroy one.
+	virtual ~GeometryInfo();
 	GeometryInfo(GeometryType type, Bool isSmall, Real height,
 		Real majorRadius, Real minorRadius);
 	void set(GeometryType type, Bool isSmall, Real height,

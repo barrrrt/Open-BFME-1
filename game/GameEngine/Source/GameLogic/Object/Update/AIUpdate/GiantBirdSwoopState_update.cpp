@@ -28,24 +28,16 @@
 #include "../../../../../../Libraries/Include/Lib/Coord3D.h"
 #include <math.h>
 
-extern void j_000309f4(void);
-
 class GeometryInfo
 {
 public:
 	GeometryInfo(const GeometryInfo &source);
-	// ??1Rva000FFCA0@@QAE@XZ
-	~GeometryInfo()
-	{
-		typedef void (__fastcall *DestroyCall)(GeometryInfo *);
-		((DestroyCall)j_000309f4)(this);
-	}
+	virtual ~GeometryInfo();	// 0x000FFCA0 through ILT 0x000309F4
 	__forceinline Real radius() const
 	{
 		return m_radius10;
 	}
 
-	void *m_vtable;
 	unsigned char m_body[0x0c];
 	Real m_radius10;
 	unsigned char m_tail[0x48];

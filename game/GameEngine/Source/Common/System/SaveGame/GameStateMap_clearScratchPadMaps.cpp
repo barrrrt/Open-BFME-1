@@ -38,7 +38,7 @@ public:
 		return m_text == 0 || *reinterpret_cast<const unsigned short *>( m_text + 4 ) == 0;
 	}
 
-	void clear();
+	void setEmpty() { ((StringBase<char> *)this)->releaseBuffer(); }
 	void set( const char *text, Int length );
 
 private:
@@ -78,7 +78,7 @@ void GameStateMap::clearScratchPadMaps( void )
 
 	while( done == FALSE )
 	{
-		fileToDelete.clear();
+		fileToDelete.setEmpty();	// 0x00887940
 
 		if( !(item.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) )
 		{

@@ -14,14 +14,16 @@
 class BfmeDelayedLuaEventList
 {
 public:
-	__declspec(noinline) virtual ~BfmeDelayedLuaEventList();
+	// The retail constructor (0x000EDBB0) and destructor (0x000EDC40) are matched in
+	// their own files. This tagged constructor only makes the compiler emit the vtable.
+	BfmeDelayedLuaEventList(int) {}
+	virtual ~BfmeDelayedLuaEventList();
 };
 
-BfmeDelayedLuaEventList::~BfmeDelayedLuaEventList()
-{
-}
+// Destructor pin ILT 0x00013156 -> 0x000EDC40.
+#pragma comment(linker, "/alternatename:??1BfmeDelayedLuaEventList@@UAE@XZ=??1Rva000EDC40@@QAE@XZ")
 
 void Force_BfmeDelayedLuaEventList_Deleting_Destructor()
 {
-	BfmeDelayedLuaEventList value;
+	BfmeDelayedLuaEventList value(0);
 }

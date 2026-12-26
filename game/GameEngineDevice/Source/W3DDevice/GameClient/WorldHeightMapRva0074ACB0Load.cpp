@@ -46,10 +46,11 @@ public:
 		Bool (*parser)(DataChunkInput &, DataChunkInfo *, void *), void *userData);
 };
 
-class BfmeSubVE
+// 0x00102610 through ILT 0x0000871A.
+class Q1Forwardee0000871A
 {
 public:
-	void bfmeDropVE(void *value);
+	void handle(int node);
 };
 
 typedef Bool (*ChunkParserCallback)(DataChunkInput &, DataChunkInfo *, void *);
@@ -62,7 +63,10 @@ extern "C" int __identifier("??_7BfmeParserBindingBaseVE@@6B@")[];
 // ?g_0109BFD4@@3PAHA: retail 0x0109BFD4 is ??_7BfmeParserBindingVE@@6B@
 extern "C" int __identifier("??_7BfmeParserBindingVE@@6B@")[];
 #define g_0109BFD4 __identifier("??_7BfmeParserBindingVE@@6B@")
+// The parser callback is the ILT entry 0x0001579E (target 0x001028D0), which
+// has its body under its thunk name.
 void bfmeChunkParserVE();
+#pragma comment(linker, "/alternatename:?bfmeChunkParserVE@@YAXXZ=?j_0001579e@@YAXXZ")
 void j_0004a755();
 void j_00043c93();
 void j_000283a3();
@@ -84,7 +88,7 @@ public:
 	~BfmeParserRegistrationVE()
 	{
 		m_vftable = __identifier("??_7BfmeParserBindingBaseVE@@6B@");
-		((BfmeSubVE *)m_file)->bfmeDropVE(m_parser);
+		((Q1Forwardee0000871A *)m_file)->handle((int)m_parser);
 	}
 
 protected:
@@ -114,10 +118,10 @@ static __forceinline Rva0074ACB0SidesCallback rva0074ACB0Callback(unsigned int a
 	return bits.method;
 }
 
-class BfmeParserBindingVE : public BfmeParserRegistrationVE
+class ParserBinding0074ACB0 : public BfmeParserRegistrationVE
 {
 public:
-	__forceinline BfmeParserBindingVE(SidesList *owner, Rva0074ACB0SidesCallback callback,
+	__forceinline ParserBinding0074ACB0(SidesList *owner, Rva0074ACB0SidesCallback callback,
 		DataChunkInput *file, const AsciiString &label)
 		: BfmeParserRegistrationVE(file, label, AsciiString::TheEmptyString)
 	{
@@ -370,12 +374,12 @@ void WorldHeightMap::parse(DataChunkInput &file, Bool parseSizeOnly)
 		Rva00190E10PolygonParser polygonTriggers(&file, 0);
 		((Rva0019BE80SidesList *)TheSidesList)->clearSideStorageAt0019B4C0();
 
-		BfmeParserBindingVE teams(TheSidesList, rva0074ACB0Callback((unsigned int)j_0004a755),
+		ParserBinding0074ACB0 teams(TheSidesList, rva0074ACB0Callback((unsigned int)j_0004a755),
 			&file, AsciiString("Teams"));
 		BfmeOwnCP scripts(TheSidesList, &file, 0);
-		BfmeParserBindingVE sides(TheSidesList, rva0074ACB0Callback((unsigned int)j_00043c93),
+		ParserBinding0074ACB0 sides(TheSidesList, rva0074ACB0Callback((unsigned int)j_00043c93),
 			&file, AsciiString("SidesList"));
-		BfmeParserBindingVE libraries(TheSidesList, rva0074ACB0Callback((unsigned int)j_000283a3),
+		ParserBinding0074ACB0 libraries(TheSidesList, rva0074ACB0Callback((unsigned int)j_000283a3),
 			&file, AsciiString("LibraryMapLists"));
 
 		if (!file.parse(this))

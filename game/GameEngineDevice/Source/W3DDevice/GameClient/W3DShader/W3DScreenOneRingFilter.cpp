@@ -48,3 +48,6 @@ void ScreenGridRva007D95B0::update(DynamicIBAccessClass*ib,int a,BoxDynamicVBAcc
 
 
 
+
+// Retail 0x0000D7A6 jumps to the matched six-byte getter at 0x00421E40.
+#pragma comment(linker, "/alternatename:?GridScaleRva007D95B0@@YAPAUGridGlobals@@XZ=?j_0000d7a6@@YAXXZ")

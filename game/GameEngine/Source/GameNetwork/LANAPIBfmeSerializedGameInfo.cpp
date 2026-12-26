@@ -28,7 +28,7 @@ public:
 		((StringBase<unsigned short> *)this)->StringBase<unsigned short>::StringBase(
 			*(const StringBase<unsigned short> *)&other);
 	}
-	~UnicodeString(void) {}
+	~UnicodeString(void) { ((StringBase<unsigned short> *)this)->releaseBuffer(); } // retail 0x0005EEA0
 
 private:
 	void *m_data;
@@ -90,6 +90,8 @@ struct BfmeLANSlot
 };
 
 // upstream layout: reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include/GameNetwork/LANGameInfo.h
+// The view's inline setter is expanded at its only call.
+#define setLastHeard setLastHeard_LocalView
 class LANGameInfo
 {
 public:

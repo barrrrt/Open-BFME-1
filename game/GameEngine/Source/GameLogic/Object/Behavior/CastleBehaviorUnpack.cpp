@@ -204,7 +204,8 @@ public:
 };
 
 extern AI *TheAI;
-extern BfmeThingFactory *TheThingFactory;
+class ThingFactory;
+extern ThingFactory *TheThingFactory;	// 0x012EF1D8, defined in ThingFactory.cpp
 extern NameKeyGenerator *TheNameKeyGenerator;
 // Retail calls these bodies through their ILT thunks, which carry no name pin,
 // so the calls go through the generated j_ thunk symbols. Current ledger names
@@ -288,7 +289,7 @@ void CastleBehavior::unpack(Bool unpack)
 
 	if (!m_pendingObjectName.isEmpty())
 	{
-		const ThingTemplate *tmpl = TheThingFactory->findTemplate(m_pendingObjectName);
+		const ThingTemplate *tmpl = ((BfmeThingFactory *)TheThingFactory)->findTemplate(m_pendingObjectName);
 		if (tmpl)
 		{
 			union { void *raw; Object *(CastleBehavior::*fn)(const ThingTemplate *); } create;
@@ -304,7 +305,7 @@ void CastleBehavior::unpack(Bool unpack)
 			if (created)
 				created->m_unpackCost258 = (Real)cost;
 		}
-		m_pendingObjectName.set(AsciiString::TheEmptyString);
+		m_pendingObjectName.StringBase<char>::set(AsciiString::TheEmptyString);
 	}
 	else
 	{

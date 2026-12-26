@@ -362,11 +362,11 @@ public:
 	virtual ~DX8TextureCategoryClass();
 
 	DX8TextureCategoryClass(
-		DX8FVFCategoryContainer *container,
+		int pass,
 		TextureClass **textures,
 		ShaderClass shader,
 		VertexMaterialClass *material,
-		int pass);
+		DX8FVFCategoryContainer *container);
 
 	unsigned Add_Mesh(
 		Vertex_Split_Table &split_table,
@@ -430,7 +430,7 @@ protected:
 	int used_vertices;					// +0xf4
 };
 
-inline bool Equal_Material(
+inline bool Equal_Material_LocalView(
 	const VertexMaterialClass *left,
 	const VertexMaterialClass *right)
 {
@@ -469,7 +469,7 @@ __declspec(noinline) inline unsigned DX8TextureCategoryClass::Add_Mesh(
 		VertexMaterialClass *mat = split_table.Peek_Material(i, pass);
 		ShaderClass shd = split_table.Peek_Shader(i, pass);
 
-		if (all_textures_same && Equal_Material(mat, material) && shd == shader) {
+		if (all_textures_same && Equal_Material_LocalView(mat, material) && shd == shader) {
 			++polygons;
 		}
 	}
@@ -507,7 +507,7 @@ __declspec(noinline) inline unsigned DX8TextureCategoryClass::Add_Mesh(
 			VertexMaterialClass *mat = split_table.Peek_Material(i, pass);
 			ShaderClass shd = split_table.Peek_Shader(i, pass);
 
-			if (all_textures_same && Equal_Material(mat, material) && shd == shader) {
+			if (all_textures_same && Equal_Material_LocalView(mat, material) && shd == shader) {
 				unsigned short idx;
 				if (first_polygon == 0xffff)
 					first_polygon = (unsigned short)i;
@@ -559,7 +559,7 @@ __declspec(noinline) inline void DX8FVFCategoryContainer::Insert_To_Texture_Cate
 				(reinterpret_cast<const Gen_00945490 *>(tex_category)->bfmeGet(stage) == texs[stage]);
 		}
 		if (all_textures_same &&
-			Equal_Material(tex_category->Peek_Material(), mat) &&
+			Equal_Material_LocalView(tex_category->Peek_Material(), mat) &&
 			tex_category->Get_Shader() == shader) {
 			used_indices += tex_category->Add_Mesh(
 				split_table, vertex_offset, used_indices, index_buffer, pass);
@@ -570,8 +570,10 @@ __declspec(noinline) inline void DX8FVFCategoryContainer::Insert_To_Texture_Cate
 	}
 
 	if (!fit_in_existing_category) {
+		// The ledger names the constructor at 0x00946460 by (pass, ..., container).
 		DX8TextureCategoryClass *new_tex_category = new DX8TextureCategoryClass(
-			this, texs, shader, mat, pass);
+			reinterpret_cast<int>(this), texs, shader, mat,
+			reinterpret_cast<DX8FVFCategoryContainer *>(pass));
 		used_indices += new_tex_category->Add_Mesh(
 			split_table, vertex_offset, used_indices, index_buffer, pass);
 

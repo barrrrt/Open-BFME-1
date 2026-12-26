@@ -111,25 +111,26 @@ extern class GameSpyInfoInterface *TheGameSpyInfo;
 
 
 
-// The BFME +0x418 staging-room wide-string accessor (matched
-// OnlineCustomMatchRva0053E870.cpp spelling; ILT 0x0002C7B4).
-class Rva00385F20Room
+// 0x004D4810, the staging room's ladder-address setter.
+class Gen004D4810
 {
 public:
-	UnicodeString getGameName() const;
+	void bfmeSet( AsciiString value );
 };
 
 class GameSpyStagingRoom
 {
 public:
-	AsciiString getLadderIP() const;
-	void setLadderIP( AsciiString ip );
+	UnicodeString getGameName() const;	// 0x00385F20
+	__declspec(noinline) AsciiString getLadderIP() const { return m_ladderIP; }	// 0x004D7AC0
 	UnsignedShort getLadderPort() const { return m_ladderPort; }
 	void setLadderPort( UnsignedShort port ) { m_ladderPort = port; }
 
 	unsigned char m_head[ 0x41C ];
 	int m_field41C;
-	unsigned char m_mid[ 0x450 - 0x420 ];
+	unsigned char m_mid[ 0x444 - 0x420 ];
+	AsciiString m_ladderIP;
+	unsigned char m_gap448[ 0x450 - 0x448 ];
 	UnsignedShort m_ladderPort;
 };
 
@@ -231,12 +232,12 @@ void BfmeAptScreenOnlineCustomMatch::acceptJoinGame( const char *unused )
 	}
 
 	reinterpret_cast<GameSpyInfo *>(TheGameSpyInfo)->markAsStagingRoomJoiner( m_selectedID );
-	( (Gen004D4880 *)TheGameSpyGame )->bfmeSet( ( (const Rva00385F20Room *)room )->getGameName() );
-	TheGameSpyGame->setLadderIP( room->getLadderIP() );
+	( (Gen004D4880 *)TheGameSpyGame )->bfmeSet( ( (const GameSpyStagingRoom *)room )->getGameName() );
+	( (Gen004D4810 *)TheGameSpyGame )->bfmeSet( room->getLadderIP() );
 	TheGameSpyGame->setLadderPort( room->getLadderPort() );
 	PeerRequest req;
 	req.peerRequestType = PeerRequest::PEERREQUEST_JOINSTAGINGROOM;
-	req.text = ( (const Rva00385F20Room *)room )->getGameName().str();
+	req.text = ( (const GameSpyStagingRoom *)room )->getGameName().str();
 	req.m_stagingRoomId = room->m_field41C;
 	req.password = password.str();
 	TheGameSpyPeerMessageQueue->addRequest( req );

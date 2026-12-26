@@ -55,6 +55,14 @@ public:
 };
 
 // ??1AICommandParms@@QAE@XZ
-AICommandParms::~AICommandParms()
+// A COMDAT like the implicit destructor it stands for, so the equal copies in the
+// command units link beside it.
+inline __declspec(noinline) AICommandParms::~AICommandParms()
 {
+}
+
+// ?forceAICommandParmsDtor@@YAXPAUAICommandParms@@@Z absent-from-retail
+void forceAICommandParmsDtor( AICommandParms *parms )
+{
+	parms->~AICommandParms();
 }

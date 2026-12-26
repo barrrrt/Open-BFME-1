@@ -50,7 +50,6 @@
 // The head's implicit copy constructor needs the node's destructor as its unwind
 // action, so this TU emits that inline destructor out of line as well.  No ledger
 // row claims it here.
-// ??1GenNode_006fa270@@QAE@XZ present-unmatched
 
 struct GenNode_006fa270;
 
@@ -72,10 +71,12 @@ struct GenNode_006fa270
 	// Retail's nine head constructors call this COMDAT instead of absorbing it.
 	__declspec(noinline) GenNode_006fa270( const GenNode_006fa270 & );
 
-	~GenNode_006fa270(void) { unlink(); }
+	// Declared only: retail jumps to 0x001DA440, which is the whole destructor.
+	// An inline body here would emit a second, different copy of it.
+	~GenNode_006fa270(void) throw();
 };
 
-GenNode_006fa270::GenNode_006fa270( const GenNode_006fa270 &other )
+inline __declspec(noinline) GenNode_006fa270::GenNode_006fa270( const GenNode_006fa270 &other )
 {
 	m_owner = other.m_owner;
 	if ( m_owner )

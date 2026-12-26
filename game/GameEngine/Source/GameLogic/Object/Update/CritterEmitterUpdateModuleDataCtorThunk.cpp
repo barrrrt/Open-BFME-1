@@ -107,3 +107,8 @@ CritterEmitterUpdateModuleData::CritterEmitterUpdateModuleData()
 	m_valueD0 = 0;
 	m_valueD4 = 0;
 }
+
+// Retail 0x0000F0A6 jumps to the matched upgrade data constructor at 0x00129C10.
+#pragma comment(linker, "/alternatename:??0CritterEmitterUpdateModuleDataInner@@QAE@XZ=?j_0000f0a6@@YAXXZ")
+// Retail 0x01336E50 is AsciiString::TheEmptyString.
+#pragma comment(linker, "/alternatename:?TheEmptyUnicodeString@@3VUnicodeString@@B=?TheEmptyString@AsciiString@@2V1@B")

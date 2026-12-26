@@ -8,6 +8,18 @@
 
 #include "ascii_string.h"
 
+// The header's operator== and set forwarders, inlined to StringBase<char>
+// (0x0007FFF0, 0x00887C90) without leaving out-of-line copies of them here.
+static __forceinline bool sameString(const AsciiString &a, const AsciiString &b)
+{
+	return (const StringBase<char> &)a == (const StringBase<char> &)b;
+}
+class AsciiStringView : public AsciiString
+{
+public:
+	__forceinline void setInline(const AsciiString &s) { StringBase<char>::set(s); }
+};
+
 typedef bool Bool;
 typedef int Int;
 typedef unsigned int UnsignedInt;
@@ -166,7 +178,7 @@ bool Rva0023CAA0Horde::checkMember(Object *candidate)
 				break;
 			if (!candidate->isKindOf(Kind0023CAA0))
 				break;
-			if (!(data->m_memberName == templateName(candidate)))
+			if (!sameString(data->m_memberName, templateName(candidate)))
 				break;
 			return true;
 		} while (0);
@@ -180,7 +192,7 @@ bool Rva0023CAA0Horde::checkMember(Object *candidate)
 		AsciiString name;
 		if (0)
 			rva0023CAA0Keep(&name);
-		name.set(templateName(resolved));
+		((AsciiStringView &)name).setInline(templateName(resolved));
 		if (resolved)
 			if (reinterpret_cast<Rva00238740Lookup *>(this)->find(name) == 0
 				|| resolved->testStatus(2) || resolved->testStatus(3)

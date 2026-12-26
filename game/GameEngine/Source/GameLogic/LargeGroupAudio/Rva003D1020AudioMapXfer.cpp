@@ -22,6 +22,9 @@ public:
 	};
 
 	StringBase(void) : m_data(0) {}
+
+private:
+	friend class BFMERetailAsciiString;
 	StringBase(const StringBase<T> &other);
 
 protected:
@@ -32,7 +35,10 @@ class BFMERetailAsciiString : private StringBase<char>
 {
 public:
 	BFMERetailAsciiString(void) : StringBase<char>() {}
-	BFMERetailAsciiString(const BFMERetailAsciiString &other)
+	// Copies go through the base-typed constructor, expanded to 0x00887B60 as in
+	// retail; an inline copy constructor would emit a forwarder retail lacks.
+	BFMERetailAsciiString(const BFMERetailAsciiString &other);
+	BFMERetailAsciiString(const StringBase<char> &other)
 		: StringBase<char>(other)
 	{
 	}
@@ -185,7 +191,7 @@ void Rva003D1020::xfer(Xfer *xfer)
 		{
 			Rva003D0A40Record *record = owner->m_begin[index];
 			const BFMERetailAsciiString *source = &record->m_name;
-			BFMERetailAsciiString savedName(*source);
+			BFMERetailAsciiString savedName((const StringBase<char> &)*source);
 			xfer->xferAsciiString(&savedName);
 			xfer->beginBlock("AudioMap");
 			transferRecord(record, xfer, &version);

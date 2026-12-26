@@ -8,7 +8,9 @@
 #include <string>
 
 namespace _STL {
-template<> template<> __declspec(noinline)
+// inline: the other users of this instantiation emit a pick-any copy, and a
+// strong definition here would collide with it.
+template<> template<> inline __declspec(noinline)
 void basic_string<char,char_traits<char>,allocator<char> >::_M_range_initialize<char *>(
     char *first,char *last,const forward_iterator_tag &) {
     difference_type count=last-first;

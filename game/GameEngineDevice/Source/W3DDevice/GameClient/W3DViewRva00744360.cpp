@@ -19,8 +19,9 @@ enum ObjectID
 #include "../../../../Libraries/Source/WWVegas/WWMath/castres.h"
 // Retail calls LineSegClass::Set and RayCollisionTestClass construction out of line.
 #pragma auto_inline(off)
-#include "../../../../Libraries/Source/WWVegas/WW3D2/coltest.h"
+#include "../../../../Libraries/Source/WWVegas/WWMath/lineseg.h"
 #pragma auto_inline(on)
+#include "../../../../Libraries/Source/WWVegas/WW3D2/coltest.h"
 
 #define BFME_HAVE_OBJECTID
 #define BFME_HAVE_COORD3D
@@ -48,6 +49,8 @@ static __forceinline void rva00744360SetEndStart(LineSegClass &line,
 
 #include "../../../../Libraries/Source/WWVegas/WW3D2/rendobj.h"
 
+// Retail calls ILT 0x00019CC2, which jumps to 0x007129F0.
+#pragma comment(linker, "/alternatename:?castRay@RTS3DScene@@QAE_NAAVRayCollisionTestClass@@_NH@Z=?j_00019cc2@@YAXXZ")
 class RTS3DScene
 {
 public:
@@ -60,6 +63,8 @@ public:
 	static RTS3DScene *m_3DScene;
 };
 
+// This inline view has no retail body under that name.
+#define getObject getObject_LocalView
 class Drawable
 {
 public:

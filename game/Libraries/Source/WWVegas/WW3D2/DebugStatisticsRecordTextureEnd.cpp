@@ -84,7 +84,13 @@ protected:
 
 template <typename T> class DynamicVectorClass : public VectorClass<T>
 {
+public:
+	DynamicVectorClass() {}
+	virtual ~DynamicVectorClass();
 };
+
+// The destructor body at 0x009380E0 is matched under its address-derived name.
+#pragma comment(linker, "/alternatename:??1?$DynamicVectorClass@UTextureStatisticsStruct@@@@UAE@XZ=??1Gen_009380E0@@QAE@XZ")
 
 struct TextureStatisticsStruct
 {

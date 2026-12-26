@@ -34,6 +34,8 @@ public:
  virtual void LoadPostProcess();
  virtual void DoXfer(Xfer&);
 };
+// Both names are the body at 0x0087F2F0.
+#pragma comment(linker, "/alternatename:?bfmeDoYR@BfmeSubYR@@QAEDPAX000H@Z=?bfmeIntersects@GeometryInfo@@QBE_NABUCoord3D@@MABV1@0M@Z")
 class BfmeSubYR {public:
  char bfmeDoYR(void*,void*,void*,void*,int);
  // Adapt the existing opaque pin to its five-slot thiscall contract. The

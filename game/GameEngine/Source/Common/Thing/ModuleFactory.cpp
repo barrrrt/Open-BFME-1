@@ -671,10 +671,10 @@ public: \
 #include "GameLogic/Module/MaxHealthUpgrade.h"
 
 // create includes
-#include "GameLogic/Module/LockWeaponCreate.h"
 #pragma push_macro("MAKE_STANDARD_MODULE_MACRO")
 #undef MAKE_STANDARD_MODULE_MACRO
 #define MAKE_STANDARD_MODULE_MACRO( cls ) BFME_DECLARED_MODULE_MACRO( cls )
+#include "GameLogic/Module/LockWeaponCreate.h"
 #include "GameLogic/Module/SupplyCenterCreate.h"
 #include "GameLogic/Module/SupplyWarehouseCreate.h"
 #pragma push_macro("MAKE_STANDARD_MODULE_DATA_MACRO_ABC")

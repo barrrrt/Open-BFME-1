@@ -26,7 +26,7 @@
 // concrete rather than decorative.
 //
 // Builder names remain address-derived. Recovered tables use the verified
-// FieldParse declarations below; the remaining tables are unresolved externs.
+// FieldParse declarations below.
 //
 // The receiver stays spelled WideMulti because every member body here is
 // matched under a name carrying it; respelling the parameter type would rename
@@ -141,13 +141,211 @@ extern const FieldParse TerrainScorchFXNuggetFieldParse[] =
 	{ 0, 0, 0, 0 }
 };
 
+// The own table of each pair below, read from retail.
+// Parsers retail reaches through incremental-link thunks are named by those thunks.
+void j_00004b47();
+void j_0000d18e();
+void j_0000e403();
+void j_00016fea();
+void j_0001d77d();
+void j_000324de();
+void j_00033839();
+void j_0003bbf1();
+void j_0003cba0();
+void j_00040a75();
+void j_00045ef3();
+extern "C" void __identifier("?Rva0002032EBitFlagsParseThunk@@YAXXZ")(INI *, void *, void *, const void *);
+extern "C" void __identifier("?iniParseObjectFilter@@YAXPAVINI@@PAX1PBX@Z")(INI *, void *, void *, const void *);
+extern "C" void __identifier("?parseAsciiStringVectorAppend@INI@@SAXPAV1@PAX1PBX@Z")(INI *, void *, void *, const void *);
+extern "C" void __identifier("?parseBitString32@INI@@SAXPAV1@PAX1PBX@Z")(INI *, void *, void *, const void *);
+
+#define WIDE_PARSER( NAME ) reinterpret_cast<void (*)()>( __identifier( NAME ) )
+
+// Retail 0x012B1344, read by the RequiredConditions key.
+extern const char *const g_bfmeNames012B1344[] = { "MOUNTED", "TAINT", "ELVEN_WOOD", 0 };
+
+// Retail 0x0108D720.
+extern const WideFieldParse WideTblB001246A0[] =
+{
+	{ "KillLocomotorUpgrade", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010A3B28.
+extern const WideFieldParse WideTblB001FAB70[] =
+{
+	{ "BonePrefix", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA4 },
+	{ "NumberOfBones", WIDE_PARSER("?parseInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ "WayPoint", j_0003bbf1, 0, 0xA8 },
+	{ "Link", j_0000e403, 0, 0xB4 },
+	{ "AllowKindOf", WIDE_PARSER("?Rva0002032EBitFlagsParseThunk@@YAXXZ"), 0, 0x74 },
+	{ "RejectKindOf", WIDE_PARSER("?Rva0002032EBitFlagsParseThunk@@YAXXZ"), 0, 0x8C },
+	{ "WallBoundsMesh", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xC0 },
+	{ "GenerateNow", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xC4 },
+	{ "AboveWall", WIDE_PARSER("?parseUnsignedInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xC8 },
+	{ "TopAttackPos", WIDE_PARSER("?parseCoord3D@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xCC },
+	{ "TopAttackRadius", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xD8 },
+	{ "AllowEnemies", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xC5 },
+	{ "ActivationDelaySeconds", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xDC },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010BAE58.
+extern const WideFieldParse WideTblB002800A0[] =
+{
+	{ "BonusName", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x08 },
+	{ "RefreshDelay", j_000324de, 0, 0x18 },
+	{ "Range", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x1C },
+	{ "TargetEnemy", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x21 },
+	{ "AllowPowerWhenAttacking", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x20 },
+	{ "ObjectFilter", WIDE_PARSER("?iniParseObjectFilter@@YAXPAVINI@@PAX1PBX@Z"), 0, 0x24 },
+	{ "AffectsKindOf", j_0000d18e, 0, 0x00 },
+	{ "StartsActive", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x90 },
+	{ "RequiredConditions", WIDE_PARSER("?parseBitString32@INI@@SAXPAV1@PAX1PBX@Z"), g_bfmeNames012B1344, 0x94 },
+	{ "AntiCategory", j_00040a75, 0, 0x98 },
+	{ "AntiFX", j_00004b47, 0, 0x9C },
+	{ "AffectGood", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA0 },
+	{ "AffectEvil", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA1 },
+	{ "RunWhileDead", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA2 },
+	{ "AllowSelf", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA3 },
+	{ "MaxActiveRank", WIDE_PARSER("?parseInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA4 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CBB84.
+extern const WideFieldParse WideTblB002D2E80[] =
+{
+	{ "AttributeModifier", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CBF78.
+extern const WideFieldParse WideTblB002D37D0[] =
+{
+	{ "BuildingTemplateName", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ "PlacementPrefix", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x74 },
+	{ "PlacementIndex", WIDE_PARSER("?parseInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x78 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CC174.
+extern const WideFieldParse WideTblB002D3E00[] =
+{
+	{ "Upgrade", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CC2F4.
+extern const WideFieldParse WideTblB002D4170[] =
+{
+	{ "CommandSet", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CC610.
+extern const WideFieldParse WideTblB002D4B00[] =
+{
+	{ "ObjectFilter", WIDE_PARSER("?iniParseObjectFilter@@YAXPAVINI@@PAX1PBX@Z"), 0, 0x70 },
+	{ "Percentage", j_00016fea, 0, 0x74 },
+	{ "UpgradeDiscount", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x80 },
+	{ "StartsActive", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x81 },
+	{ "LabelForPalantirString", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x84 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CC854.
+extern const WideFieldParse WideTblB002D4FA0[] =
+{
+	{ "AddXPScalar", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CCBC0.
+extern const WideFieldParse WideTblB002D5580[] =
+{
+	{ "ShowGeometry", WIDE_PARSER("?parseAsciiStringVectorAppend@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ "HideGeometry", WIDE_PARSER("?parseAsciiStringVectorAppend@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x7C },
+	{ "WallBoundsMesh", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x88 },
+	{ "RampMesh1", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x8C },
+	{ "RampMesh2", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x90 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CCE00.
+extern const WideFieldParse WideTblB002D5EE0[] =
+{
+	{ "LevelsToGain", WIDE_PARSER("?parseInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ "LevelCap", WIDE_PARSER("?parseInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x74 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CD6C0.
+extern const WideFieldParse WideTblA002D6D60[] =
+{
+	{ "UpgradeObject", j_0003cba0, 0, 0x08 },
+	{ "Delay", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x0C },
+	{ "RemoveUpgrade", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x78 },
+	{ "GrantUpgrade", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x7C },
+	{ "ThingToSpawn", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x80 },
+	{ "Offset", WIDE_PARSER("?parseCoord3D@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x84 },
+	{ "DestroyWhenSold", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x90 },
+	{ "DeathAnimAndDuration", j_00045ef3, 0, 0x94 },
+	{ "FadeInTime", WIDE_PARSER("?parseUnsignedInt@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA0 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CD7E8.
+extern const WideFieldParse WideTblB002D7740[] =
+{
+	{ "Duration", j_000324de, 0, 0x70 },
+	{ "SpeedMulitplier", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x74 },
+	{ "ObjectType", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x78 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CDA14.
+extern const WideFieldParse WideTblB002D7A70[] =
+{
+	{ "DisableProof", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CE0A8.
+extern const WideFieldParse WideTblB002D9310[] =
+{
+	{ "ShowSubObjects", WIDE_PARSER("?parseAsciiStringVectorAppend@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ "HideSubObjects", WIDE_PARSER("?parseAsciiStringVectorAppend@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x7C },
+	{ "UpgradeTexture", j_00033839, 0, 0x94 },
+	{ "FadeTimeInSeconds", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA0 },
+	{ "WaitBeforeFadeInSeconds", WIDE_PARSER("?parseReal@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA4 },
+	{ "RecolorHouse", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA8 },
+	{ "ExcludeSubobjects", WIDE_PARSER("?parseAsciiStringVectorAppend@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x88 },
+	{ "SkipFadeOnCreate", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0xA9 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CE154.
+extern const WideFieldParse WideTblB002D93B0[] =
+{
+	{ "DisplayName", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x70 },
+	{ "Description", WIDE_PARSER("?parseAsciiString@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x74 },
+	{ 0, 0, 0, 0 }
+};
+
+// Retail 0x010CE300.
+extern const WideFieldParse WideTblB002D9730[] =
+{
+	{ "SpecialPowerTemplate", j_0001d77d, 0, 0x70 },
+	{ "ObeyRechageOnTrigger", WIDE_PARSER("?parseBool@INI@@SAXPAV1@PAX1PBX@Z"), 0, 0x74 },
+	{ 0, 0, 0, 0 }
+};
+
 // Retail 0x010898A0: UpgradeMuxData's field-parse table, defined by
 // ReplenishUnitsBehaviorModuleDataBuildFieldParse.cpp. Every pair below adds it
 // at its class's mux offset next to a table of the class's own.
 extern const FieldParse g_bfmeBaseTableABF[];
 
 #define MUX_THEN_OWN_FIELD_PARSE_PAIR( NAME, MUX_OFFSET ) \
-	extern const WideFieldParse WideTblB##NAME[]; \
 	class Rva##NAME \
 	{ \
 	public: \
@@ -161,7 +359,6 @@ extern const FieldParse g_bfmeBaseTableABF[];
 	}
 
 #define OWN_THEN_MUX_FIELD_PARSE_PAIR( NAME, MUX_OFFSET ) \
-	extern const WideFieldParse WideTblA##NAME[]; \
 	class Rva##NAME \
 	{ \
 	public: \

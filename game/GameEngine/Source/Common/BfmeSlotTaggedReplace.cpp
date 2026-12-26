@@ -137,8 +137,18 @@ struct AptValueStack
 	BfmeNode1220 **m_items;
 	BfmeNode1220 *top() const { return m_items[m_count - 1]; }
 };
-AptValueStack g_Va01338760 = { 0, 0, 0 };		// 0x01338760
-AptValueStack g_Va01338778 = { 0, 0, 0 };		// 0x01338778
+
+// Rva00C6DCC0StaticInit.cpp owns the 0x58 bytes at VA 0x01338748.
+// The receiver stack is also used in AptCIHQueueClipEvents.cpp.
+struct Rva008AE770Stack
+{
+	unsigned char m_pad00[0x18];
+	AptValueStack withScope;  // +0x18
+	unsigned char m_pad24[0x0C];
+	AptValueStack receivers;  // +0x30
+	unsigned char m_pad3C[0x1C];
+};
+extern Rva008AE770Stack Rva008AE770TheStack;
 
 class BfmeThingVDW;
 class Rva89A540Derived;
@@ -170,12 +180,12 @@ static inline bool FindChildInherits(BfmeNode1220 *value, BfmeNode1220 *proto)
 
 static __forceinline BfmeNode1220 *FindChildThis(BfmeNode1220 *self)
 {
-	BfmeNode1220 *context = g_Va01338778.top();
+	BfmeNode1220 *context = Rva008AE770TheStack.receivers.top();
 	if (context == self)
 		return self;
-	if (g_Va01338760.m_count > 0 && !g_Va01338760.top()->isUndefined())
+	if (Rva008AE770TheStack.withScope.m_count > 0 && !Rva008AE770TheStack.withScope.top()->isUndefined())
 	{
-		BfmeNode1220 *with = g_Va01338760.top();
+		BfmeNode1220 *with = Rva008AE770TheStack.withScope.top();
 		if (context == with)
 			return context;
 		AptScope1220 *hash = with->scope();
@@ -189,7 +199,7 @@ static __forceinline BfmeNode1220 *FindChildThis(BfmeNode1220 *self)
 	}
 	if (FindChildInherits(self, context))
 		return self;
-	return g_Va01338778.top();
+	return Rva008AE770TheStack.receivers.top();
 }
 
 int BfmeNode1220::bfmeTest1220(int *name, int contextArg)
@@ -222,7 +232,7 @@ int BfmeNode1220::bfmeTest1220(int *name, int contextArg)
 		case 17: return (int)g_Rva01337A20;
 		case 18:
 		{
-			context = g_Va01338778.top();
+			context = Rva008AE770TheStack.receivers.top();
 			AptScope1220 *hash = context->scope();
 			BfmeNode1220 *prototype;
 			if (hash && (prototype = hash->proto()))

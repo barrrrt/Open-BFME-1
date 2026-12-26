@@ -2,7 +2,6 @@
 struct Gen00196F30;
 struct Gen_t_002237f0_p4pod;
 struct Gen_t_0037b4d0_p4pod;
-struct Gen_t_002360c0_k4;
 
 template <class Char>
 class StringBase
@@ -50,9 +49,9 @@ typedef _STL::_Rb_tree<int, Rva002237F0Pair, _STL::_Select1st<Rva002237F0Pair>,
     _STL::less<int>, _STL::allocator<Rva002237F0Pair> > Rva002237F0Tree;
 typedef _STL::_Rb_tree<int, Rva0037B4D0Pair, _STL::_Select1st<Rva0037B4D0Pair>,
     _STL::less<int>, _STL::allocator<Rva0037B4D0Pair> > Rva0037B4D0Tree;
-typedef _STL::_Rb_tree<Gen_t_002360c0_k4, Gen_t_002360c0_k4,
-    _STL::_Identity<Gen_t_002360c0_k4>, _STL::less<Gen_t_002360c0_k4>,
-    _STL::allocator<Gen_t_002360c0_k4> > Rva002360C0Tree;
+typedef _STL::_Rb_tree<int, int,
+    _STL::_Identity<int>, _STL::less<int>,
+    _STL::allocator<int> > Rva002360C0Tree;
 
 #define R4_TWO_MEMBER_DTOR( NAME, LEAD, M1, M2 )                              \
 	struct NAME                                                               \

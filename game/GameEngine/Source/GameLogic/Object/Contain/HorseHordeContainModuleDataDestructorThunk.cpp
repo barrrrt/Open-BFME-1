@@ -93,16 +93,9 @@ private:
 	BfmeRetStringHorseHordeContainModuleDataDestructorThunk m_00;
 };
 
-struct Gen_t_002360c0_k4
-{
-	int m_00[1];
-};
-
-bool operator==(const Gen_t_002360c0_k4 &, const Gen_t_002360c0_k4 &);
-bool operator<(const Gen_t_002360c0_k4 &, const Gen_t_002360c0_k4 &);
-typedef _STL::_Rb_tree<Gen_t_002360c0_k4, Gen_t_002360c0_k4,
-	_STL::_Identity<Gen_t_002360c0_k4>, _STL::less<Gen_t_002360c0_k4>,
-	_STL::allocator<Gen_t_002360c0_k4> > Rva002469D0TreeK4;
+typedef _STL::_Rb_tree<int, int,
+	_STL::_Identity<int>, _STL::less<int>,
+	_STL::allocator<int> > Rva002469D0TreeK4;
 
 class HordeSiegeEngineContainModuleDataBase
 {

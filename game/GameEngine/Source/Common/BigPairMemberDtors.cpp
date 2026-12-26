@@ -28,7 +28,6 @@
 class AsciiString;
 struct Rva00078B80Elem;
 struct Gen_t_00197bc0_p8cd;
-struct Gen_t_002360c0_k4;
 struct Gen_t_002dbbf0_p8cd;
 struct Gen002E1260;
 struct Gen_t_00770380_p8cd;
@@ -49,7 +48,7 @@ typedef _STL::vector<AsciiString, _STL::allocator<AsciiString> > AsciiStringVect
 typedef _STL::vector<Rva00078B80Elem, _STL::allocator<Rva00078B80Elem> > Vector00078B80;
 typedef _STL::pair<const int, Gen_t_00197bc0_p8cd> Pair00197BC0;
 typedef _STL::_Rb_tree<int, Pair00197BC0, _STL::_Select1st<Pair00197BC0>, _STL::less<int>, _STL::allocator<Pair00197BC0> > Tree00197BC0;
-typedef _STL::_Rb_tree<Gen_t_002360c0_k4, Gen_t_002360c0_k4, _STL::_Identity<Gen_t_002360c0_k4>, _STL::less<Gen_t_002360c0_k4>, _STL::allocator<Gen_t_002360c0_k4> > Tree002360C0;
+typedef _STL::_Rb_tree<int, int, _STL::_Identity<int>, _STL::less<int>, _STL::allocator<int> > Tree002360C0;
 typedef _STL::vector<Gen_t_002dbbf0_p8cd, _STL::allocator<Gen_t_002dbbf0_p8cd> > Vector002DBBF0;
 typedef _STL::vector<Gen002E1260, _STL::allocator<Gen002E1260> > Vector002E1260;
 typedef _STL::vector<Gen_t_00770380_p8cd, _STL::allocator<Gen_t_00770380_p8cd> > Vector00770380;

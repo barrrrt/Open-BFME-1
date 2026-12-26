@@ -115,20 +115,21 @@ class GameWindow;
 class LANGameInfo;
 void LANDisplayGameList(GameWindow *gameListbox, LANGameInfo *gameList);
 
-struct BfmeThingELE
+// Slot 27 of LANAPI's table; identity_evidence/0111af50-lanapi-table.md.
+class LANAPI
 {
-	void bfmeGoELE(void *a);
-	unsigned char m_bfmeHeadA[0x3d];
-	char m_bfmeFlag;
+public:
+	virtual void OnGameList(LANGameInfo *gameList);
+	unsigned char m_bfmeHeadA[0x39];
+	char m_inLobby;
 	unsigned char m_bfmeHeadB[0x26];
 	void *m_bfmeP;
 };
 
-void BfmeThingELE::bfmeGoELE(void *a)
+void LANAPI::OnGameList(LANGameInfo *gameList)
 {
-	if (m_bfmeFlag)
-		LANDisplayGameList(static_cast<GameWindow *>(m_bfmeP),
-			static_cast<LANGameInfo *>(a));
+	if (m_inLobby)
+		LANDisplayGameList(static_cast<GameWindow *>(m_bfmeP), gameList);
 }
 
 struct BfmeThingELF

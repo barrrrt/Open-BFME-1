@@ -263,34 +263,6 @@ unsigned char Rva00684C50Byte::get() const
 	return m_value;
 }
 
-class Rva00685620Dword
-{
-public:
-	unsigned int get() const;
-
-private:
-	char m_padding[0x40];
-	unsigned int m_value;
-};
-
-// ?get@Rva00685620Dword@@QBEIXZ
-unsigned int Rva00685620Dword::get() const
-{
-	return m_value;
-}
-
-class Rva00685630Address
-{
-public:
-	void *get() const;
-};
-
-// ?get@Rva00685630Address@@QBEPAXXZ
-void *Rva00685630Address::get() const
-{
-	return (char *)this + 0x44;
-}
-
 class Rva00686DE0Self
 {
 public:

@@ -57,19 +57,16 @@ struct LANMessage;
  * The LANAPI class is used to instantiate a singleton which 
  * implements the interface to all LAN broadcast communications.
  */
+struct BfmeNetAddress;
+struct TransportAddress;
+
 class LANAPIInterface : public SubsystemInterface
 {
 public:
 
-	virtual ~LANAPIInterface() { };
+	LANAPIInterface();
+	virtual ~LANAPIInterface() { }	// inline: ~LANAPI restores the interface table itself
 
-	virtual void init( void ) = 0;															///< Initialize or re-initialize the instance
-	virtual void reset( void ) = 0;															///< reset the logic system
-	virtual void update( void ) = 0;														///< update the world
-
-	virtual void setIsActive(Bool isActive ) = 0;								///< Tell TheLAN whether or not the app is active.
-
-	// Possible types of chat messages
 	enum ChatType
 	{
 		LANCHAT_NORMAL = 0,
@@ -78,25 +75,6 @@ public:
 		LANCHAT_MAX
 	};
 
-	// Request functions generate network traffic
-	virtual void RequestLocations( void ) = 0;																				///< Request everybody to respond with where they are
-	virtual void RequestGameJoin( LANGameInfo *game, UnsignedInt ip = 0 ) = 0;				///< Request to join a game
-	virtual void RequestGameJoinDirectConnect( UnsignedInt ipaddress ) = 0;						///< Request to join a game at an IP address
-	virtual void RequestGameLeave( void ) = 0;																				///< Tell everyone we're leaving
-	virtual void RequestAccept( void ) = 0;																						///< Indicate we're OK with the game options
-	virtual void RequestHasMap( void ) = 0;																						///< Send our map status
-	virtual void RequestChat( UnicodeString message, ChatType format ) = 0;						///< Send a chat message
-	virtual void RequestGameStart( void ) = 0;																				///< Tell everyone the game is starting
-	virtual void RequestGameStartTimer( Int seconds ) = 0;
-	virtual void RequestGameOptions( AsciiString gameOptions, Bool isPublic, UnsignedInt ip = 0 ) = 0;		///< Change the game options
-	virtual void RequestGameCreate( UnicodeString gameName, Bool isDirectConnect ) = 0;	///< Try to host a game
-	virtual void RequestGameAnnounce( void ) = 0;																			///< Sound out current game info if host
-//	virtual void RequestSlotList( void ) = 0;																					///< Pump out the Slot info.
-	virtual void RequestSetName( UnicodeString newName ) = 0;													///< Pick a new name
-	virtual void RequestLobbyLeave( Bool forced ) = 0;																///< Announce that we're leaving the lobby
-	virtual void ResetGameStartTimer( void ) = 0;
-
-	// Possible result codes passed to On functions
 	enum ReturnType
 	{
 		RET_OK,							// Any function
@@ -114,44 +92,54 @@ public:
 	};
 	UnicodeString getErrorStringFromReturnType( ReturnType ret );
 
-	// On functions are (generally) the result of network traffic
-	virtual void OnGameList( LANGameInfo *gameList ) = 0;																							///< List of games
-	virtual void OnPlayerList( LANPlayer *playerList ) = 0;																				///< List of players in the Lobby
-	virtual void OnGameJoin( ReturnType ret, LANGameInfo *theGame ) = 0;															///< Did we get in the game?
-	virtual void OnPlayerJoin( Int slot, UnicodeString playerName ) = 0;													///< Someone else joined our game (host only; joiners get a slotlist)
-	virtual void OnHostLeave( void ) = 0;																													///< Host left the game
-	virtual void OnPlayerLeave( UnicodeString player ) = 0;																				///< Someone left the game
-	virtual void OnAccept( UnsignedInt playerIP, Bool status ) = 0;																///< Someone's accept status changed
-	virtual void OnHasMap( UnsignedInt playerIP, Bool status ) = 0;																///< Someone's map status changed
-	virtual void OnChat( UnicodeString player, UnsignedInt ip,
-											 UnicodeString message, ChatType format ) = 0;														///< Chat message from someone
-	virtual void OnGameStart( void ) = 0;																													///< The game is starting
+	// The virtuals follow retail's table (VA 0x0111AE50), 52 slots; see
+	// identity_evidence/0111af50-lanapi-table.md.
+	virtual void init( void ) = 0;
+	virtual void reset( void ) = 0;
+	virtual void update( void ) = 0;
+	virtual void setIsActive( Bool isActive ) = 0;
+	virtual void RequestLocations( void ) = 0;
+	virtual void RequestGameJoin( LANGameInfo *game, UnsignedInt ip = 0 ) = 0;
+	virtual void requestGameJoinDirectConnectAddress( BfmeNetAddress *address ) = 0;
+	virtual void RequestGameLeave( void ) = 0;
+	virtual void RequestAccept( void ) = 0;
+	virtual void RequestHasMap( void ) = 0;
+	virtual void RequestChat( UnicodeString message, ChatType format ) = 0;
+	virtual void RequestEnableMPSetupUI( Bool enable ) = 0;
+	virtual void RequestGameStart( void ) = 0;
+	virtual void RequestGameStartTimer( Int seconds ) = 0;
+	virtual void RequestGameOptions( AsciiString gameOptions, Bool isPublic, UnsignedInt ip = 0 ) = 0;
+	virtual void _bfme_requestSerializedGameInfo( Bool isPublic, TransportAddress *address ) = 0;
+	virtual void RequestGameCreate( UnicodeString gameName, Bool isDirectConnect ) = 0;
+	virtual void RequestGameAnnounce( void ) = 0;
+	virtual void RequestSetName( UnicodeString newName ) = 0;
+	virtual void RequestLobbyLeave( Bool forced ) = 0;
+	virtual void ResetGameStartTimer( void ) = 0;
+	virtual void OnGameList( LANGameInfo *gameList ) = 0;
+	virtual void OnPlayerList( LANPlayer *playerList ) = 0;
+	virtual void OnGameJoin( ReturnType ret, LANGameInfo *theGame, LANMessage *msg ) = 0;
+	virtual void OnPlayerJoin( Int slot, UnicodeString playerName ) = 0;
+	virtual void OnHostLeave( void ) = 0;
+	virtual void OnPlayerLeave( UnicodeString player ) = 0;
+	virtual void OnAccept( BfmeNetAddress *player, UnsignedInt status ) = 0;
+	virtual void OnHasMap( BfmeNetAddress *player, Bool status ) = 0;
+	virtual void OnChat( UnicodeString player, BfmeNetAddress *address, UnicodeString message, ChatType format ) = 0;
+	virtual void OnGameStart( void ) = 0;
 	virtual void OnGameStartTimer( Int seconds ) = 0;
-	virtual void OnGameOptions( UnsignedInt playerIP, Int playerSlot, AsciiString options ) = 0;	///< Someone sent game options
-	virtual void OnGameCreate( ReturnType ret ) = 0;																							///< Your game is created
-//	virtual void OnSlotList( ReturnType ret, LANGameInfo *theGame ) = 0;															///< Slotlist for a game in setup
-	virtual void OnNameChange( UnsignedInt IP, UnicodeString newName ) = 0;												///< Someone has morphed
-
-	// Misc utility functions
-	virtual LANGameInfo * LookupGame( UnicodeString gameName ) = 0;														///< return a pointer to a game we know about
-	virtual LANGameInfo * LookupGameByListOffset( Int offset ) = 0;														///< return a pointer to a game we know about
-	virtual Bool SetLocalIP( UnsignedInt localIP ) = 0;																		///< For multiple NIC machines
-	virtual void SetLocalIP( AsciiString localIP ) = 0;																		///< For multiple NIC machines
-	virtual Bool AmIHost( void ) = 0;																											///< Am I hosting a game?
-	virtual inline UnicodeString GetMyName( void ) = 0;																		///< What's my name?
-	virtual inline LANGameInfo *GetMyGame( void ) = 0;															          ///< What's my Game?
-	// BFME has six more virtuals ahead of fillInLANMessage: RequestLobbyLeave
-	// @0x6850F0 calls it through vtable +0xC4 where this header puts it at
-	// +0xAC. Names and signatures are unknown, so they are parked immediately
-	// before the pinned slot and nothing below them moves.
-	virtual void _bfme_lanapi_slot0( void ) = 0;
-	virtual void _bfme_lanapi_slot1( void ) = 0;
-	virtual void _bfme_lanapi_slot2( void ) = 0;
-	virtual void _bfme_lanapi_slot3( void ) = 0;
-	virtual void _bfme_lanapi_slot4( void ) = 0;
-	virtual void _bfme_lanapi_slot5( void ) = 0;
-	virtual void fillInLANMessage( LANMessage *msg ) = 0;																	///< Fill in default params
+	virtual void OnGameOptions( BfmeNetAddress *player, UnsignedInt playerSlot, AsciiString options ) = 0;
+	virtual Bool _bfme_onSerializedGameInfo_00689170( TransportAddress *address, Int slot, char *data, UnsignedInt size ) = 0;
+	virtual void OnGameCreate( ReturnType ret ) = 0;
+	virtual void OnNameChange( UnsignedInt IP, UnicodeString newName ) = 0;
+	virtual LANGameInfo *LookupGame( UnicodeString gameName ) = 0;
+	virtual LANGameInfo *LookupGameByListOffset( Int offset ) = 0;
+	virtual Bool SetLocalIP( UnsignedInt localIP ) = 0;
+	virtual void SetLocalIP( AsciiString localIP ) = 0;
+	virtual Int AmIHost( void ) = 0;
+	virtual UnicodeString GetMyName( void ) = 0;
+	virtual LANGameInfo *rva00685620( void ) = 0;
+	virtual void fillInLANMessage( LANMessage *msg ) = 0;
 	virtual void checkMOTD( void ) = 0;
+	virtual Bool isLoopbackAddress( void ) = 0;
 };
 
 
@@ -166,62 +154,58 @@ public:
 	LANAPI();
 	virtual ~LANAPI();
 
-	virtual void init( void );															///< Initialize or re-initialize the instance
-	virtual void reset( void );															///< reset the logic system
-	virtual void update( void );														///< update the world
-
-	virtual void setIsActive(Bool isActive);								///< tell TheLAN whether or not
-
-	// Request functions generate network traffic
-	virtual void RequestLocations( void );																				///< Request everybody to respond with where they are
-	virtual void RequestGameJoin( LANGameInfo *game, UnsignedInt ip = 0 );				///< Request to join a game
-	virtual void RequestGameJoinDirectConnect( UnsignedInt ipaddress );						///< Request to join a game at an IP address
-	virtual void RequestGameLeave( void );																				///< Tell everyone we're leaving
-	virtual void RequestAccept( void );																						///< Indicate we're OK with the game options
-	virtual void RequestHasMap( void );																						///< Send our map status
-	virtual void RequestChat( UnicodeString message, ChatType format );						///< Send a chat message
-	virtual void RequestGameStart( void );																				///< Tell everyone the game is starting
+	// Retail's table (VA 0x0111AF50), 56 slots: the interface's 52 and four more.
+	virtual void init( void );
+	virtual void reset( void );
+	virtual void update( void );
+	virtual void setIsActive( Bool isActive );
+	virtual void RequestLocations( void );
+	virtual void RequestGameJoin( LANGameInfo *game, UnsignedInt ip = 0 );
+	virtual void requestGameJoinDirectConnectAddress( BfmeNetAddress *address );
+	virtual void RequestGameLeave( void );
+	virtual void RequestAccept( void );
+	virtual void RequestHasMap( void );
+	virtual void RequestChat( UnicodeString message, ChatType format );
+	virtual void RequestEnableMPSetupUI( Bool enable );
+	virtual void RequestGameStart( void );
 	virtual void RequestGameStartTimer( Int seconds );
-	virtual void RequestGameOptions( AsciiString gameOptions, Bool isPublic, UnsignedInt ip = 0 );		///< Change the game options
-	virtual void RequestGameCreate( UnicodeString gameName, Bool isDirectConnect );	///< Try to host a game
-	virtual void RequestGameAnnounce( void );																			///< Send out game info if host
-	virtual void RequestSetName( UnicodeString newName );													///< Pick a new name
-//	virtual void RequestSlotList( void );																					///< Pump out the Slot info.
-	virtual void RequestLobbyLeave( Bool forced );																///< Announce that we're leaving the lobby
+	virtual void RequestGameOptions( AsciiString gameOptions, Bool isPublic, UnsignedInt ip = 0 );
+	virtual void _bfme_requestSerializedGameInfo( Bool isPublic, TransportAddress *address );
+	virtual void RequestGameCreate( UnicodeString gameName, Bool isDirectConnect );
+	virtual void RequestGameAnnounce( void );
+	virtual void RequestSetName( UnicodeString newName );
+	virtual void RequestLobbyLeave( Bool forced );
 	virtual void ResetGameStartTimer( void );
-
-	// On functions are (generally) the result of network traffic
-	virtual void OnGameList( LANGameInfo *gameList );																							///< List of games
-	virtual void OnPlayerList( LANPlayer *playerList );																				///< List of players in the Lobby
-	virtual void OnGameJoin( ReturnType ret, LANGameInfo *theGame );															///< Did we get in the game?
-	virtual void OnPlayerJoin( Int slot, UnicodeString playerName );													///< Someone else joined our game (host only; joiners get a slotlist)
-	virtual void OnHostLeave( void );																													///< Host left the game
-	virtual void OnPlayerLeave( UnicodeString player );																				///< Someone left the game
-	virtual void OnAccept( UnsignedInt playerIP, Bool status );																///< Someone's accept status changed
-	virtual void OnHasMap( UnsignedInt playerIP, Bool status );																///< Someone's map status changed
-	virtual void OnChat( UnicodeString player, UnsignedInt ip,
-											 UnicodeString message, ChatType format );														///< Chat message from someone
-	virtual void OnGameStart( void );																													///< The game is starting
+	virtual void OnGameList( LANGameInfo *gameList );
+	virtual void OnPlayerList( LANPlayer *playerList );
+	virtual void OnGameJoin( ReturnType ret, LANGameInfo *theGame, LANMessage *msg );
+	virtual void OnPlayerJoin( Int slot, UnicodeString playerName );
+	virtual void OnHostLeave( void );
+	virtual void OnPlayerLeave( UnicodeString player );
+	virtual void OnAccept( BfmeNetAddress *player, UnsignedInt status );
+	virtual void OnHasMap( BfmeNetAddress *player, Bool status );
+	virtual void OnChat( UnicodeString player, BfmeNetAddress *address, UnicodeString message, ChatType format );
+	virtual void OnGameStart( void );
 	virtual void OnGameStartTimer( Int seconds );
-	virtual void OnGameOptions( UnsignedInt playerIP, Int playerSlot, AsciiString options );	///< Someone sent game options
-	virtual void OnGameCreate( ReturnType ret );																							///< Your game is created
-	//virtual void OnSlotList( ReturnType ret, LANGameInfo *theGame );															///< Slotlist for a game in setup
-	virtual void OnNameChange( UnsignedInt IP, UnicodeString newName );												///< Someone has morphed
-	virtual void OnInActive( UnsignedInt IP );																								///< Someone has alt-tabbed out.
-
-
-	// Misc utility functions
-	virtual LANGameInfo * LookupGame( UnicodeString gameName );														///< return a pointer to a game we know about
-	virtual LANGameInfo * LookupGameByListOffset( Int offset );														///< return a pointer to a game we know about
-	virtual LANPlayer * LookupPlayer( UnsignedInt playerIP );													///< return a pointer to a player we know about
-	virtual Bool SetLocalIP( UnsignedInt localIP );																		///< For multiple NIC machines
-	virtual void SetLocalIP( AsciiString localIP );																		///< For multiple NIC machines
-	virtual Bool AmIHost( void );																											///< Am I hosting a game?
-	virtual inline UnicodeString GetMyName( void ) { return m_name; }                 ///< What's my name?
-	virtual inline LANGameInfo* GetMyGame( void ) { return m_currentGame; }					      ///< What's my Game?
-	virtual inline UnsignedInt GetLocalIP( void ) { return m_localIP; }								///< What's my IP?
-	virtual void fillInLANMessage( LANMessage *msg );																	///< Fill in default params
+	virtual void OnGameOptions( BfmeNetAddress *player, UnsignedInt playerSlot, AsciiString options );
+	virtual Bool _bfme_onSerializedGameInfo_00689170( TransportAddress *address, Int slot, char *data, UnsignedInt size );
+	virtual void OnGameCreate( ReturnType ret );
+	virtual void OnNameChange( UnsignedInt IP, UnicodeString newName );
+	virtual LANGameInfo *LookupGame( UnicodeString gameName );
+	virtual LANGameInfo *LookupGameByListOffset( Int offset );
+	virtual Bool SetLocalIP( UnsignedInt localIP );
+	virtual void SetLocalIP( AsciiString localIP );
+	virtual Int AmIHost( void );
+	virtual UnicodeString GetMyName( void );
+	virtual LANGameInfo *rva00685620( void );
+	virtual void fillInLANMessage( LANMessage *msg );
 	virtual void checkMOTD( void );
+	virtual Bool isLoopbackAddress( void );
+	virtual void OnEnableMPSetupUI( Bool enable );
+	virtual void OnInActive( UnsignedInt IP );
+	virtual LANPlayer *lookupPlayerByAddress( BfmeNetAddress *address );
+	virtual BfmeNetAddress *rva00685630( void );
+
 protected:
 
 	enum PendingActionType

@@ -1,9 +1,16 @@
-class BfmeUStrTL
+template <typename T> class StringBase
+{
+	friend class UnicodeString;
+
+private:
+	void releaseBuffer();
+	void *m_data;
+};
+
+class UnicodeString : private StringBase<unsigned short>
 {
 public:
-	~BfmeUStrTL();
-
-	void *m_bfmeDataTL;
+	~UnicodeString() { releaseBuffer(); }
 };
 
 struct BfmeKeyTL
@@ -47,7 +54,8 @@ extern BfmeAptScreenLanLobby *g_rva012F4998LanLobby;
 
 void __stdcall bfmeFallbackTL();
 
-class BfmeHostTL
+// Slot 30 of LANAPI's table; identity_evidence/0111af50-lanapi-table.md.
+class LANAPI
 {
 public:
 	virtual void bfmeSlotB00TL();
@@ -80,7 +88,7 @@ public:
 	virtual void bfmeSlotC27TL();
 	virtual void bfmeSlotC28TL();
 	virtual void bfmeSlotC29TL();
-	virtual void bfmeSlotC30TL();
+	virtual void OnPlayerJoin(int unused, UnicodeString text);
 	virtual void bfmeSlotC31TL();
 	virtual void bfmeSlotC32TL();
 	virtual void bfmeSlotC33TL();
@@ -107,15 +115,13 @@ public:
 	virtual void bfmeSlotC54TL();
 	virtual BfmeKeyTL *bfmeCurrentTL();
 
-	void bfmeApplyTL(int unused, BfmeUStrTL text);
-
 	unsigned char m_bfmeHeadTL[0x3c];
-	BfmeThingTL *m_bfmeThingTL;
+	BfmeThingTL *m_currentGame;
 };
 
-void BfmeHostTL::bfmeApplyTL(int unused, BfmeUStrTL text)
+void LANAPI::OnPlayerJoin(int unused, UnicodeString text)
 {
-	BfmeThingTL *thing = m_bfmeThingTL;
+	BfmeThingTL *thing = m_currentGame;
 
 	if (thing != 0)
 	{
@@ -123,7 +129,7 @@ void BfmeHostTL::bfmeApplyTL(int unused, BfmeUStrTL text)
 
 		if (thing->m_bfmeIdTL == key->m_bfmeIdTL && thing->m_bfmeTagTL == key->m_bfmeTagTL)
 		{
-			m_bfmeThingTL->bfmeStopTL();
+			m_currentGame->bfmeStopTL();
 
 			BfmeArgTL arg;
 
@@ -140,6 +146,5 @@ void BfmeHostTL::bfmeApplyTL(int unused, BfmeUStrTL text)
 		bfmeFallbackTL();
 }
 
-// Link-Census: the callees below have a byte-matched retail body under another name.
-#pragma comment(linker, "/alternatename:??1BfmeUStrTL@@QAE@XZ=?releaseBuffer@?$StringBase@G@@AAEXXZ")
+// Link-Census: the callee below has a byte-matched retail body under another name.
 #pragma comment(linker, "/alternatename:?bfmeFallbackTL@@YGXXZ=?lanUpdateSlotList004CAF70@@YAXXZ")

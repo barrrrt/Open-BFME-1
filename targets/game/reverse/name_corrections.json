@@ -25950,5 +25950,35 @@
   "after_sha256": "0e3cb54ac5ebba2f202000e3dc8d063fd861f3be4ca52031fe5a6c7448b79bd4",
   "evidence": "targets/game/reverse/identity_evidence/gameclient-snapshot-table-010F37DC.md",
   "reason": "False pairing, not a rename. The adjustor row at 0x004318F0 moves from AdjustorThunks.cpp to the constructor unit in the same commit that respells the unit's Snapshot slot loadPostProcess as LoadPostProcess (ilt_oracle confirms ?LoadPostProcess@GameClient@@MAEXXZ and contradicts the lower-case spelling). The checker pairs the two files through that row and aligns the removed slot with the unrelated Rva000DFA50Noop in AdjustorThunks.cpp, which this commit does not touch."
+ },
+ {
+  "old_path": "inputs/reference/shims/lanapi/GameNetwork/LANAPI.h",
+  "new_path": "inputs/reference/shims/lanapi/GameNetwork/LANAPI.h",
+  "old_name": "GetMyGame",
+  "new_name": "rva00685620",
+  "before_sha256": "a1556b75bba56b01e7cdab0e3a27e6efbbde4391262d43c0f77d74d9178f2508",
+  "after_sha256": "9a96855f2bfb4a2d07c42e5d25044f284fa084130f831fd2db8239aecf4214e5",
+  "evidence": "targets/game/reverse/identity_evidence/0111af50-lanapi-table.md",
+  "reason": "0x00685620 is slot 48 of LANAPI table 0x0111AF50. It returns m_currentGame, but the thunk table contradicts the Zero Hour GetMyGame spellings, so the member keeps the address."
+ },
+ {
+  "old_path": "targets/game/reverse/functions.csv",
+  "new_path": "targets/game/reverse/functions.csv",
+  "old_name": "get",
+  "new_name": "rva00685630",
+  "before_sha256": "067662719d942b245abc915620dfc356783fb15ee903b083d6cf0afd92337cfc",
+  "after_sha256": "dd11e2d0a8673ad2a4cdbb9c981f7eddfbc96152829da42837da96492a8771a5",
+  "evidence": "targets/game/reverse/identity_evidence/0111af50-lanapi-table.md",
+  "reason": "0x00685630 is slot 55 of LANAPI table 0x0111AF50. It returns the address pair at +0x44, but the thunk table contradicts the Zero Hour GetLocalIP spellings, so the member keeps the address."
+ },
+ {
+  "old_path": "targets/game/reverse/functions.csv",
+  "new_path": "targets/game/reverse/functions.csv",
+  "old_name": "get",
+  "new_name": "rva00685620",
+  "before_sha256": "7c6dd5841af1e544295180898c363c8c9b813c93444887c56e53af12b4db8c89",
+  "after_sha256": "6bf025af9f8ae7fdbe410b84c2c2d97a7885de5197c58d0326282b27ddda8970",
+  "evidence": "targets/game/reverse/identity_evidence/0111af50-lanapi-table.md",
+  "reason": "0x00685620 is slot 48 of LANAPI table 0x0111AF50. It returns m_currentGame, but the thunk table contradicts the Zero Hour GetMyGame spellings, so the member keeps the address."
  }
 ]

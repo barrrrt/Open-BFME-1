@@ -252,13 +252,6 @@ private:
 	char m_bfmeHead[0x8];
 	Gen_00681DD0Target *m_bfmeImpl;				// +0x8
 };
-class Gen_00688AB0Target
-{
-public:
-	void bfmeForward(void *a0);		// retail 0x00012F03
-};
-class BfmeAptScreenLanLobby;
-extern BfmeAptScreenLanLobby *g_rva012F4998LanLobby;			// 0x12f4998
 class Gen_006BC890Target
 {
 public:
@@ -575,12 +568,6 @@ bool Gen_00681DD0::bfmeForward(void *a0)
 		return m_bfmeImpl->bfmeForward(a0);
 
 	return false;
-}
-// ?bfmeForward_00688AB0@@YGXPAX@Z
-void __stdcall bfmeForward_00688AB0(void *a0)
-{
-	if (reinterpret_cast<Gen_00688AB0Target * &>(g_rva012F4998LanLobby))
-		reinterpret_cast<Gen_00688AB0Target * &>(g_rva012F4998LanLobby)->bfmeForward(a0);
 }
 // ?bfmeForward@Gen_006BC890@@QAEXPAX@Z
 void Gen_006BC890::bfmeForward(void *a0)

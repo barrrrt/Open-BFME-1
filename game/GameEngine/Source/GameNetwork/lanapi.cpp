@@ -1,8 +1,7 @@
-// cl: /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /Iinputs/reference/shims/lanapi /Iinputs/reference/shims/campaignmanagerascii /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad /Igame/Libraries/Source/WWVegas/WWLib
+// cl: /D__PLACEMENT_VEC_NEW_INLINE /DNDEBUG /DWIN32 /D_WINDOWS /MD /EHsc /Iinputs/reference/shims/lanapi /Iinputs/reference/shims/subsystem_nine_slots /Iinputs/reference/shims/campaignmanagerascii /Iinputs/reference/shims/zhcanonascii /Iinputs/reference/shims/sweep /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngine/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/Compression /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Main /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWLib /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2 /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWMath /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWDebug /Iinputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/Libraries/Source/WWVegas/WWSaveLoad /Igame/Libraries/Source/WWVegas/WWLib
 // GetMyName retail685660 is recovered in LANAPIGetMyName.cpp; old getter aliases had different owners.
 // stlport
 // These copies are not the retail bodies; keep them off the retail names.
-#define GetMyName GetMyName_LocalView
 #define getPlayerLastHeard getPlayerLastHeard_LocalView
 #define getPlayerName getPlayerName_LocalView
 #define Matrix4x4 Matrix4  // BFME renamed it
@@ -30,6 +29,7 @@
 //																																						//
 ////////////////////////////////////////////////////////////////////////////////
 
+#include "subsystem_nine_slots.h"	// Ahead of the headers that would supply the six-slot base
 #include "PreRTS.h"	// This must go first in EVERY cpp file int the GameEngine
 
 #define WIN32_LEAN_AND_MEAN  // only bare bones windows stuff wanted
@@ -240,7 +240,6 @@ AsciiString GetMessageTypeString(UnsignedInt type)
 }
 
 
-// ?checkMOTD@LANAPI@@UAEXXZ present-unmatched
 void LANAPI::checkMOTD( void )
 {
 #if defined(_DEBUG) || defined(_INTERNAL)
@@ -297,6 +296,7 @@ extern Bool LANbuttonPushed;
 extern Bool LANSocketErrorDetected;
 // byte-exact reconstruction: game/GameEngine/Source/GameNetwork/LANAPIUpdateThunk.cpp
 // ?update@LANAPI@@ present-unmatched
+#if 0 // non-retail Zero Hour copy; retail 0x006870F0 is LANAPIUpdate.cpp
 void LANAPI::update( void )
 {
 	if(LANbuttonPushed)
@@ -587,6 +587,7 @@ void LANAPI::update( void )
 		lastMOTDCheck = now;
 	}
 }
+#endif
 
 // Request functions generate network traffic
 void LANAPI::RequestLocations( void )
@@ -688,6 +689,7 @@ void LANAPI::RequestGameJoin( LANGameInfo *game, UnsignedInt ip /* = 0 */ )
 }
 
 // ?RequestGameJoinDirectConnect@LANAPI@@UAEXI@Z present-unmatched
+#if 0 // Zero Hour signature; retail 0x00685E90 takes an address pair and is LANAPILocalAddress.cpp
 void LANAPI::RequestGameJoinDirectConnect(UnsignedInt ipaddress)
 {
 	if (m_pendingAction != ACT_NONE)
@@ -716,6 +718,7 @@ void LANAPI::RequestGameJoinDirectConnect(UnsignedInt ipaddress)
 	m_pendingAction = ACT_JOINDIRECTCONNECT;
 	m_expiration = timeGetTime() + m_actionTimeout;
 }
+#endif
 
 // ?RequestGameLeave@LANAPI@@UAEXXZ present-unmatched
 #if 0 // non-retail copy; retail 0x00687CE0 is LANAPIRequestGameLeave.cpp
@@ -969,7 +972,7 @@ AsciiString LANAPI::createSlotString( void )
 	slotList.concat(slotListID);
 	for (int i=0; i<MAX_SLOTS; ++i)
 	{
-		LANGameSlot *slot = GetMyGame()->getLANSlot(i);
+		LANGameSlot *slot = rva00685620()->getLANSlot(i);
 		AsciiString str;
 		if (slot->isHuman())
 		{
@@ -1082,13 +1085,14 @@ void LANAPI::RequestSetName( UnicodeString newName )
 }
 #endif
 
-// ?fillInLANMessage@LANAPI@@UAEXPAULANMessage@@@Z present-unmatched
+// ?fillInLANMessage@LANAPI@@UAEXPAULANMessage@@@Z
 void LANAPI::fillInLANMessage( LANMessage *msg )
 {
 	if (!msg)
 		return;
 
-	wcsncpy(msg->name, m_name.str(), g_lanPlayerNameLength);
+	// retail inlines str() over the eight-byte header; the shim's has four
+	wcsncpy(msg->name, *(char **)&m_name ? (const WideChar *)(*(char **)&m_name + 8) : L"", g_lanPlayerNameLength);
 	msg->name[g_lanPlayerNameLength] = 0;
 	strncpy(msg->userName, m_userName.str(), g_lanLoginNameLength);
 	msg->userName[g_lanLoginNameLength] = 0;
@@ -1226,6 +1230,7 @@ void LANAPI::removeGame( LANGameInfo *game )
 }
 
 // ?LookupPlayer@LANAPI@@UAEPAVLANPlayer@@I@Z present-unmatched
+#if 0 // Zero Hour signature; retail 0x00685240 takes an address pair and is LANAPILocalAddress.cpp
 LANPlayer * LANAPI::LookupPlayer( UnsignedInt playerIP )
 {
 	LANPlayer *thePlayer = m_lobbyPlayers;
@@ -1237,6 +1242,7 @@ LANPlayer * LANAPI::LookupPlayer( UnsignedInt playerIP )
 
 	return thePlayer; // NULL means we didn't find anything.
 }
+#endif
 
 void LANAPI::removePlayer( LANPlayer *player )
 {
@@ -1342,10 +1348,12 @@ void LANAPI::SetLocalIP( AsciiString localIP )
 }
 
 // ?AmIHost@LANAPI@@UAE_NXZ present-unmatched
+#if 0 // non-retail Zero Hour copy; retail 0x006852E0 is LANAPILocalAddress.cpp
 Bool LANAPI::AmIHost( void )
 {
 	return m_currentGame && m_currentGame->getIP(0) == m_localIP;
 }
+#endif
 
 // Two BFME facts. m_isActive sits at LANAPI+0x58 where this tree lands it at
 // +0x5c, and BFME's LANMessage enum carries two more types ahead of
@@ -1369,4 +1377,39 @@ void LANAPI::setIsActive(Bool isActive) {
 		}
 	}
 	BFME_LANAPI_ISACTIVE(this) = isActive;
+}
+
+// Emits ??_GLANPlayer@@QAEPAXI@Z (0x00686CA0) and ?getLastHeard@LANGameInfo@@QAEIXZ
+// (0x0020CC10); not a retail body itself.
+UnsignedInt rva00686CA0Emission( LANPlayer *player, LANGameInfo *game )
+{
+	delete player;
+	return game->getLastHeard();
+}
+
+// Slots 48, 55 and 52 of the table at VA 0x0111AF50. The thunk table rules out Zero
+// Hour's GetMyGame and GetLocalIP spellings, so those two names give the address.
+// Evidence: identity_evidence/0111af50-lanapi-table.md.
+
+LANGameInfo *LANAPI::rva00685620( void )
+{
+	return m_currentGame;
+}
+
+BfmeNetAddress *LANAPI::rva00685630( void )
+{
+	return reinterpret_cast<BfmeNetAddress *>( &m_localIP );
+}
+
+class BfmeAptScreenLanLobby
+{
+public:
+	void toggleSub( bool enable );		// retail 0x00516B60
+};
+extern BfmeAptScreenLanLobby *g_rva012F4998LanLobby;
+
+void LANAPI::OnEnableMPSetupUI( Bool enable )
+{
+	if (g_rva012F4998LanLobby)
+		g_rva012F4998LanLobby->toggleSub( enable );
 }

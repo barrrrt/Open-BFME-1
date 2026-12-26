@@ -18,7 +18,27 @@ class SubsystemInterface
 public:
 	SubsystemInterface(void);
 	virtual ~SubsystemInterface(void);
+	virtual void init(void) = 0;
+	virtual Bool loadIniFilesFromLegend(void);
+	virtual void postProcessLoad(void);
+	virtual void reset(void) = 0;
+	virtual void update(void) = 0;
+	virtual Bool rva00067940(Int arg);
+	virtual void unidentifiedSlot07(void);
+	virtual void unidentifiedSlot08(Int arg);
 };
+
+class LANAPIInterface
+{
+public:
+	enum ChatType { LANCHAT_NORMAL };
+	enum ReturnType { RET_OK };
+};
+
+class LANGameInfo;
+class LANPlayer;
+struct LANMessage;
+struct TransportAddress;
 
 struct BfmeNetAddress
 {
@@ -35,66 +55,64 @@ private:
 	UnsignedByte m_unmodelled000[0x410e4];
 };
 
+// The slots follow retail's table; see identity_evidence/0111af50-lanapi-table.md.
 class LANAPI : public SubsystemInterface
 {
 public:
+	typedef LANAPIInterface::ChatType ChatType;
+	typedef LANAPIInterface::ReturnType ReturnType;
+
 	virtual ~LANAPI(void);
-	virtual void slot00(void) = 0;
-	virtual void slot01(void) = 0;
-	virtual void slot02(void) = 0;
-	virtual void slot03(void) = 0;
-	virtual void slot04(void) = 0;
-	virtual void slot05(void) = 0;
-	virtual void slot06(void) = 0;
-	virtual void slot07(void) = 0;
-	virtual void slot08(void) = 0;
-	virtual void slot09(void) = 0;
-	virtual void slot10(void) = 0;
-	virtual void slot11(void) = 0;
-	virtual void slot12(void) = 0;
-	virtual void slot13(void) = 0;
-	virtual void slot14(void) = 0;
-	virtual void slot15(void) = 0;
-	virtual void slot16(void) = 0;
-	virtual void slot17(void) = 0;
-	virtual void slot18(void) = 0;
-	virtual void slot19(void) = 0;
-	virtual void slot20(void) = 0;
-	virtual void slot21(void) = 0;
-	virtual void slot22(void) = 0;
-	virtual void slot23(void) = 0;
-	virtual void slot24(void) = 0;
-	virtual void slot25(void) = 0;
-	virtual void slot26(void) = 0;
-	virtual void slot27(void) = 0;
-	virtual void slot28(void) = 0;
-	virtual void slot29(void) = 0;
-	virtual void slot30(void) = 0;
-	virtual void slot31(void) = 0;
-	virtual void slot32(void) = 0;
-	virtual void slot33(void) = 0;
-	virtual void slot34(void) = 0;
-	virtual void slot35(void) = 0;
-	virtual void slot36(void) = 0;
-	virtual void slot37(void) = 0;
-	virtual void slot38(void) = 0;
-	virtual void slot39(void) = 0;
-	virtual void slot40(void) = 0;
-	virtual void slot41(void) = 0;
-	virtual void slot42(void) = 0;
-	virtual void slot43(void) = 0;
-	virtual void slot44(void) = 0;
-	virtual void slot45(void) = 0;
-	virtual void slot46(void) = 0;
-	virtual void slot47(void) = 0;
-	virtual void slot48(void) = 0;
-	virtual void slot49(void) = 0;
-	virtual void slot50(void) = 0;
-	virtual void slot51(void) = 0;
-	virtual void slot52(void) = 0;
-	virtual void slot53(void) = 0;
-	virtual void slot54(void) = 0;
-	virtual void slot55(void) = 0;
+	virtual void init( void );
+	virtual void reset( void );
+	virtual void update( void );
+	virtual void setIsActive( Bool isActive );
+	virtual void RequestLocations( void );
+	virtual void RequestGameJoin( LANGameInfo *game, UnsignedInt ip = 0 );
+	virtual void requestGameJoinDirectConnectAddress( BfmeNetAddress *address );
+	virtual void RequestGameLeave( void );
+	virtual void RequestAccept( void );
+	virtual void RequestHasMap( void );
+	virtual void RequestChat( UnicodeString message, ChatType format );
+	virtual void RequestEnableMPSetupUI( Bool enable );
+	virtual void RequestGameStart( void );
+	virtual void RequestGameStartTimer( Int seconds );
+	virtual void RequestGameOptions( AsciiString gameOptions, Bool isPublic, UnsignedInt ip = 0 );
+	virtual void _bfme_requestSerializedGameInfo( Bool isPublic, TransportAddress *address );
+	virtual void RequestGameCreate( UnicodeString gameName, Bool isDirectConnect );
+	virtual void RequestGameAnnounce( void );
+	virtual void RequestSetName( UnicodeString newName );
+	virtual void RequestLobbyLeave( Bool forced );
+	virtual void ResetGameStartTimer( void );
+	virtual void OnGameList( LANGameInfo *gameList );
+	virtual void OnPlayerList( LANPlayer *playerList );
+	virtual void OnGameJoin( ReturnType ret, LANGameInfo *theGame, LANMessage *msg );
+	virtual void OnPlayerJoin( Int slot, UnicodeString playerName );
+	virtual void OnHostLeave( void );
+	virtual void OnPlayerLeave( UnicodeString player );
+	virtual void OnAccept( BfmeNetAddress *player, UnsignedInt status );
+	virtual void OnHasMap( BfmeNetAddress *player, Bool status );
+	virtual void OnChat( UnicodeString player, BfmeNetAddress *address, UnicodeString message, ChatType format );
+	virtual void OnGameStart( void );
+	virtual void OnGameStartTimer( Int seconds );
+	virtual void OnGameOptions( BfmeNetAddress *player, UnsignedInt playerSlot, AsciiString options );
+	virtual Bool _bfme_onSerializedGameInfo_00689170( TransportAddress *address, Int slot, char *data, UnsignedInt size );
+	virtual void OnGameCreate( ReturnType ret );
+	virtual void OnNameChange( UnsignedInt IP, UnicodeString newName );
+	virtual LANGameInfo *LookupGame( UnicodeString gameName );
+	virtual LANGameInfo *LookupGameByListOffset( Int offset );
+	virtual Bool SetLocalIP( UnsignedInt localIP );
+	virtual void SetLocalIP( AsciiString localIP );
+	virtual Int AmIHost( void );
+	virtual UnicodeString GetMyName( void );
+	virtual LANGameInfo *rva00685620( void );
+	virtual void fillInLANMessage( LANMessage *msg );
+	virtual void checkMOTD( void );
+	virtual Bool isLoopbackAddress( void );
+	virtual void OnEnableMPSetupUI( Bool enable );
+	virtual void OnInActive( UnsignedInt IP );
+	virtual LANPlayer *lookupPlayerByAddress( BfmeNetAddress *address );
+	virtual BfmeNetAddress *rva00685630( void );
 
 	LANAPI(void);
 

@@ -2,8 +2,8 @@
 // LAN lobby/game update tick, retail RVA 006870F0, 2436 bytes: code ends at
 // ret 00687A25, alignment 00687A26, nineteen switch pointers 00687A28..00687A74,
 // then int3 (targets/game/reverse/identity_evidence/006870f0-finishing-ilt.md).
-// The body mirrors Zero Hour LANAPI::update; the name stays address-derived
-// until a vtable slot proves it. Mirror types are local because lanapi.cpp
+// LANAPI::update: slot 5 of the table at VA 0x0111AF50, which the thunk table
+// confirms (identity_evidence/0111af50-lanapi-table.md). Mirror types are local because lanapi.cpp
 // carries the Zero Hour layout. Callees bind through canonical declarations or
 // typed routes through recorded ILT symbols. The leave handler at 0068BAC0 is
 // LANAPI::handleRequestGameLeave(LANMessage *, const IPAddr &, bool): the
@@ -95,7 +95,7 @@ typedef BfmeGameText RvaLANGameText;
 extern class GameTextInterface *TheGameText;
 struct LANMessage;
 struct IPAddr;
-class LANAPI { friend class Rva006870F0State; protected: void removeGame(LANGameInfo *); void handleRequestGameLeave(LANMessage *, const IPAddr &, bool); };
+class LANGameInfo;
 void j_00011aa9();
 void j_0004233e();
 void j_00046001();
@@ -113,15 +113,18 @@ void j_0001b03b();
 void j_0001786e();
 void j_00045593();
 void j_00046817();
-class Rva006870F0State
+class LANAPI
 {
+protected:
+ void removeGame(LANGameInfo *);
+ void handleRequestGameLeave(LANMessage *, const IPAddr &, bool);
 public:
  virtual void slot00();
  virtual void slot04();
  virtual void slot08();
  virtual void slot0C();
  virtual void slot10();
- virtual void slot14();
+ virtual void update();
  virtual void slot18();
  virtual void slot1C();
  virtual void slot20();
@@ -189,112 +192,109 @@ public:
  char gap44[8];
  RvaLANTransport *m_transport;
  unsigned m_broadcastAddr, m_lastUpdate;
- void step();
- // ?removeGame@Rva006870F0State@@QAEXPAVLANGameInfo@@@Z absent-from-retail
- void removeGame(RvaLANGame *game) { reinterpret_cast<LANAPI *>(this)->removeGame(game); }
- // ?call0068AEF0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068AEF0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068AEF0(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_00011aa9 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068C110@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068C110@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068C110(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0004233e };
   (this->*route.member)(msg, sender);
  }
- // ?call0068B1E0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068B1E0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068B1E0(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_00046001 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068B380@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068B380@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068B380(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_00028ba5 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068C400@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068C400@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068C400(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_00006a87 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068CF00@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068CF00@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068CF00(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_00032be1 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068B4C0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068B4C0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068B4C0(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0003fdcd };
   (this->*route.member)(msg, sender);
  }
- // ?call0068AC20@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068AC20@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068AC20(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0003eb44 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068AC80@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068AC80@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068AC80(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0004b529 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068B540@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068B540@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068B540(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0001cc7e };
   (this->*route.member)(msg, sender);
  }
- // ?call0068B6A0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068B6A0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068B6A0(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0004b22c };
   (this->*route.member)(msg, sender);
  }
- // ?call0068ACF0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068ACF0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068ACF0(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0003b2e1 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068BFA0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068BFA0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068BFA0(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0001529e };
   (this->*route.member)(msg, sender);
  }
- // ?call0068AD80@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068AD80@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068AD80(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0001b03b };
   (this->*route.member)(msg, sender);
  }
- // ?call0068B890@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068B890@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068B890(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_0001786e };
   (this->*route.member)(msg, sender);
  }
- // ?call0068B920@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068B920@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068B920(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_00045593 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068ADE0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
+ // ?call0068ADE0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@@Z absent-from-retail
  void call0068ADE0(RvaLANPacket *msg, const RvaLANAddress *sender) {
-  union { void (*raw)(); void (Rva006870F0State::*member)(RvaLANPacket *, const RvaLANAddress *); }
+  union { void (*raw)(); void (LANAPI::*member)(RvaLANPacket *, const RvaLANAddress *); }
    route = { j_00046817 };
   (this->*route.member)(msg, sender);
  }
- // ?call0068BAC0@Rva006870F0State@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@_N@Z absent-from-retail
+ // ?call0068BAC0@LANAPI@@QAEXPAURvaLANPacket@@PBURvaLANAddress@@_N@Z absent-from-retail
 
  void removePlayer(RvaLANPlayer *player) {
   if (m_lobbyPlayers == player) m_lobbyPlayers = m_lobbyPlayers->next;
@@ -305,7 +305,7 @@ public:
   }
  }
 };
-void Rva006870F0State::step()
+void LANAPI::update()
 {
  if (LANbuttonPushed) return;
  unsigned now = timeGetTime();

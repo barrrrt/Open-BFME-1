@@ -2,7 +2,7 @@
 // Retail 0x00517450, 199 bytes.  This is the unclaimed LanLobby sibling
 // between copyGuardName (0x005171A0) and commitUserName (0x00517550).
 // The body is named by RVA because the original method spelling is not
-// recovered.  Its direct named caller is BfmeA1006::bfmeGo1006A at 0x00688AD0;
+// recovered.  Its direct named caller is LANAPI::OnHostLeave at 0x00688AD0;
 // the LanLobby interpretation agrees with the matched sibling methods and
 // the +0x25C BfmeE976 subobject. The address-derived owner preserves uncertainty.
 

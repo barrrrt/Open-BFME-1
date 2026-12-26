@@ -35,22 +35,23 @@ typedef Rva00465B80 BfmeHub1006;
 #define bfmeRun1006() rva00517450()
 #define bfmeDo1006() apply()
 
-class BfmeA1006
+// Slot 31 of LANAPI's table; identity_evidence/0111af50-lanapi-table.md.
+class LANAPI
 {
 public:
-	void bfmeGo1006A();
+	virtual void OnHostLeave();
 
-	char m_bfmePad[0x3d];
-	char m_bfmeDone;
+	char m_bfmePad[0x39];
+	char m_inLobby;
 	char m_bfmePad2[2];
-	int m_bfmeVal;
+	int m_currentGame;
 };
 
-void BfmeA1006::bfmeGo1006A()
+void LANAPI::OnHostLeave()
 {
-	if (m_bfmeDone)
+	if (m_inLobby)
 		return;
-	if (!m_bfmeVal)
+	if (!m_currentGame)
 		return;
 
 	if (!reinterpret_cast<BfmeRun1006 * &>(g_rva012F4998LanLobby)) {

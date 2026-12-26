@@ -64,6 +64,7 @@ class FlammableUpdate : public UpdateModule, public DamageModuleInterface
 {
 public:
     FlammableUpdate(Thing *, const ModuleData *);
+protected:
     virtual ~FlammableUpdate();
 
 protected:

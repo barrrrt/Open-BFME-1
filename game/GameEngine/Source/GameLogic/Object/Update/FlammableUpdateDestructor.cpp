@@ -88,7 +88,7 @@ extern AudioManager *TheAudio;
 class FlammableUpdate
 	: public UpdateModule, public DamageModuleInterface
 {
-public:
+protected:
 	virtual ~FlammableUpdate();
 
 private:
@@ -99,7 +99,7 @@ private:
 	unsigned int m_audioHandle;
 };
 
-// ??1FlammableUpdate@@UAE@XZ
+// ??1FlammableUpdate@@MAE@XZ
 FlammableUpdate::~FlammableUpdate()
 {
 	if (m_audioHandle)

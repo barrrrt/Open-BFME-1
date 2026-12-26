@@ -5287,7 +5287,7 @@ name,address,notes
 ??1FireWeaponUpdateModuleData@@UAE@XZ,0x0001CB57,exact constructor 0x00292CB0 and dedicated vtable 0x00CBED68 establish the protected complete destructor called by wrapper 0x00292EC0;ilt-verified=T1-access(efp=2.61e-03)
 ??1FireWeaponWhenDamagedBehaviorModuleData@@UAE@XZ,0x00049A1C,FireWeaponWhenDamagedBehaviorModuleData complete virtual destructor ILT; scalar wrapper 0x0012ACA0 calls this route to cleanup body 0x0012ACD0 which destroys the +0x08 module-data base through ILT 0x0001B97D
 ??1FireWeaponWhenDeadBehavior@@MAE@XZ,0x0002D6FA,vtable 0x00CA405C slots name FireWeaponWhenDeadBehavior; protected complete destructor called by wrapper 0x001FC080
-??1FlammableUpdate@@UAE@XZ,0x0001BADB,authentic scalar-deleting wrapper callee ILT; routes to exact complete destructor body 0x00293440
+??1FlammableUpdate@@MAE@XZ,0x0001BADB,authentic scalar-deleting wrapper callee ILT; routes to exact complete destructor body 0x00293440;ilt-verified=T1-access(efp=4.57e-03)
 ??1FlammableUpdateModuleDataMemberA@@QAE@XZ,0x00887940,Open-BFME5 pin
 ??1FlammableUpdateModuleDataMemberB@@QAE@XZ,0x0004908A,Open-BFME5 pin
 ??1FlightDeckBehaviorModuleData@@UAE@XZ,0x000275BB,complete destructor ILT called by scalar wrapper 0x002131F0; exact constructor 0x002131B0 installs vtable 0x010A8268

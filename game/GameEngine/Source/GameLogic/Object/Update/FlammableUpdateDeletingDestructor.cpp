@@ -7,8 +7,14 @@
 
 class FlammableUpdate
 {
-public:
+protected:
 	virtual ~FlammableUpdate();
+private:
+	// Retail's destructor is protected (ILT 0x0001BADB CONFIRMS @@MAE and
+	// contradicts @@UAE), so only a friend can instantiate the class to make
+	// MSVC emit the scalar-deleting destructor. A friend declaration changes
+	// no code; ilt_repair.py moves the declaration to protected: itself.
+	friend void forceFlammableUpdateDeletingDestructor();
 };
 
 void forceFlammableUpdateDeletingDestructor()

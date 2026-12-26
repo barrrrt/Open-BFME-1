@@ -1593,8 +1593,6 @@ functions	0x0016A9E0	?getStartTime@AnimateWindow@@QAEIXZ
 functions	0x0016B380	?computePath@AIPickUpCrateState@@MAE_NXZ
 functions	0x0016CCA0	?xfer@AIDockState@@MAEXPAVXfer@@@Z
 functions	0x0016D820	?xfer@AIGuardRetaliateState@@MAEXPAVXfer@@@Z
-functions	0x0016E5A0	??_GAttackMeleeStateMachine@@UAEPAXI@Z
-functions	0x0016E600	??_GAttackFireWhileMovingMachine@@UAEPAXI@Z
 functions	0x0016F9E0	?loadPostProcess@AIAttackState@@MAEXXZ
 functions	0x00172600	?onEnter@AIInternalMoveToStateOnEnterShim@@QAE?AW4StateReturnType@@XZ
 functions	0x00172D80	?onExit@AIInternalMoveToStateOnExitShim@@QAEXW4StateExitType@@@Z
@@ -2516,8 +2514,6 @@ functions	0x002925C0	?allow@PartitionFilterFlammable@@UAE_NPAVObject@@@Z
 functions	0x00292780	?getClassMemoryPool@FireSpreadUpdate@@CAPAVMemoryPool@@XZ
 functions	0x00292C10	?getClassMemoryPool@FireWeaponUpdate@@CAPAVMemoryPool@@XZ
 functions	0x002933B0	?getClassMemoryPool@FlammableUpdate@@CAPAVMemoryPool@@XZ
-functions	0x00293440	??1FlammableUpdate@@UAE@XZ
-functions	0x002937D0	??_GFlammableUpdate@@UAEPAXI@Z
 functions	0x00293800	?doAflameDamage@FlammableUpdate@@QAEXXZ
 functions	0x00294F70	?buildFieldParse@FloatUpdateModuleData@@SAXAAVWideMulti@@@Z
 functions	0x00295010	?getClassMemoryPool@FloatUpdate@@CAPAVMemoryPool@@XZ
@@ -5169,7 +5165,6 @@ functions	0x00759670	??_GW3DFloorDrawModuleDataBase@@UAEPAXI@Z
 functions	0x00759ED0	?crc@W3DRopeDraw@@MAEXPAVXfer@@@Z
 functions	0x00759FB0	??$__uninitialized_copy@PBV?$BitFlags@$0HF@@@PAV1@@_STL@@YAPAV?$BitFlags@$0HF@@@PBV1@0PAV1@ABU__false_type@0@@Z
 functions	0x0075A590	?reactToTransformChange@W3DRopeDraw@@UAEXPBVMatrix3D@@PBUCoord3D@@M@Z
-functions	0x0075A730	??1W3DRopeDraw@@UAE@XZ
 functions	0x0075A7F0	?xfer@W3DRopeDraw@@MAEXPAVXfer@@@Z
 functions	0x0075AF90	??$Bound@H@@YAHHHH@Z
 functions	0x0075B230	?clear@WeaponBarrelInfo@ModelConditionInfo@@QAEXXZ
@@ -6124,7 +6119,6 @@ pins	0x0000F0A6	??0UpgradeModuleDataSub@@QAE@XZ
 pins	0x0000F1C3	??1DemoTrapUpdateModuleData@@MAE@XZ
 pins	0x0000F277	?_M_insert_overflow@?$vector@UPrereqUnitRec@ProductionPrerequisite@@V?$allocator@UPrereqUnitRec@ProductionPrerequisite@@@_STL@@@_STL@@IAEXPAUPrereqUnitRec@ProductionPrerequisite@@ABU34@ABU__false_type@2@I_N@Z
 pins	0x0000F2FE	??A?$hash_map@W4NameKeyType@@P6APAVTransition@@XZU?$hash@W4NameKeyType@@@rts@@U?$equal_to@W4NameKeyType@@@4@V?$allocator@U?$pair@$$CBW4NameKeyType@@P6APAVTransition@@XZ@_STL@@@_STL@@@_STL@@QAEAAP6APAVTransition@@XZABW4NameKeyType@@@Z
-pins	0x0000F349	??1AttackMeleeStateMachine@@UAE@XZ
 pins	0x0000F376	?formatReal@@YAPAVStreamWriter@@PAV1@N@Z
 pins	0x0000F376	?u4FormatFloat@@YAPAVINI@@PAV1@N@Z
 pins	0x0000F376	?u4FormatFloat@@YAXPAVINI@@N@Z
@@ -6579,7 +6573,6 @@ pins	0x0001B97D	??1UnpauseSpecialPowerUpgradeModuleDataMember@@QAE@XZ
 pins	0x0001B97D	??1UpgradeModuleDataSub@@QAE@XZ
 pins	0x0001BA31	?assign@Open2C800Target@@QAEXPAX@Z
 pins	0x0001BA9A	?loadRoadsHelper5@W3DRoadBuffer@@QAEXXZ
-pins	0x0001BADB	??1FlammableUpdate@@UAE@XZ
 pins	0x0001BB21	?doFXPos@BridgeAreaEffectsFXShim@@QBEXPBUCoord3D@@PBVMatrix3D@@M0@Z
 pins	0x0001BB21	?doFXPos@FXList@@QBEXPBUCoord3D@@PBVMatrix3D@@M0@Z
 pins	0x0001BB21	?doFXPos@StructureCollapseFXShim@@QBEXPBUCoord3D@@PBVMatrix3D@@M0@Z
@@ -7160,7 +7153,6 @@ pins	0x0002F374	?findGoodBuildOrRepairPositionAndTarget@WorkerAIUpdate@@IAEPAVOb
 pins	0x0002F3C4	?removeEntry@ProductionUpdate@@AAEXPAVProductionEntry@@@Z
 pins	0x0002F3E7	?find@ObjectTypeCount@@QBEPAUObjectTypeCountNode@@ABVAsciiString@@@Z
 pins	0x0002F801	?clear@AptPalantirStore@@QAEXXZ
-pins	0x0002F8AB	??1AttackFireWhileMovingMachine@@UAE@XZ
 pins	0x0002F8E2	?Get_Material@MeshMatDescClass@@QBEPAVVertexMaterialClass@@HH@Z
 pins	0x0002F8E2	?Get_Texture@MeshMatDescClass@@QBEPAVTextureClass@@HHH@Z
 pins	0x0002F8E2	?Peek_Material@MeshMatDescClass@@QBEPAVVertexMaterialClass@@HH@Z

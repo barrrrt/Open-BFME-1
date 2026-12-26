@@ -33,10 +33,10 @@ public:
 
 extern GlobalData *TheWritableGlobalData;
 
-extern ShareBufferClass<Vector3> *g_vector3Buffer;			// 0x012F6DC8
-extern ShareBufferClass<Vector4> *g_vector4Buffer;			// 0x012F6DCC
-extern ShareBufferClass<float> *g_floatBuffer;				// 0x012F6DD0
-extern ShareBufferClass<unsigned char> *g_byteBuffer;		// 0x012F6DD4
+ShareBufferClass<Vector3> *g_vector3Buffer = 0;			// 0x012F6DC8
+ShareBufferClass<Vector4> *g_vector4Buffer = 0;			// 0x012F6DCC
+ShareBufferClass<float> *g_floatBuffer = 0;				// 0x012F6DD0
+ShareBufferClass<unsigned char> *g_byteBuffer = 0;		// 0x012F6DD4
 
 class Gen005F3EE0
 {

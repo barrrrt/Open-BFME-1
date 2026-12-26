@@ -117,10 +117,9 @@ struct W3DRopeDrawSegInfo
 // upstream layout: inputs/reference/CnC_Generals_Zero_Hour/GeneralsMD/Code/GameEngineDevice/Include/W3DDevice/GameClient/Module/W3DRopeDraw.h
 class W3DRopeDraw : public W3DRopeDrawDrawModule, public W3DRopeDrawInterface
 {
-public:
+protected:
 	virtual ~W3DRopeDraw();
 
-protected:
 	virtual void xfer(Xfer *xfer);
 
 
@@ -193,7 +192,7 @@ void W3DRopeDraw::xfer(Xfer *xfer)
 
 
 
-// ??1W3DRopeDraw@@UAE@XZ
+// ??1W3DRopeDraw@@MAE@XZ
 W3DRopeDraw::~W3DRopeDraw()
 {
 	tossSegments();

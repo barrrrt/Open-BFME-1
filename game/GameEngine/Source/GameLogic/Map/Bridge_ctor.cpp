@@ -18,6 +18,7 @@ inline Coord2D::~Coord2D() {}
 
 class BridgeInfo;
 class Dict;
+class MemoryPool;
 class Team;
 class ThingTemplate;
 class TerrainRoadType;
@@ -73,6 +74,8 @@ public:
     Bridge(BridgeInfo &, Dict *, AsciiString, int);
 protected:
     virtual ~Bridge();
+private:
+    virtual MemoryPool *getObjectMemoryPool();
 public:
 private:
     Bridge *m_next;
